@@ -48838,8 +48838,8 @@
       ],
       "status": "sent",
       "tp1Hit": true,
-      "tp2Hit": false,
-      "finalOutcome": null,
+      "tp2Hit": true,
+      "finalOutcome": "TP2",
       "events": [
         {
           "outcome": "TP1_HIT",
@@ -48851,12 +48851,23 @@
             "low": 94343.542,
             "close": 94366.984
           }
+        },
+        {
+          "outcome": "TP2_HIT",
+          "observedAt": "2026-11-29T04:34:53.104Z",
+          "candleEpoch": 1795925700,
+          "candle": {
+            "open": 94329.389,
+            "high": 94335.853,
+            "low": 94289.721,
+            "close": 94311.515
+          }
         }
       ],
-      "maxFavourablePrice": 94313.202,
-      "maxFavourablePoints": 158.319,
-      "maxFavourablePct": 0.16758,
-      "maxFavourableEpoch": 1795924800,
+      "maxFavourablePrice": 94289.721,
+      "maxFavourablePoints": 181.8,
+      "maxFavourablePct": 0.19244,
+      "maxFavourableEpoch": 1795925700,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-11-28T22:45:00.000Z"
     },
@@ -50298,10 +50309,10 @@
       "tp2Hit": false,
       "finalOutcome": null,
       "events": [],
-      "maxFavourablePrice": 81208.41,
-      "maxFavourablePoints": 673.35,
-      "maxFavourablePct": 0.82234,
-      "maxFavourableEpoch": 1795924800,
+      "maxFavourablePrice": 81189.32,
+      "maxFavourablePoints": 692.44,
+      "maxFavourablePct": 0.84566,
+      "maxFavourableEpoch": 1795925700,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-11-29T03:45:00.000Z"
     },
@@ -50356,6 +50367,73 @@
         {
           "passed": true,
           "reason": "Not extended from EMA20 (0.9 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "sent",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": []
+    },
+    {
+      "signalId": "R_25-1795925700",
+      "marketId": "R_25",
+      "market": "Volatility 25 Index",
+      "direction": "BUY",
+      "localDate": "2026-11-29",
+      "createdAt": "2026-11-29T04:15:00.000Z",
+      "candleEpoch": 1795925700,
+      "score": 96,
+      "entry": 3090.931,
+      "metrics": {
+        "ema20": 3083.6260256044475,
+        "ema50": 3075.437119021484,
+        "ema50Previous": 3072.323181512806,
+        "atr": 5.930114132139545,
+        "emaSeparationAtr": 1.3809020198417632,
+        "emaSlopeAtr": 0.5251058308981059,
+        "bodyRatio": 0.5186254692463376,
+        "closeLocation": 0.8237077678313578,
+        "extensionAtr": 1.23184381156539,
+        "swingAtr": 1.4719784148320347,
+        "candleRange": 6.925999999999931
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend up, gap 1.38 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 61.3 inside 50-68"
+        },
+        {
+          "passed": true,
+          "reason": "Bullish candle, body 52% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Higher low formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (1.2 ATR)"
         },
         {
           "passed": true,
