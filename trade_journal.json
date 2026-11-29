@@ -53344,14 +53344,26 @@
         }
       ],
       "status": "sent",
-      "tp1Hit": false,
+      "tp1Hit": true,
       "tp2Hit": false,
       "finalOutcome": null,
-      "events": [],
-      "maxFavourablePrice": 122002.58,
-      "maxFavourablePoints": 850.26,
-      "maxFavourablePct": 0.70181,
-      "maxFavourableEpoch": 1795968900,
+      "events": [
+        {
+          "outcome": "TP1_HIT",
+          "observedAt": "2026-11-29T18:20:04.059Z",
+          "candleEpoch": 1795975200,
+          "candle": {
+            "open": 121141.36,
+            "high": 122028.02,
+            "low": 121118.46,
+            "close": 121518.08
+          }
+        }
+      ],
+      "maxFavourablePrice": 122028.02,
+      "maxFavourablePoints": 875.7,
+      "maxFavourablePct": 0.72281,
+      "maxFavourableEpoch": 1795975200,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-11-29T15:30:00.000Z"
     },
@@ -53874,8 +53886,20 @@
       "status": "sent",
       "tp1Hit": false,
       "tp2Hit": false,
-      "finalOutcome": null,
-      "events": [],
+      "finalOutcome": "SL",
+      "events": [
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-11-29T18:20:07.147Z",
+          "candleEpoch": 1795975200,
+          "candle": {
+            "open": 96533.119,
+            "high": 96545.035,
+            "low": 96493.633,
+            "close": 96497.513
+          }
+        }
+      ],
       "maxFavourablePrice": 96457.68,
       "maxFavourablePoints": 28.501,
       "maxFavourablePct": 0.02954,
@@ -54035,6 +54059,74 @@
       "maxFavourableEpoch": 1795973400,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-11-29T17:30:00.000Z"
+    },
+    {
+      "signalId": "JD25-1795975200",
+      "marketId": "JD25",
+      "market": "Jump 25 Index",
+      "direction": "BUY",
+      "localDate": "2026-11-29",
+      "createdAt": "2026-11-29T18:00:00.000Z",
+      "candleEpoch": 1795975200,
+      "score": 70,
+      "entry": 121518.08,
+      "metrics": {
+        "ema20": 121412.25757090925,
+        "ema50": 121136.45470267403,
+        "ema50Previous": 121041.04971402997,
+        "atr": 376.26031812484285,
+        "emaSeparationAtr": 0.7330107772451966,
+        "emaSlopeAtr": 0.2535611225747363,
+        "bodyRatio": 0.41417828400545553,
+        "closeLocation": 0.4393552926689788,
+        "extensionAtr": 0.2812479126635965,
+        "swingAtr": 0.7672347736234673,
+        "candleRange": 909.5599999999977
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend up, gap 0.73 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 53.3 inside 50-68"
+        },
+        {
+          "passed": true,
+          "reason": "Bullish candle, body 41% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Higher low formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (0.3 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "suppressed",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": [],
+      "statusReason": "duplicate_or_cooldown"
     }
   ],
   "dailyReports": {
