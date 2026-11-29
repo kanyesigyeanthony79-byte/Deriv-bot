@@ -51981,8 +51981,8 @@
       ],
       "status": "sent",
       "tp1Hit": true,
-      "tp2Hit": false,
-      "finalOutcome": null,
+      "tp2Hit": true,
+      "finalOutcome": "TP2",
       "events": [
         {
           "outcome": "TP1_HIT",
@@ -51994,12 +51994,23 @@
             "low": 94118.594,
             "close": 94126.396
           }
+        },
+        {
+          "outcome": "TP2_HIT",
+          "observedAt": "2026-11-29T13:04:54.885Z",
+          "candleEpoch": 1795956300,
+          "candle": {
+            "open": 94126.457,
+            "high": 94131.727,
+            "low": 94084.572,
+            "close": 94088.292
+          }
         }
       ],
-      "maxFavourablePrice": 94118.594,
-      "maxFavourablePoints": 138.424,
-      "maxFavourablePct": 0.14686,
-      "maxFavourableEpoch": 1795955400,
+      "maxFavourablePrice": 94084.572,
+      "maxFavourablePoints": 172.446,
+      "maxFavourablePct": 0.18295,
+      "maxFavourableEpoch": 1795956300,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-11-29T09:45:00.000Z"
     },
@@ -52491,6 +52502,85 @@
         {
           "passed": true,
           "reason": "Not extended from EMA20 (1.4 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "sent",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": [],
+      "maxFavourablePrice": 49660,
+      "maxFavourablePoints": 8,
+      "maxFavourablePct": 0.01611,
+      "maxFavourableEpoch": 1795956300,
+      "entryTriggered": true,
+      "entryTriggeredAt": "2026-11-29T12:45:00.000Z"
+    },
+    {
+      "signalId": "R_50-1795956300",
+      "marketId": "R_50",
+      "market": "Volatility 50 Index",
+      "direction": "SELL",
+      "localDate": "2026-11-29",
+      "priorityTier": "RESEARCH_PRIORITY",
+      "priorityLabel": "PRIORITY PAIR — RESEARCH WATCH",
+      "priorityMetricName": "historical directional follow-through",
+      "priorityMetricPct": 62.9,
+      "prioritySampleBars": 1080,
+      "priorityEvidenceAsOf": "2026-11-16",
+      "createdAt": "2026-11-29T12:45:00.000Z",
+      "candleEpoch": 1795956300,
+      "score": 77,
+      "entry": 75.7357,
+      "metrics": {
+        "ema20": 76.00061392929562,
+        "ema50": 76.13550977326341,
+        "ema50Previous": 76.19634154982674,
+        "atr": 0.2855564407018928,
+        "emaSeparationAtr": 0.4723964328600375,
+        "emaSlopeAtr": 0.21302890739851496,
+        "bodyRatio": 0.8900970873786871,
+        "closeLocation": 0.9048543689320787,
+        "extensionAtr": 0.927711273625896,
+        "swingAtr": 1.6000339508257562,
+        "candleRange": 0.2574999999999932
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend down, gap 0.47 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 42.3 inside 32-50"
+        },
+        {
+          "passed": true,
+          "reason": "Bearish candle, body 89% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Lower high formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (0.9 ATR)"
         },
         {
           "passed": true,
