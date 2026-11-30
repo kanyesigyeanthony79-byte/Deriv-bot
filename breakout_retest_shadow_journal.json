@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T03:50:02.000Z",
+  "updatedAt": "2026-11-30T03:54:49.000Z",
   "markets": {
     "R_10": {
       "lastProcessedM5Epoch": 1795413300,
@@ -132,21 +132,13 @@
     },
     "1HZ10V": {
       "lastProcessedM5Epoch": 1796010300,
-      "pendingSetups": [
-        {
-          "setupCloseEpoch": 1796010600,
-          "direction": -1,
-          "boundary": 9734.47,
-          "atr5": 4.149004066630309,
-          "contextM15": "neutral"
-        }
-      ],
+      "pendingSetups": [],
       "cooldownUntilEpoch": 1796009100,
       "initializedAt": "2026-11-23T19:38:25.000Z",
       "dataQuality": "ok",
       "stats": {
         "setupsDetected": 334,
-        "signalsGenerated": 125,
+        "signalsGenerated": 126,
         "riskRejected": 5,
         "overlapSuppressed": 36,
         "confirmationExpired": 167
@@ -247,7 +239,7 @@
     "BOOM100": {
       "lastProcessedM5Epoch": 1796010300,
       "pendingSetups": [],
-      "cooldownUntilEpoch": 1796007060,
+      "cooldownUntilEpoch": 1796011020,
       "initializedAt": "2026-11-25T09:09:16.000Z",
       "dataQuality": "ok",
       "stats": {
@@ -288,6 +280,36 @@
     }
   },
   "signals": [
+    {
+      "signalId": "1HZ10V-BREAKOUT_RETEST-1796010600",
+      "strategyId": "M5_BREAKOUT_M1_RETEST",
+      "strategyLabel": "M5 breakout / M1 retest",
+      "marketId": "1HZ10V",
+      "market": "Volatility 10 (1s) Index",
+      "direction": "SELL",
+      "setupTimeframe": "M5",
+      "entryTimeframe": "M1",
+      "confirmationTimeframe": "M1",
+      "setupCloseEpoch": 1796010600,
+      "triggerEpoch": 1796010660,
+      "entryCandleEpoch": 1796010720,
+      "entry": 9732.18,
+      "stopLoss": 9736.073472635211,
+      "tp2": 9724.393054729579,
+      "riskDistance": 3.8934726352108555,
+      "riskReward": {
+        "target": 2
+      },
+      "contextM15": "neutral",
+      "status": "pending",
+      "evaluationSource": "forward_shadow",
+      "lastProcessedEpoch": 1796010660,
+      "outcomeCandles": 0,
+      "maxFavourableR": 0,
+      "maxAdverseR": 0,
+      "realizedR": null,
+      "createdAt": "2026-11-30T03:50:00.000Z"
+    },
     {
       "signalId": "BOOM500-BREAKOUT_RETEST-1796008800",
       "strategyId": "M5_BREAKOUT_M1_RETEST",
@@ -402,14 +424,15 @@
         "target": 2
       },
       "contextM15": "up",
-      "status": "pending",
+      "status": "stopped",
       "evaluationSource": "forward_shadow",
-      "lastProcessedEpoch": 1796010540,
-      "outcomeCandles": 35,
+      "lastProcessedEpoch": 1796010780,
+      "outcomeCandles": 39,
       "maxFavourableR": 1.346860074738988,
-      "maxAdverseR": 0.2502979525407636,
-      "realizedR": null,
-      "createdAt": "2026-11-30T03:10:00.000Z"
+      "maxAdverseR": 1.1526391920764745,
+      "realizedR": -1,
+      "createdAt": "2026-11-30T03:10:00.000Z",
+      "exitEpoch": 1796010780
     },
     {
       "signalId": "R_50-BREAKOUT_RETEST-1796007600",
@@ -57301,15 +57324,15 @@
     "mode": "forward_shadow_observation_only",
     "strategy": "M5 breakout beyond prior 12-bar range; M1 retest confirmation; next-M1-open entry",
     "marketsMonitored": 18,
-    "signalsGenerated": 1839,
-    "resolvedSignals": 1838,
+    "signalsGenerated": 1840,
+    "resolvedSignals": 1839,
     "pendingSignals": 1,
     "targetBeforeStop": 654,
-    "stopBeforeTarget": 1145,
+    "stopBeforeTarget": 1146,
     "timeExit": 35,
     "ambiguous": 4,
-    "targetRatePct": 36.4,
-    "averageRealizedR": 0.1,
+    "targetRatePct": 36.3,
+    "averageRealizedR": 0.099,
     "markets": {
       "R_10": {
         "dataQuality": "insufficient_or_discontinuous_candles",
@@ -57449,9 +57472,9 @@
       },
       "1HZ10V": {
         "dataQuality": "ok",
-        "signals": 125,
+        "signals": 126,
         "resolved": 125,
-        "pending": 0,
+        "pending": 1,
         "targetBeforeStop": 40,
         "stopBeforeTarget": 82,
         "ambiguous": 0,
@@ -57459,7 +57482,7 @@
         "targetRatePct": 32.8,
         "averageRealizedR": 0.012,
         "setupsDetected": 334,
-        "signalsGenerated": 125,
+        "signalsGenerated": 126,
         "riskRejected": 5,
         "overlapSuppressed": 36,
         "confirmationExpired": 167
@@ -57569,14 +57592,14 @@
       "BOOM100": {
         "dataQuality": "ok",
         "signals": 75,
-        "resolved": 74,
-        "pending": 1,
+        "resolved": 75,
+        "pending": 0,
         "targetBeforeStop": 25,
-        "stopBeforeTarget": 49,
+        "stopBeforeTarget": 50,
         "ambiguous": 0,
         "timeExit": 0,
-        "targetRatePct": 33.8,
-        "averageRealizedR": 0.014,
+        "targetRatePct": 33.3,
+        "averageRealizedR": 0,
         "setupsDetected": 229,
         "signalsGenerated": 75,
         "riskRejected": 13,
