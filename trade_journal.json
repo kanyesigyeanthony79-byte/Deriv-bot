@@ -58729,7 +58729,13 @@
       "tp1Hit": false,
       "tp2Hit": false,
       "finalOutcome": null,
-      "events": []
+      "events": [],
+      "maxFavourablePrice": 3642.75,
+      "maxFavourablePoints": 2.79,
+      "maxFavourablePct": 0.07653,
+      "maxFavourableEpoch": 1796043600,
+      "entryTriggered": true,
+      "entryTriggeredAt": "2026-11-30T13:00:00.000Z"
     },
     {
       "signalId": "R_100-1796042700",
@@ -58795,9 +58801,27 @@
       "status": "suppressed",
       "tp1Hit": false,
       "tp2Hit": false,
-      "finalOutcome": null,
-      "events": [],
-      "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY"
+      "finalOutcome": "SL",
+      "events": [
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-11-30T13:20:10.829Z",
+          "candleEpoch": 1796043600,
+          "candle": {
+            "open": 349.46,
+            "high": 353.85,
+            "low": 349.37,
+            "close": 353.15
+          }
+        }
+      ],
+      "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY",
+      "maxFavourablePrice": 349.37,
+      "maxFavourablePoints": 0.07,
+      "maxFavourablePct": 0.02003,
+      "maxFavourableEpoch": 1796043600,
+      "entryTriggered": true,
+      "entryTriggeredAt": "2026-11-30T13:00:00.000Z"
     },
     {
       "signalId": "CRASH100-1796042700",
@@ -58864,7 +58888,148 @@
       "tp1Hit": false,
       "tp2Hit": false,
       "finalOutcome": null,
+      "events": [],
+      "maxFavourablePrice": 94029.797,
+      "maxFavourablePoints": 38.238,
+      "maxFavourablePct": 0.04068,
+      "maxFavourableEpoch": 1796043600,
+      "entryTriggered": true,
+      "entryTriggeredAt": "2026-11-30T13:00:00.000Z"
+    },
+    {
+      "signalId": "BOOM100-1796043600",
+      "marketId": "BOOM100",
+      "market": "Boom 100 Index",
+      "direction": "SELL",
+      "localDate": "2026-11-30",
+      "createdAt": "2026-11-30T13:00:00.000Z",
+      "candleEpoch": 1796043600,
+      "score": 73,
+      "entry": 96545.85,
+      "metrics": {
+        "ema20": 96570.55692169153,
+        "ema50": 96587.35312962529,
+        "ema50Previous": 96596.08976553321,
+        "atr": 34.78997269950256,
+        "emaSeparationAtr": 0.4827887644188807,
+        "emaSlopeAtr": 0.25112511537101184,
+        "bodyRatio": 0.5257195818954096,
+        "closeLocation": 0.6209772926212024,
+        "extensionAtr": 0.7101736441396904,
+        "swingAtr": 0.503823332987448,
+        "candleRange": 19.421000000002095
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend down, gap 0.48 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 43.7 inside 32-50"
+        },
+        {
+          "passed": true,
+          "reason": "Bearish candle, body 53% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Lower high formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (0.7 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "sent",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
       "events": []
+    },
+    {
+      "signalId": "CRASH100-1796043600",
+      "marketId": "CRASH100",
+      "market": "Crash 100 Index",
+      "direction": "BUY",
+      "localDate": "2026-11-30",
+      "createdAt": "2026-11-30T13:00:00.000Z",
+      "candleEpoch": 1796043600,
+      "score": 63,
+      "entry": 94029.797,
+      "metrics": {
+        "ema20": 93983.91994672421,
+        "ema50": 93958.70735416713,
+        "ema50Previous": 93951.55068507291,
+        "atr": 36.33548060718655,
+        "emaSeparationAtr": 0.69388355777247,
+        "emaSlopeAtr": 0.19696090362974952,
+        "bodyRatio": 0.8630886442249941,
+        "closeLocation": 1,
+        "extensionAtr": 1.2625965725280095,
+        "swingAtr": 0.0012935015364043225,
+        "candleRange": 44.23300000000745
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend up, gap 0.69 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 60.2 inside 50-68"
+        },
+        {
+          "passed": true,
+          "reason": "Bullish candle, body 86% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Higher low formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (1.3 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "suppressed",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": [],
+      "statusReason": "duplicate_or_cooldown"
     }
   ],
   "dailyReports": {
