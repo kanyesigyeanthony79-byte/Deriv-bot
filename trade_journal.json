@@ -60326,7 +60326,7 @@
       "status": "sent",
       "tp1Hit": true,
       "tp2Hit": false,
-      "finalOutcome": null,
+      "finalOutcome": "SL_AFTER_TP1",
       "events": [
         {
           "outcome": "TP1_HIT",
@@ -60337,6 +60337,17 @@
             "high": 3622.33,
             "low": 3592.55,
             "close": 3592.75
+          }
+        },
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-12-01T07:19:53.354Z",
+          "candleEpoch": 1796108400,
+          "candle": {
+            "open": 3646.12,
+            "high": 3650.58,
+            "low": 3642.75,
+            "close": 3643.52
           }
         }
       ],
@@ -64494,14 +64505,94 @@
       "status": "sent",
       "tp1Hit": false,
       "tp2Hit": false,
-      "finalOutcome": null,
-      "events": [],
+      "finalOutcome": "SL",
+      "events": [
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-12-01T07:19:55.720Z",
+          "candleEpoch": 1796108400,
+          "candle": {
+            "open": 96856.385,
+            "high": 96882.387,
+            "low": 96834.648,
+            "close": 96868.123
+          }
+        }
+      ],
       "maxFavourablePrice": 96934.836,
       "maxFavourablePoints": 25.601,
       "maxFavourablePct": 0.02642,
       "maxFavourableEpoch": 1796105700,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-01T06:00:00.000Z"
+    },
+    {
+      "signalId": "R_100-1796108400",
+      "marketId": "R_100",
+      "market": "Volatility 100 Index",
+      "direction": "BUY",
+      "localDate": "2026-12-01",
+      "createdAt": "2026-12-01T07:00:00.000Z",
+      "candleEpoch": 1796108400,
+      "score": 74,
+      "entry": 359.65,
+      "metrics": {
+        "ema20": 355.10575371158143,
+        "ema50": 354.02964800848446,
+        "ema50Previous": 353.15922246592635,
+        "atr": 3.0938680153211666,
+        "emaSeparationAtr": 0.34781887842919607,
+        "emaSlopeAtr": 0.281338938263581,
+        "bodyRatio": 0.6108490566037745,
+        "closeLocation": 0.9693396226415102,
+        "extensionAtr": 1.468791256095914,
+        "swingAtr": 0.4622045907965347,
+        "candleRange": 4.239999999999952
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend up, gap 0.35 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 63.1 inside 50-68"
+        },
+        {
+          "passed": true,
+          "reason": "Bullish candle, body 61% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Higher low formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (1.5 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "suppressed",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": [],
+      "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY"
     }
   ],
   "dailyReports": {
