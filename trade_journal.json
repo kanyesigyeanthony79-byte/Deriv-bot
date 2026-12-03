@@ -74566,8 +74566,8 @@
       ],
       "status": "sent",
       "tp1Hit": true,
-      "tp2Hit": false,
-      "finalOutcome": null,
+      "tp2Hit": true,
+      "finalOutcome": "TP2",
       "events": [
         {
           "outcome": "TP1_HIT",
@@ -74579,12 +74579,23 @@
             "low": 3662.66,
             "close": 3681.93
           }
+        },
+        {
+          "outcome": "TP2_HIT",
+          "observedAt": "2026-12-03T10:04:53.658Z",
+          "candleEpoch": 1796291100,
+          "candle": {
+            "open": 3675.3,
+            "high": 3700.85,
+            "low": 3674.33,
+            "close": 3699.04
+          }
         }
       ],
-      "maxFavourablePrice": 3690.33,
-      "maxFavourablePoints": 42.06,
-      "maxFavourablePct": 1.15288,
-      "maxFavourableEpoch": 1796280300,
+      "maxFavourablePrice": 3700.85,
+      "maxFavourablePoints": 52.58,
+      "maxFavourablePct": 1.44123,
+      "maxFavourableEpoch": 1796291100,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-02T15:45:00.000Z"
     },
@@ -79850,10 +79861,10 @@
       "finalOutcome": null,
       "events": [],
       "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY",
-      "maxFavourablePrice": 393.51,
-      "maxFavourablePoints": 7.72,
-      "maxFavourablePct": 2.00109,
-      "maxFavourableEpoch": 1796290200,
+      "maxFavourablePrice": 393.53,
+      "maxFavourablePoints": 7.74,
+      "maxFavourablePct": 2.00627,
+      "maxFavourableEpoch": 1796291100,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-03T08:30:00.000Z"
     },
@@ -79921,8 +79932,20 @@
       "status": "sent",
       "tp1Hit": false,
       "tp2Hit": false,
-      "finalOutcome": null,
-      "events": [],
+      "finalOutcome": "SL",
+      "events": [
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-12-03T10:04:53.397Z",
+          "candleEpoch": 1796291100,
+          "candle": {
+            "open": 5792.056,
+            "high": 5792.056,
+            "low": 5781.387,
+            "close": 5781.387
+          }
+        }
+      ],
       "maxFavourablePrice": 5809.375,
       "maxFavourablePoints": 5.227,
       "maxFavourablePct": 0.09006,
@@ -80064,10 +80087,10 @@
       "tp2Hit": false,
       "finalOutcome": null,
       "events": [],
-      "maxFavourablePrice": 96698.579,
-      "maxFavourablePoints": 27.105,
-      "maxFavourablePct": 0.02802,
-      "maxFavourableEpoch": 1796290200,
+      "maxFavourablePrice": 96687.027,
+      "maxFavourablePoints": 38.657,
+      "maxFavourablePct": 0.03997,
+      "maxFavourableEpoch": 1796291100,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-03T09:00:00.000Z"
     },
@@ -80414,7 +80437,13 @@
       "tp1Hit": false,
       "tp2Hit": false,
       "finalOutcome": null,
-      "events": []
+      "events": [],
+      "maxFavourablePrice": 75.5034,
+      "maxFavourablePoints": 0.2874,
+      "maxFavourablePct": 0.3821,
+      "maxFavourableEpoch": 1796291100,
+      "entryTriggered": true,
+      "entryTriggeredAt": "2026-12-03T09:45:00.000Z"
     },
     {
       "signalId": "R_75-1796290200",
@@ -80546,6 +80575,73 @@
       "finalOutcome": null,
       "events": [],
       "statusReason": "r75_jd100_candidate_gate"
+    },
+    {
+      "signalId": "BOOM100-1796291100",
+      "marketId": "BOOM100",
+      "market": "Boom 100 Index",
+      "direction": "SELL",
+      "localDate": "2026-12-03",
+      "createdAt": "2026-12-03T09:45:00.000Z",
+      "candleEpoch": 1796291100,
+      "score": 88,
+      "entry": 96687.027,
+      "metrics": {
+        "ema20": 96721.18724299129,
+        "ema50": 96757.15234702072,
+        "ema50Previous": 96768.30288504314,
+        "atr": 36.49058043561727,
+        "emaSeparationAtr": 0.9855996698348546,
+        "emaSlopeAtr": 0.30557305171124416,
+        "bodyRatio": 0.8707055550345925,
+        "closeLocation": 1,
+        "extensionAtr": 0.9361386577985595,
+        "swingAtr": 0.34395177742243116,
+        "candleRange": 31.989000000001397
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend down, gap 0.99 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 41.4 inside 32-50"
+        },
+        {
+          "passed": true,
+          "reason": "Bearish candle, body 87% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Lower high formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (0.9 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "sent",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": []
     }
   ],
   "dailyReports": {
