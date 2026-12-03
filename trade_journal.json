@@ -81550,14 +81550,26 @@
         }
       ],
       "status": "sent",
-      "tp1Hit": false,
+      "tp1Hit": true,
       "tp2Hit": false,
       "finalOutcome": null,
-      "events": [],
-      "maxFavourablePrice": 3120.492,
-      "maxFavourablePoints": 15.944,
-      "maxFavourablePct": 0.51357,
-      "maxFavourableEpoch": 1796305500,
+      "events": [
+        {
+          "outcome": "TP1_HIT",
+          "observedAt": "2026-12-03T14:15:09.457Z",
+          "candleEpoch": 1796306400,
+          "candle": {
+            "open": 3119.63,
+            "high": 3124.471,
+            "low": 3118.67,
+            "close": 3121.926
+          }
+        }
+      ],
+      "maxFavourablePrice": 3124.471,
+      "maxFavourablePoints": 19.923,
+      "maxFavourablePct": 0.64174,
+      "maxFavourableEpoch": 1796306400,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-03T13:15:00.000Z"
     },
@@ -81693,8 +81705,20 @@
       "status": "sent",
       "tp1Hit": false,
       "tp2Hit": false,
-      "finalOutcome": null,
-      "events": [],
+      "finalOutcome": "SL",
+      "events": [
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-12-03T14:15:14.688Z",
+          "candleEpoch": 1796306400,
+          "candle": {
+            "open": 72453.53,
+            "high": 73126.59,
+            "low": 72428.95,
+            "close": 73126.59
+          }
+        }
+      ],
       "maxFavourablePrice": 72297.39,
       "maxFavourablePoints": 294.94,
       "maxFavourablePct": 0.4063,
@@ -81768,7 +81792,13 @@
       "tp2Hit": false,
       "finalOutcome": null,
       "events": [],
-      "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY"
+      "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY",
+      "maxFavourablePrice": 399.23,
+      "maxFavourablePoints": 3.54,
+      "maxFavourablePct": 0.89464,
+      "maxFavourableEpoch": 1796306400,
+      "entryTriggered": true,
+      "entryTriggeredAt": "2026-12-03T14:00:00.000Z"
     },
     {
       "signalId": "JD50-1796305500",
@@ -81821,6 +81851,74 @@
         {
           "passed": true,
           "reason": "Not extended from EMA20 (1.0 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "suppressed",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": [],
+      "statusReason": "duplicate_or_cooldown"
+    },
+    {
+      "signalId": "R_100-1796306400",
+      "marketId": "R_100",
+      "market": "Volatility 100 Index",
+      "direction": "BUY",
+      "localDate": "2026-12-03",
+      "createdAt": "2026-12-03T14:00:00.000Z",
+      "candleEpoch": 1796306400,
+      "score": 89,
+      "entry": 397.45,
+      "metrics": {
+        "ema20": 393.23778687489124,
+        "ema50": 389.3118876090908,
+        "ema50Previous": 387.84154371950063,
+        "atr": 3.3507892369131786,
+        "emaSeparationAtr": 1.1716341996541366,
+        "emaSlopeAtr": 0.43880524426676665,
+        "bodyRatio": 0.45565749235473746,
+        "closeLocation": 0.45565749235473746,
+        "extensionAtr": 1.2570808926762373,
+        "swingAtr": 0.608811792018084,
+        "candleRange": 3.2700000000000387
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend up, gap 1.17 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 60.4 inside 50-68"
+        },
+        {
+          "passed": true,
+          "reason": "Bullish candle, body 46% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Higher low formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (1.3 ATR)"
         },
         {
           "passed": true,
