@@ -19,15 +19,18 @@ test("New Markets dashboard exposes both 1-second indices", () => {
   assert.match(section, /\["MARKETS IN THIS TAB",String\(ids\.length\)\]/);
 });
 
-test("100-signal collection includes all shared research markets in an 18-market target", () => {
+test("100-signal collection includes the current 14 eligible markets", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "signal-collection.html"), "utf8");
   const script = html.slice(html.indexOf("<script>"));
-  assert.match(script, /\["1HZ10V","Volatility 10 \(1s\) Index"\]/);
-  assert.match(script, /\["1HZ75V","Volatility 75 \(1s\) Index"\]/);
-  assert.match(script, /\["JD75","Jump 75 Index"\]/);
-  const { MARKETS } = require("../research_shadow_telegram_collector");
-  for (const [id] of MARKETS) assert.ok(script.includes('["'+id+'"'), "collection register missing "+id);
-  assert.match(script, /const COLLECTION_TARGET=MARKETS\.length\*100/);
-  assert.match(script, /completed\+" \/ "\+MARKETS\.length/);
-  assert.match(html, /18 markets × 100 signals/);
+  const eligible = [
+    "R_25", "R_50", "JD75", "JD100", "CRASH500", "BOOM500",
+    "frxXAUUSD", "1HZ10V", "1HZ75V", "R_100", "JD25", "JD50",
+    "BOOM100", "CRASH100"
+  ];
+  for (const id of eligible) assert.ok(script.includes('["'+id+'"'), "collection register missing "+id);
+  for (const isolated of ["R_10", "R_75", "RB100", "RB200"]) {
+    assert.ok(!script.includes('["'+isolated+'"'), "isolated market must not enter the shared collection: "+isolated);
+  }
+  assert.match(script, /const COLLECTION_TARGET=MARKETS\\.length\\*100/);
+  assert.match(html, /14 eligible markets/);
 });
