@@ -49,7 +49,7 @@ function shouldDeliverTelegramAlert(data = {}, env = {}) {
       data.live === false && data.brokerExecutionAllowed === false && data.historicalCatchup !== true;
   }
   // R_75 is reserved exclusively for the dedicated M15 countertrend forward-test route.
-  if (String(data.marketId || "").trim().toUpperCase() === "R_75") return false;
+  if (data.event === "new_signal" && String(data.marketId || "").trim().toUpperCase() === "R_75") return false;
   if (activePairDirectionBlock(data)) return false;
   if (weakPairExtensionBlock(data)) return false;
   const marketId = String(data.marketId || "").trim().toUpperCase();
