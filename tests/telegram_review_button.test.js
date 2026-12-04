@@ -104,15 +104,16 @@ test("R_50 active policy suppresses BUY but preserves SELL Priority Pair Origina
   assert.match(sell.payload.text, /SELL/);
 });
 
-test("R_50 suppresses untagged Original M15 alerts but other markets remain unchanged", async () => {
+test("R_50 legacy restriction remains and all ordinary R75 alerts are suppressed", async () => {
   const blocked = await send({
     ...signal, source: "LEGACY_15M", marketId: "R_50", market: "Volatility 50 Index"
   });
   assert.equal((await blocked.response.json()).suppressed, true);
   assert.equal(captured.length, 0);
-  const allowed = await send({
+  const r75 = await send({
     ...signal, source: "PROMOTED_MTF", marketId: "R_75", market: "Volatility 75 Index"
   });
-  assert.equal(allowed.response.status, 200);
-  assert.ok(allowed.payload);
+  assert.equal(r75.response.status, 200);
+  assert.equal((await r75.response.json()).suppressed, true);
+  assert.equal(captured.length, 0);
 });
