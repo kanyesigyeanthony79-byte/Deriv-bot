@@ -310,7 +310,9 @@ test("R10 scheduler passes paper safety gates to the workflow", () => {
   assert.ok(workflow.includes("inputs.provider_enabled"));
   assert.ok(workflow.includes("inputs.emergency_kill_switch"));
   assert.ok(workflow.includes("inputs.telegram_enabled"));
-  assert.ok(workflow.includes('R10_PAPER_RUN_SECONDS: "30"'));
+  assert.ok(workflow.includes("R10_PAPER_RUN_SECONDS: ${{ github.event_name == 'schedule' && '265' || '30' }}"));
+  assert.ok(workflow.includes('cron: "*/5 * * * *"'));
+  assert.ok(workflow.includes("github.event_name == 'schedule' && 'true'"));
 });
 
 test("R10 scheduler persists its last tick and dispatch result for health diagnosis", () => {
