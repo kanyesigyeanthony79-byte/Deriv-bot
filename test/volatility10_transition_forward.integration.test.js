@@ -58,6 +58,15 @@ test("integration: frozen R10 signal reaches Telegram once and is rejected by MT
   assert.equal((await duplicate.json()).duplicate,true);
   assert.equal(telegramCalls,1,"idempotency prevents a second Telegram send");
 
+  const misaligned={...signal,signalId:"R10-TF-1767283200-BUY",h1Structure:"NEUTRAL"};
+  const rejected=await module.default.fetch(new Request("https://worker.example/",{
+   method:"POST",headers:{"Content-Type":"application/json","X-API-Key":"test-only-key"},
+   body:JSON.stringify(misaligned)
+  }),env);
+  assert.equal(rejected.status,403);
+  assert.match((await rejected.json()).error,/H1 structure aligned/);
+  assert.equal(telegramCalls,1,"misaligned H1 signal must not be sent");
+
   const mt5=await module.default.fetch(new Request("https://worker.example/mt5/ingest",{
    method:"POST",headers:{"Content-Type":"application/json","X-API-Key":"test-only-key"},
    body:JSON.stringify(signal)
