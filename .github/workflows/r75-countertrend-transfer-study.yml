@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "scripts/r75_countertrend_transfer_study.js"
+      - "test/r75_countertrend_transfer_study.test.js"
       - ".github/workflows/r75-countertrend-transfer-study.yml"
   workflow_dispatch:
     inputs:
@@ -22,7 +23,7 @@ jobs:
         with:
           node-version: "22"
       - name: Validate study script syntax
-        run: node --check scripts/r75_countertrend_transfer_study.js
+        run: node --check scripts/r75_countertrend_transfer_study.js && node --test test/r75_countertrend_transfer_study.test.js
   study:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
