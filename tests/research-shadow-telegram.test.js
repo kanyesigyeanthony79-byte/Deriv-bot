@@ -9,14 +9,13 @@ const breakoutM5M15 = require("../breakout_retest_m5_m15_shadow");
 const collector = require("../research_shadow_telegram_collector");
 const { evaluateStep300 } = require("../step300");
 
-test("shadow collector excludes standard Volatility 10 and includes both distinct 1-second products", () => {
+test("shadow collector excludes standard Volatility 10 and retired 1HZ75V while retaining 1HZ10V", () => {
   assert.equal(collector.MARKETS.some(([id]) => id === "R_10"), false);
   assert.deepEqual(collector.MARKETS.map(([id]) => id), [
     "R_25", "R_50", "R_75", "JD75", "JD100", "CRASH500", "BOOM500", "frxXAUUSD",
-    "1HZ10V", "1HZ75V", "R_100", "JD25", "JD50", "CRASH100", "BOOM100", "RB100", "RB200"
+    "1HZ10V", "R_100", "JD25", "JD50", "CRASH100", "BOOM100", "RB100", "RB200"
   ]);
   assert.equal(collector.MARKETS.find(([id]) => id === "1HZ10V")[1], "Volatility 10 (1s) Index");
-  assert.equal(collector.MARKETS.find(([id]) => id === "1HZ75V")[1], "Volatility 75 (1s) Index");
   for (const id of ["R_100", "JD25", "JD50", "CRASH100", "BOOM100"]) {
     assert.ok(collector.MARKETS.some(([marketId]) => marketId === id), id + " must be in research scanning");
   }
@@ -41,10 +40,9 @@ test("all seven added markets are configured in the original scanner and all thr
   }
 });
 
-test("both 1-second volatility products can produce research-only Telegram alerts", () => {
+test("the active 1-second volatility product can produce research-only Telegram alerts", () => {
   for (const [marketId, market] of [
-    ["1HZ10V", "Volatility 10 (1s) Index"],
-    ["1HZ75V", "Volatility 75 (1s) Index"]
+    ["1HZ10V", "Volatility 10 (1s) Index"]
   ]) {
     const alert = collector.toAlert({
       signalId: marketId + "-example-123", marketId, market,
