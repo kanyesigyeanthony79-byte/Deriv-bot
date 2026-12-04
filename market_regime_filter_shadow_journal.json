@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T10:49:50.000Z",
+  "generatedAt": "2026-12-04T10:54:51.000Z",
   "mode": "shadow_only",
   "productionGateEnabled": false,
   "markets": {
@@ -14,18 +14,63 @@
       "decisions": []
     },
     "JD75": {
+      "decisions": []
+    },
+    "JD100": {
       "decisions": [
         {
-          "signalId": "JD75-BREAKOUT_RETEST-1796381100",
+          "signalId": "JD100-BREAKOUT_RETEST-1796381100",
           "strategyId": "M5_BREAKOUT_M1_RETEST",
           "direction": "SELL",
           "entryTimeframe": "M1",
           "decision": "rejected",
           "reason": "market_regime_rejected",
           "passed": false,
-          "adx": 24.138193550114824,
-          "emaSeparationAtr": 0.7334124312652819,
-          "marketDirection": "SELL",
+          "adx": 27.768215074153513,
+          "emaSeparationAtr": 0.26948560286052137,
+          "marketDirection": "BUY",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": true,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": true,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "SELL"
+        }
+      ]
+    },
+    "CRASH500": {
+      "decisions": [
+        {
+          "signalId": "CRASH500-BREAKOUT_RETEST_M5_M15-1796380200",
+          "strategyId": "M5_BREAKOUT_M5_RETEST_M15_CONFIRM",
+          "direction": "BUY",
+          "entryTimeframe": "M5",
+          "decision": "passed",
+          "reason": "market_regime_pass",
+          "passed": true,
+          "adx": 51.51577865100602,
+          "emaSeparationAtr": 3.8048821120156466,
+          "marketDirection": "BUY",
           "checks": [
             {
               "name": "data_quality",
@@ -45,21 +90,10 @@
             {
               "name": "m15_direction",
               "passed": true
-            },
-            {
-              "name": "m5_direction",
-              "passed": false
             }
-          ],
-          "m5Direction": "BUY"
+          ]
         }
       ]
-    },
-    "JD100": {
-      "decisions": []
-    },
-    "CRASH500": {
-      "decisions": []
     },
     "BOOM500": {
       "decisions": []
