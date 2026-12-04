@@ -69,6 +69,24 @@ JD75 was the most consistent of the four transfer markets across the two halves.
 
 The extension label behaves differently by market. It should not be promoted to a universal filter. In particular, the >1.25 ATR group did better on JD75 and 1HZ10V in this sample; that is a research observation, not permission to change the production filter.
 
+## Secondary short-horizon exit-model probe (exploratory)
+
+Because the project objective favours short moves, a separate first-touch probe was run from the same candles and confirmed candidates. This was not part of the frozen 4-ATR test and is not a live strategy result.
+
+Assumptions: target = 1 ATR, stop = 1 ATR, maximum hold = 3 M15 candles. The first threshold touched exits the candidate. If both target and stop are inside the same candle's range, the result is conservatively counted as a stop. If neither is touched, the candidate is marked to the close of the third candle. R is calculated against the 1-ATR stop distance. No spread, slippage or execution delay is included.
+
+| Market | All candidates n | Mean R | Extension >1.25 ATR n | Mean R in extension group |
+|---|---:|---:|---:|---:|
+| JD75 | 148 | +0.002R | 53 | +0.093R |
+| 1HZ10V | 146 | +0.120R | 45 | +0.267R |
+| 1HZ75V | 151 | +0.011R | 45 | -0.076R |
+| R_100 | 156 | -0.017R | 47 | +0.165R |
+| R_75 reference | 151 | -0.135R | 44 | -0.101R |
+
+For 1HZ10V, the >1.25-ATR extension subgroup had +0.291R over the first 30 days (26 candidates) and +0.232R over the latest 30 days (19 candidates). BUY and SELL subgroups were positive in both halves, but each directional cell is small. This is the clearest short-horizon research candidate in this comparison, not proof of an edge: the exit model was selected after inspecting the sample, the sample is limited, and costs are not included.
+
+**Next research decision:** freeze a dedicated 1HZ10V paper-only variant with the >1.25-ATR extension condition and 1-ATR target / 1-ATR stop / 3-candle maximum hold, then test it forward without changing the R75 or R10 routes. Do not promote it to production or broker execution based on this backtest.
+
 ## Decision
 
 - **JD75:** strongest transfer candidate, but not ready for Telegram. It has the best 24-bar 4-ATR rate and similar results in both halves, while only 11.5% reached 2 ATR within three candles.
