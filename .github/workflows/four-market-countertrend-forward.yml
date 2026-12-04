@@ -1,7 +1,5 @@
 name: Four Market Countertrend Forward Research
 on:
-  schedule:
-    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,7 +25,7 @@ jobs:
       - name: Persist research journal and latest report
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add research/four-market-forward/state.json research/four-market-forward/latest-report.json
           if ! git diff --cached --quiet; then
             git commit -m "Update four-market forward research journal"
