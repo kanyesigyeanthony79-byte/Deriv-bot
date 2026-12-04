@@ -5,10 +5,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { MARKETS } = require("../research_shadow_telegram_collector");
 
-test("1-second indices are members of the shared research collector", () => {
+test("only the active 1-second index is in the shared research collector", () => {
   const ids = new Set(MARKETS.map(([id]) => id));
   assert.ok(ids.has("1HZ10V"));
-  assert.ok(ids.has("1HZ75V"));
+  assert.equal(ids.has("1HZ75V"), false);
 });
 
 test("New Markets dashboard exposes both 1-second indices", () => {
