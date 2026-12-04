@@ -86,13 +86,15 @@ function updateJournal(journal, candlesInput, forming, now = Math.floor(Date.now
     const sign = candidate.direction === "BUY" ? 1 : -1;
     const risk = candidate.atrAtSignal * SHADOW_STOP_ATR;
     const entry = candidate.entry;
-    journal.signals.push({...candidate,
+    const shadowLevels = candidate.event === "new_signal" ? {
       stopLoss: entry - sign * risk,
       takeProfit1: entry + sign * candidate.atrAtSignal * SHADOW_TP1_ATR,
       takeProfit2: entry + sign * candidate.atrAtSignal * SHADOW_TP2_ATR,
       shadowRiskAtr: SHADOW_STOP_ATR, shadowTp1Atr: SHADOW_TP1_ATR, shadowTp2Atr: SHADOW_TP2_ATR,
       shadowStatus: "PENDING", shadowTp1Reached: false, shadowTp1ReachedAt: null,
-      shadowResolvedAtEpoch: null, shadowObservedBars: 0,
+      shadowResolvedAtEpoch: null, shadowObservedBars: 0, shadowNotifications: {}
+    } : { shadowStatus: "NOT_APPLICABLE" };
+    journal.signals.push({...candidate, ...shadowLevels,
       detectedAt:new Date(now*1000).toISOString(),
       deliveryStatus:candidate.event === "new_signal" ? "pending" : "not_applicable",
       outcomeStatus:candidate.event === "new_signal" ? "collecting" : "not_confirmed", observedBars:0});
@@ -175,7 +177,7 @@ function updateJournal(journal, candlesInput, forming, now = Math.floor(Date.now
   return journal;
 }
 function createTelegramAlert(signal) {
-  return {...signal, source:"RESEARCH_SHADOW", status:"SHADOW", paper:true, live:false,
+  return {...signal, source:"R75_M15_COUNTERTREND", strategyProfile:"R75 M15 COUNTERTREND EXPANSION — VIRTUAL SHADOW ONLY", tp1:signal.takeProfit1, tp2:signal.takeProfit2, status:"SHADOW", paper:true, live:false,
     marketMode:"LIVE_MARKET", executionMode:"DEMO_MANUAL", brokerExecutionAllowed:false};
 }
 module.exports = {STRATEGY_ID, MARKET_ID, TIMEFRAME, HOLD_BARS, MACRO_ATR, MAX_EMA20_EXTENSION_ATR,
