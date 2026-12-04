@@ -1,0 +1,121 @@
+"use strict";
+
+// R75 M15 countertrend-expansion forward research.
+// Definition B: three-candle net movement against direction, then a completed
+// M15 close beyond the three-candle range. Telegram observation only.
+const STRATEGY_ID = "R75_M15_COUNTERTREND_EXPANSION_V1";
+const MARKET_ID = "R_75";
+const TIMEFRAME = "M15";
+const HOLD_BARS = 24;
+const MACRO_ATR = 4;
+const MAX_EMA20_EXTENSION_ATR = 1.25;
+
+function trueRange(c, previousClose) {
+  return Math.max(c.high - c.low, Math.abs(c.high - previousClose), Math.abs(c.low - previousClose));
+}
+function atrAt(candles, index, period = 14) {
+  if (index < period) return null;
+  const ranges = [];
+  for (let i = index - period + 1; i <= index; i++) {
+    const prev = candles[i - 1];
+    ranges.push(trueRange(candles[i], prev.close));
+  }
+  const value = ranges.reduce((a, b) => a + b, 0) / ranges.length;
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+function emaAt(candles, index, period = 20) {
+  if (index < period - 1) return null;
+  const k = 2 / (period + 1);
+  let ema = candles[0].close;
+  for (let i = 1; i <= index; i++) ema = candles[i].close * k + ema * (1 - k);
+  return ema;
+}
+function validCandles(rows) {
+  return (rows || []).filter(c => [c.epoch,c.open,c.high,c.low,c.close].every(Number.isFinite) &&
+    c.high >= Math.max(c.open,c.close,c.low) && c.low <= Math.min(c.open,c.close))
+    .sort((a,b) => a.epoch-b.epoch);
+}
+function detectLatest(candles, forming) {
+  const i = candles.length - 1;
+  if (i < 20 || !forming) return null;
+  const p = candles.slice(i - 3, i);
+  const confirm = candles[i];
+  if (p.length !== 3 || Number(forming.epoch) !== Number(confirm.epoch) + 900) return null;
+  const high = Math.max(...p.map(c => c.high));
+  const low = Math.min(...p.map(c => c.low));
+  const net = p[2].close - p[0].open;
+  let direction = null;
+  if (net < 0 && confirm.close > high) direction = "BUY";
+  if (net > 0 && confirm.close < low) direction = "SELL";
+  if (!direction) return null;
+  const atr = atrAt(candles, i);
+  const ema20 = emaAt(candles, i);
+  if (!atr || !ema20) return null;
+  const entry = Number(forming.open);
+  const extensionAtr = Math.abs(entry - ema20) / atr;
+  const signalEpoch = Number(confirm.epoch);
+  return {
+    event: "new_signal", source: "R75_M15_COUNTERTREND_FORWARD_TEST",
+    paper: true, live: false, status: "PAPER",
+    marketMode: "LIVE_MARKET", executionMode: "DEMO_MANUAL",
+    signalId: "R75CT-M15-" + signalEpoch + "-" + direction,
+    strategyId: STRATEGY_ID, strategyLabel: "R75 M15 Countertrend Expansion v1",
+    marketId: MARKET_ID, market: "Volatility 75 Index", direction,
+    timeframe: TIMEFRAME, setupTimeframe: TIMEFRAME, confirmationTimeframe: TIMEFRAME,
+    entryTimeframe: TIMEFRAME, signalEpoch, entryEpoch: Number(forming.epoch),
+    entry, atrAtSignal: atr, ema20AtSignal: ema20,
+    ema20ExtensionAtr: extensionAtr,
+    ema20ExtensionPass: extensionAtr <= MAX_EMA20_EXTENSION_ATR,
+    precursorNetMove: net, precursorHigh: high, precursorLow: low,
+    confirmationClose: confirm.close, holdingCandles: HOLD_BARS,
+    macroMoveThresholdAtr: MACRO_ATR, forwardTest: true,
+    brokerExecutionAllowed: false
+  };
+}
+function updateJournal(journal, candlesInput, forming, now = Math.floor(Date.now()/1000)) {
+  const candles = validCandles(candlesInput);
+  journal ||= {version:1, strategyId:STRATEGY_ID, marketId:MARKET_ID, timeframe:TIMEFRAME, updatedAt:null, signals:[]};
+  journal.signals ||= [];
+  const candidate = detectLatest(candles, forming);
+  if (candidate && !journal.signals.some(s => s.signalId === candidate.signalId)) {
+    journal.signals.push({...candidate, detectedAt:new Date(now*1000).toISOString(), deliveryStatus:"pending", outcomeStatus:"collecting", observedBars:0});
+  }
+  for (const signal of journal.signals) {
+    if (signal.outcomeStatus !== "collecting") continue;
+    const future = candles.filter(c => c.epoch >= signal.entryEpoch && c.epoch > signal.signalEpoch);
+    if (!future.length) continue;
+    const observed = future.slice(0, HOLD_BARS);
+    signal.observedBars = observed.length;
+    const sign = signal.direction === "BUY" ? 1 : -1;
+    const favorable = observed.map(c => sign > 0 ? c.high - signal.entry : signal.entry - c.low);
+    const adverse = observed.map(c => sign > 0 ? signal.entry - c.low : c.high - signal.entry);
+    signal.maxFavorableAtr = Math.max(0, ...favorable) / signal.atrAtSignal;
+    signal.maxAdverseAtr = Math.max(0, ...adverse) / signal.atrAtSignal;
+    signal.macroMove4AtrReached = signal.maxFavorableAtr >= MACRO_ATR;
+    if (observed.length >= HOLD_BARS) {
+      signal.outcomeStatus = "complete";
+      signal.completedAtEpoch = observed[HOLD_BARS-1].epoch;
+      signal.outcome = signal.macroMove4AtrReached ? "4ATR_REACHED" : "NO_4ATR_WITHIN_24";
+    }
+  }
+  journal.updatedAt = new Date(now*1000).toISOString();
+  journal.candleCount = candles.length;
+  journal.latestClosedCandleEpoch = candles.at(-1)?.epoch ?? null;
+  journal.summary = {
+    detected:journal.signals.length,
+    collecting:journal.signals.filter(s=>s.outcomeStatus==="collecting").length,
+    completed:journal.signals.filter(s=>s.outcomeStatus==="complete").length,
+    macroMoves:journal.signals.filter(s=>s.outcome==="4ATR_REACHED").length,
+    extensionPass:journal.signals.filter(s=>s.ema20ExtensionPass).length,
+    extensionFail:journal.signals.filter(s=>!s.ema20ExtensionPass).length,
+    telegramSent:journal.signals.filter(s=>s.deliveryStatus==="sent").length,
+    telegramFailed:journal.signals.filter(s=>s.deliveryStatus==="failed").length
+  };
+  return journal;
+}
+function createTelegramAlert(signal) {
+  return {...signal, source:"RESEARCH_SHADOW", status:"SHADOW", paper:true, live:false,
+    marketMode:"LIVE_MARKET", executionMode:"DEMO_MANUAL", brokerExecutionAllowed:false};
+}
+module.exports = {STRATEGY_ID, MARKET_ID, TIMEFRAME, HOLD_BARS, MACRO_ATR, MAX_EMA20_EXTENSION_ATR,
+  atrAt, emaAt, detectLatest, updateJournal, createTelegramAlert};
