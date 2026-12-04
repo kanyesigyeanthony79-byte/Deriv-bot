@@ -284,7 +284,8 @@ async function main(env = process.env, options = {}) {
       const r75Candles = output.markets.R_75?.timeframes?.M15 || [];
       r75Journal = r75Countertrend.updateJournal(priorR75, r75Candles, formingM15, now);
       const freshR75 = r75Journal.signals.filter(item => !priorR75Ids.has(item.signalId));
-      for (const signal of freshR75) {
+      const confirmedR75 = freshR75.filter(item => item.event === "new_signal" && item.confirmationPassed === true);
+      for (const signal of confirmedR75) {
         signal.attempts = 1;
         signal.lastAttemptAt = new Date(now * 1000).toISOString();
         try {
@@ -296,7 +297,7 @@ async function main(env = process.env, options = {}) {
           signal.lastError = String(error.message || error).slice(0, 200);
         }
       }
-      output.r75CountertrendForwardTest = { state: "running", strategyId: r75Countertrend.STRATEGY_ID, candles: r75Candles.length, formingCandleAvailable: Boolean(formingM15), signalsRecorded: r75Journal.signals.length, newCandidates: freshR75.length, telegramSentThisCycle: freshR75.filter(s => s.deliveryStatus === "sent").length, telegramFailedThisCycle: freshR75.filter(s => s.deliveryStatus === "failed").length, outcomesComplete: r75Journal.summary?.completed || 0, mt5ExecutionEnabled: false };
+      output.r75CountertrendForwardTest = { state: "running", strategyId: r75Countertrend.STRATEGY_ID, candles: r75Candles.length, formingCandleAvailable: Boolean(formingM15), signalsRecorded: r75Journal.signals.length, newPrecursors: freshR75.length, confirmedCandidates: confirmedR75.length, telegramSentThisCycle: confirmedR75.filter(s => s.deliveryStatus === "sent").length, telegramFailedThisCycle: confirmedR75.filter(s => s.deliveryStatus === "failed").length, outcomesComplete: r75Journal.summary?.completed || 0, mt5ExecutionEnabled: false };
     } catch (error) {
       output.errors.push({ marketId: "R_75", errors: [{ timeframe: "M15_R75_COUNTERTREND", message: String(error.message || error) }] });
       output.r75CountertrendForwardTest = { state: "error", error: String(error.message || error).slice(0, 200), mt5ExecutionEnabled: false };
