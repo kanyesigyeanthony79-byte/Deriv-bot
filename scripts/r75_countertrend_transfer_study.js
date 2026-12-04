@@ -47,7 +47,7 @@ function summarize(candles) {
     if(!pass) continue;
     const a=atr(candles,i-1); if(!a) continue;
     const entry=entryBar.open, emaK=2/21; let ema=candles[0].close;
-    for(let j=1;j<i-1;j++) ema=candles[j].close*emaK+ema*(1-emaK);
+    for(let j=1;j<=i-1;j++) ema=candles[j].close*emaK+ema*(1-emaK);
     const future=candles.slice(i,i+24), sign=dir==="BUY"?1:-1;
     const mfe=Math.max(0,...future.map(x=>sign>0?x.high-entry:entry-x.low))/a;
     const mae=Math.max(0,...future.map(x=>sign>0?entry-x.low:x.high-entry))/a;
@@ -55,7 +55,7 @@ function summarize(candles) {
   }
   // One observation per non-overlapping 24-candle outcome window.
   const nonOverlap=[]; let nextAllowed=-Infinity;
-  for(const x of raw){ if(x.epoch>=nextAllowed){ nonOverlap.push(x); nextAllowed=x.epoch+24*900; } }
+  for(const x of raw){ if(x.epoch>=nextAllowed){ nonOverlap.push(x); nextAllowed=x.epoch+25*900; } }
   const stats=rows=>{
     const n=rows.length, hits=rows.filter(x=>x.hit4Atr).length;
     const mean=k=>n?rows.reduce((s,x)=>s+x[k],0)/n:null;
@@ -94,4 +94,4 @@ async function main(){
   console.log(JSON.stringify(report,null,2));
   if(!report.allMarketsComplete)process.exitCode=1;
 }
-main().catch(e=>{console.error(e);process.exitCode=1;});
+if (require.main === module) main().catch(e=>{console.error(e);process.exitCode=1;});\nmodule.exports = { atr, summarize };
