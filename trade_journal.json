@@ -88107,8 +88107,8 @@
       ],
       "status": "suppressed",
       "tp1Hit": true,
-      "tp2Hit": false,
-      "finalOutcome": null,
+      "tp2Hit": true,
+      "finalOutcome": "TP2",
       "events": [
         {
           "outcome": "TP1_HIT",
@@ -88120,13 +88120,24 @@
             "low": 426.31,
             "close": 428.63
           }
+        },
+        {
+          "outcome": "TP2_HIT",
+          "observedAt": "2026-12-04T22:34:53.188Z",
+          "candleEpoch": 1796422500,
+          "candle": {
+            "open": 432.04,
+            "high": 436.39,
+            "low": 431.82,
+            "close": 436.39
+          }
         }
       ],
       "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY",
-      "maxFavourablePrice": 433.69,
-      "maxFavourablePoints": 14.83,
-      "maxFavourablePct": 3.54056,
-      "maxFavourableEpoch": 1796421600,
+      "maxFavourablePrice": 436.39,
+      "maxFavourablePoints": 17.53,
+      "maxFavourablePct": 4.18517,
+      "maxFavourableEpoch": 1796422500,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-04T15:45:00.000Z"
     },
@@ -89495,10 +89506,10 @@
       "finalOutcome": null,
       "events": [],
       "statusReason": "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY",
-      "maxFavourablePrice": 433.69,
-      "maxFavourablePoints": 5.29,
-      "maxFavourablePct": 1.23483,
-      "maxFavourableEpoch": 1796421600,
+      "maxFavourablePrice": 436.39,
+      "maxFavourablePoints": 7.99,
+      "maxFavourablePct": 1.86508,
+      "maxFavourableEpoch": 1796422500,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-04T21:30:00.000Z"
     },
@@ -89566,14 +89577,93 @@
       "status": "sent",
       "tp1Hit": false,
       "tp2Hit": false,
-      "finalOutcome": null,
-      "events": [],
+      "finalOutcome": "SL",
+      "events": [
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-12-04T22:34:54.105Z",
+          "candleEpoch": 1796422500,
+          "candle": {
+            "open": 96602.997,
+            "high": 96602.997,
+            "low": 96566,
+            "close": 96570.458
+          }
+        }
+      ],
       "maxFavourablePrice": 96654.872,
       "maxFavourablePoints": 21.416,
       "maxFavourablePct": 0.02216,
       "maxFavourableEpoch": 1796420700,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-04T21:30:00.000Z"
+    },
+    {
+      "signalId": "CRASH500-1796422500",
+      "marketId": "CRASH500",
+      "market": "Crash 500 Index",
+      "direction": "SELL",
+      "localDate": "2026-12-05",
+      "createdAt": "2026-12-04T22:15:00.000Z",
+      "candleEpoch": 1796422500,
+      "score": 81,
+      "entry": 2745.684,
+      "metrics": {
+        "ema20": 2753.293508421919,
+        "ema50": 2756.9182532957066,
+        "ema50Previous": 2759.5095191857554,
+        "atr": 6.142352573784312,
+        "emaSeparationAtr": 0.5901232191161027,
+        "emaSlopeAtr": 0.4218686340325681,
+        "bodyRatio": 0.47152619589972633,
+        "closeLocation": 0.6547709440647873,
+        "extensionAtr": 1.2388589437858435,
+        "swingAtr": 1.7276767936266497,
+        "candleRange": 3.951000000000022
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend down, gap 0.59 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 41.1 inside 32-50"
+        },
+        {
+          "passed": true,
+          "reason": "Bearish candle, body 47% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Lower high formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (1.2 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "sent",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": []
     }
   ],
   "dailyReports": {
