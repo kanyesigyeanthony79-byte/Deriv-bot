@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-04T08:18:51.811Z",
+  "shadowOnly": true,
+  "liveRoutingChanged": false,
+  "source": {
+    "population": "trade_journal.json records with status=sent in Tier B/C pair-direction cohorts",
+    "signals": 394,
+    "firstSignalAt": "2026-11-14T04:00:00.000Z",
+    "lastSignalAt": "2026-12-04T07:30:00.000Z"
+  },
+  "tiers": {
+    "tierB": [
+      "BOOM500 / BUY",
+      "R_50 / SELL",
+      "BOOM100 / BUY",
+      "R_75 / BUY",
+      "R_10 / BUY",
+      "R_25 / BUY"
+    ],
+    "tierC": [
+      "R_10 / SELL",
+      "RB200 / SELL",
+      "CRASH100 / BUY",
+      "JD25 / BUY",
+      "BOOM500 / SELL",
+      "R_25 / SELL",
+      "JD100 / SELL",
+      "CRASH500 / BUY",
+      "CRASH500 / SELL",
+      "JD100 / BUY",
+      "JD25 / SELL"
+    ]
+  },
+  "methodology": {
+    "winRate": "TP2 / (TP2 + SL + SL_AFTER_TP1)",
+    "excludedFromWinRate": [
+      "EXPIRED",
+      "UNRESOLVED",
+      "AMBIGUOUS"
+    ],
+    "warning": "These are retrospective signal-timeframe proxies. The journal does not contain historical H1/H4 confirmation fields, so no scenario here is a true higher-timeframe simulation.",
+    "holdout": "Not sealed; do not promote a scenario based on this report alone."
+  },
+  "scenarios": [
+    {
+      "id": "BASELINE",
+      "description": "No additional filter",
+      "kept": {
+        "signals": 394,
+        "wins": 112,
+        "losses": 264,
+        "expired": 14,
+        "unresolved": 3,
+        "ambiguous": 1,
+        "decisive": 376,
+        "winRate": 29.8,
+        "outcomes": {
+          "TP2": 112,
+          "SL": 241,
+          "SL_AFTER_TP1": 23,
+          "EXPIRED": 14,
+          "UNRESOLVED": 3,
+          "AMBIGUOUS": 1
+        }
+      },
+      "removed": {
+        "signals": 0,
+        "wins": 0,
+        "losses": 0,
+        "expired": 0,
+        "unresolved": 0,
+        "ambiguous": 0,
+        "decisive": 0,
+        "winRate": null,
+        "outcomes": {
+          "TP2": 0,
+          "SL": 0,
+          "SL_AFTER_TP1": 0,
+          "EXPIRED": 0,
+          "UNRESOLVED": 0,
+          "AMBIGUOUS": 0
+        }
+      },
+      "lossesAvoided": 0,
+      "winsRemoved": 0,
+      "signalsRemoved": 0
+    },
+    {
+      "id": "PULLBACK_EXTENSION_1P25",
+      "description": "Keep only signals with extensionAtr <= 1.25; proxy for avoiding late entries",
+      "kept": {
+        "signals": 287,
+        "wins": 86,
+        "losses": 185,
+        "expired": 12,
+        "unresolved": 3,
+        "ambiguous": 1,
+        "decisive": 271,
+        "winRate": 31.7,
+        "outcomes": {
+          "TP2": 86,
+          "SL": 168,
+          "SL_AFTER_TP1": 17,
+          "EXPIRED": 12,
+          "UNRESOLVED": 3,
+          "AMBIGUOUS": 1
+        }
+      },
+      "removed": {
+        "signals": 107,
+        "wins": 26,
+        "losses": 79,
+        "expired": 2,
+        "unresolved": 0,
+        "ambiguous": 0,
+        "decisive": 105,
+        "winRate": 24.8,
+        "outcomes": {
+          "TP2": 26,
+          "SL": 73,
+          "SL_AFTER_TP1": 6,
+          "EXPIRED": 2,
+          "UNRESOLVED": 0,
+          "AMBIGUOUS": 0
+        }
+      },
+      "lossesAvoided": 79,
+      "winsRemoved": 26,
+      "signalsRemoved": 107
+    },
+    {
+      "id": "NO_IMPULSE_ENTRY_0P90",
+      "description": "Keep only signals with bodyRatio <= 0.90; proxy for avoiding impulse entries",
+      "kept": {
+        "signals": 338,
+        "wins": 96,
+        "losses": 225,
+        "expired": 13,
+        "unresolved": 3,
+        "ambiguous": 1,
+        "decisive": 321,
+        "winRate": 29.9,
+        "outcomes": {
+          "TP2": 96,
+          "SL": 206,
+          "SL_AFTER_TP1": 19,
+          "EXPIRED": 13,
+          "UNRESOLVED": 3,
+          "AMBIGUOUS": 1
+        }
+      },
+      "removed": {
+        "signals": 56,
+        "wins": 16,
+        "losses": 39,
+        "expired": 1,
+        "unresolved": 0,
+        "ambiguous": 0,
+        "decisive": 55,
+        "winRate": 29.1,
+        "outcomes": {
+          "TP2": 16,
+          "SL": 35,
+          "SL_AFTER_TP1": 4,
+          "EXPIRED": 1,
+          "UNRESOLVED": 0,
+          "AMBIGUOUS": 0
+        }
+      },
+      "lossesAvoided": 39,
+      "winsRemoved": 16,
+      "signalsRemoved": 56
+    },
+    {
+      "id": "STRONG_TREND_PROXY",
+      "description": "Keep only emaSeparationAtr >= 1.50 and abs(emaSlopeAtr) >= 0.50; signal-timeframe proxy, not HTF confirmation",
+      "kept": {
+        "signals": 56,
+        "wins": 10,
+        "losses": 42,
+        "expired": 3,
+        "unresolved": 0,
+        "ambiguous": 1,
+        "decisive": 52,
+        "winRate": 19.2,
+        "outcomes": {
+          "TP2": 10,
+          "SL": 37,
+          "SL_AFTER_TP1": 5,
+          "EXPIRED": 3,
+          "UNRESOLVED": 0,
+          "AMBIGUOUS": 1
+        }
+      },
+      "removed": {
+        "signals": 338,
+        "wins": 102,
+        "losses": 222,
+        "expired": 11,
+        "unresolved": 3,
+        "ambiguous": 0,
+        "decisive": 324,
+        "winRate": 31.5,
+        "outcomes": {
+          "TP2": 102,
+          "SL": 204,
+          "SL_AFTER_TP1": 18,
+          "EXPIRED": 11,
+          "UNRESOLVED": 3,
+          "AMBIGUOUS": 0
+        }
+      },
+      "lossesAvoided": 222,
+      "winsRemoved": 102,
+      "signalsRemoved": 338
+    },
+    {
+      "id": "COMBINED_PROXY",
+      "description": "Extension, body, separation and slope proxies combined; intentionally research-only",
+      "kept": {
+        "signals": 26,
+        "wins": 5,
+        "losses": 18,
+        "expired": 2,
+        "unresolved": 0,
+        "ambiguous": 1,
+        "decisive": 23,
+        "winRate": 21.7,
+        "outcomes": {
+          "TP2": 5,
+          "SL": 15,
+          "SL_AFTER_TP1": 3,
+          "EXPIRED": 2,
+          "UNRESOLVED": 0,
+          "AMBIGUOUS": 1
+        }
+      },
+      "removed": {
+        "signals": 368,
+        "wins": 107,
+        "losses": 246,
+        "expired": 12,
+        "unresolved": 3,
+        "ambiguous": 0,
+        "decisive": 353,
+        "winRate": 30.3,
+        "outcomes": {
+          "TP2": 107,
+          "SL": 226,
+          "SL_AFTER_TP1": 20,
+          "EXPIRED": 12,
+          "UNRESOLVED": 3,
+          "AMBIGUOUS": 0
+        }
+      },
+      "lossesAvoided": 246,
+      "winsRemoved": 107,
+      "signalsRemoved": 368
+    }
+  ]
+}

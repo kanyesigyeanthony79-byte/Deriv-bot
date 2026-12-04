@@ -517,6 +517,7 @@ async function main() {
         const telegramResult = await postTelegram({
           event: "new_signal", source: "LEGACY_15M", signalId, marketId: id, market: name, direction: result.signal, ...levels,
           candleEpoch, score: result.score, entryTimeframe: "M15",
+          ...(Number.isFinite(Number(result.metrics?.extensionAtr)) ? { extensionAtr: Number(result.metrics.extensionAtr) } : {}),
           ...(candidateGateActive ? { strategyProfile: id + "_CANDIDATE_V1" } : {}),
           ...(priority ? {
             priorityTier: priority.tier, priorityLabel: priority.label,

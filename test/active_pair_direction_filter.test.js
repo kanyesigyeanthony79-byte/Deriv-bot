@@ -10,7 +10,7 @@ function loadHelpers(relativePath) {
   const source = fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8");
   const prefix = source.slice(0, source.indexOf("const MT5_ALLOWED_MARKETS"));
   const sandbox = {};
-  vm.runInNewContext(`${prefix}\nthis.__test = { activePairDirectionBlock, shouldDeliverTelegramAlert };`, sandbox, { filename: relativePath });
+  vm.runInNewContext(`${prefix}\nthis.__test = { activePairDirectionBlock, weakPairExtensionBlock, shouldDeliverTelegramAlert };`, sandbox, { filename: relativePath });
   return sandbox.__test;
 }
 
@@ -19,7 +19,7 @@ for (const relativePath of [
   "cloudflare/deriv-telegram-alerts.js"
 ]) {
   test(`${relativePath} applies the five-cohort active filter`, () => {
-    const { activePairDirectionBlock, shouldDeliverTelegramAlert } = loadHelpers(relativePath);
+    const { activePairDirectionBlock, weakPairExtensionBlock, shouldDeliverTelegramAlert } = loadHelpers(relativePath);
     const env = { R10_PAPER_ROUTE_ENABLED: "false", R10_EMERGENCY_KILL_SWITCH: "false" };
 
     for (const [marketId, direction] of [
@@ -39,5 +39,15 @@ for (const relativePath of [
     assert.equal(activePairDirectionBlock({ event: "outcome", marketId: "R_75", direction: "SELL" }), false);
     assert.equal(shouldDeliverTelegramAlert({ event: "outcome", marketId: "R_75", direction: "SELL" }, env), true);
     assert.equal(shouldDeliverTelegramAlert({ event: "daily_summary" }, env), true);
+    assert.equal(weakPairExtensionBlock({ event: "new_signal", marketId: "R_25", direction: "SELL", extensionAtr: 1.2501 }), true);
+    assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "R_25", direction: "SELL", extensionAtr: 1.2501 }, env), false);
+    assert.equal(weakPairExtensionBlock({ event: "new_signal", marketId: "R_25", direction: "SELL", extensionAtr: 1.25 }), false);
+    assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "R_25", direction: "SELL", extensionAtr: 1.25 }, env), true);
+    assert.equal(weakPairExtensionBlock({ event: "new_signal", marketId: "R_10", direction: "SELL", extensionAtr: 2 }), true);
+    assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "R_10", direction: "SELL", extensionAtr: 2 }, env), false);
+    assert.equal(weakPairExtensionBlock({ event: "new_signal", marketId: "R_10", direction: "SELL" }), false);
+    assert.equal(weakPairExtensionBlock({ event: "outcome", marketId: "R_25", direction: "SELL", extensionAtr: 2 }), false);
+    assert.equal(shouldDeliverTelegramAlert({ event: "outcome", marketId: "R_25", direction: "SELL", extensionAtr: 2 }, env), true);
+    assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "JD50", direction: "BUY", extensionAtr: 2 }, env), true);
   });
 }

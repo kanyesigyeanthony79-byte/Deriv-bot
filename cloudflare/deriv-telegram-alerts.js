@@ -15,10 +15,25 @@ const ACTIVE_PAIR_DIRECTION_BLOCKS = new Set([
   "RB100 / BUY"
 ]);
 
+const WEAK_PAIR_EXTENSION_COHORTS = new Set([
+  "BOOM500 / BUY", "R_50 / SELL", "BOOM100 / BUY", "R_75 / BUY",
+  "R_10 / BUY", "R_25 / BUY", "R_10 / SELL", "RB200 / SELL",
+  "CRASH100 / BUY", "JD25 / BUY", "BOOM500 / SELL", "R_25 / SELL",
+  "JD100 / SELL", "CRASH500 / BUY", "CRASH500 / SELL", "JD100 / BUY",
+  "JD25 / SELL"
+]);
+
 function activePairDirectionBlock(data = {}) {
   if (data.event && data.event !== "new_signal") return false;
   const key = `${String(data.marketId || "").trim()} / ${String(data.direction || "").trim().toUpperCase()}`;
   return ACTIVE_PAIR_DIRECTION_BLOCKS.has(key);
+}
+
+function weakPairExtensionBlock(data = {}) {
+  if (data.event && data.event !== "new_signal") return false;
+  const key = `${String(data.marketId || "").trim()} / ${String(data.direction || "").trim().toUpperCase()}`;
+  const extensionAtr = Number(data.extensionAtr);
+  return WEAK_PAIR_EXTENSION_COHORTS.has(key) && Number.isFinite(extensionAtr) && extensionAtr > 1.25;
 }
 
 function shouldDeliverTelegramAlert(data = {}, env = {}) {
@@ -34,6 +49,7 @@ function shouldDeliverTelegramAlert(data = {}, env = {}) {
       data.live === false && data.brokerExecutionAllowed === false && data.historicalCatchup !== true;
   }
   if (activePairDirectionBlock(data)) return false;
+  if (weakPairExtensionBlock(data)) return false;
   const marketId = String(data.marketId || "").trim().toUpperCase();
   const market = String(data.market || "");
   const isR50 = marketId === "R_50" || /\bvolatility\s*50(?:\s+index)?\b/i.test(market);
