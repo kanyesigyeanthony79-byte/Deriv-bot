@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T11:56:20.000Z",
+  "generatedAt": "2026-12-04T11:59:54.000Z",
   "mode": "shadow_only",
   "productionGateEnabled": false,
   "markets": {
@@ -8,27 +8,18 @@
       "decisions": []
     },
     "R_50": {
-      "decisions": []
-    },
-    "R_75": {
-      "decisions": []
-    },
-    "JD75": {
-      "decisions": []
-    },
-    "JD100": {
       "decisions": [
         {
-          "signalId": "JD100-BREAKOUT_RETEST_M5_M15-1796384400",
-          "strategyId": "M5_BREAKOUT_M5_RETEST_M15_CONFIRM",
+          "signalId": "R_50-BREAKOUT_RETEST-1796385300",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
           "direction": "SELL",
-          "entryTimeframe": "M5",
-          "decision": "passed",
-          "reason": "market_regime_pass",
-          "passed": true,
-          "adx": 33.245610966050755,
-          "emaSeparationAtr": 0.4377417535184781,
-          "marketDirection": "SELL",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 33.4200910010332,
+          "emaSeparationAtr": 1.106094286886849,
+          "marketDirection": "BUY",
           "checks": [
             {
               "name": "data_quality",
@@ -47,11 +38,64 @@
             },
             {
               "name": "m15_direction",
-              "passed": true
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": false
             }
-          ]
+          ],
+          "m5Direction": "BUY"
         }
       ]
+    },
+    "R_75": {
+      "decisions": []
+    },
+    "JD75": {
+      "decisions": [
+        {
+          "signalId": "JD75-BREAKOUT_RETEST-1796385300",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "SELL",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 20.876030523635375,
+          "emaSeparationAtr": 0.7179213719249964,
+          "marketDirection": "SELL",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": true,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": true
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "SELL"
+        }
+      ]
+    },
+    "JD100": {
+      "decisions": []
     },
     "CRASH500": {
       "decisions": []
