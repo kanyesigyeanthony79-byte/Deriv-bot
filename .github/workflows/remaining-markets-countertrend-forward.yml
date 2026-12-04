@@ -37,11 +37,6 @@ jobs:
           ALLOW_TELEGRAM: "true"
           TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
           SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
-      - name: Run 1HZ75V observation-only monitor (no Telegram promotion)
-        run: node scripts/multi_market_countertrend_forward.js
-        env:
-          RESEARCH_MARKET: 1HZ75V
-          ALLOW_TELEGRAM: "false"
       - name: Run R_100 forward monitor with Telegram alerts
         run: node scripts/multi_market_countertrend_forward.js
         env:
