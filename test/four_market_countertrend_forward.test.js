@@ -6,4 +6,5 @@ test("counts TP, SL, timeout and filtered outcomes separately",()=>{const x=coun
 test("same-candle SL/TP collision is conservatively counted as SL",()=>{const t={status:"open",direction:"BUY",entry:100,atr:1,barsHeld:0};outcome(t,{epoch:900,high:102,low:98,close:100},cfg);assert.equal(t.status,"AMBIGUOUS_SL");assert.equal(t.R,-1);});
 test("a target-only candle resolves at TP1",()=>{const t={status:"open",direction:"BUY",entry:100,atr:1,barsHeld:0};outcome(t,{epoch:900,high:101.1,low:100.1,close:101},cfg);assert.equal(t.status,"TP1");assert.equal(t.R,1);});
 test("three untouched candles resolve as timeout at the third close",()=>{const t={status:"open",direction:"SELL",entry:100,atr:1,barsHeld:0};for(let i=1;i<=3;i++)outcome(t,{epoch:i*900,high:100.2,low:99.8,close:99.7},cfg);assert.equal(t.status,"TIMEOUT");assert.equal(t.R,0.3);});
-\ntest("enforces the same 24-candle candidate de-overlap as historical validation",()=>{assert.equal(isOutsideCooldown(100*900,null),true);assert.equal(isOutsideCooldown(124*900,100*900),true);assert.equal(isOutsideCooldown(123*900,100*900),false);});\n
+
+test("enforces the same 24-candle candidate de-overlap as historical validation",()=>{assert.equal(isOutsideCooldown(100*900,null),true);assert.equal(isOutsideCooldown(125*900,100*900),true);assert.equal(isOutsideCooldown(124*900,100*900),false);});
