@@ -182,8 +182,16 @@ function buildDailySummaryMessage(summary, accountSnapshot = null) {
   };
   const legacyMfeCount = summary.legacyMfeCount ?? summary.mfeCount;
   const mtfMfeCount = summary.mtfMfeCount ?? mtf.mfeCount;
-  return "DAILY DERIV SIGNAL REPORT (" + summary.day + ")\n" +
-    "LEGACY 15-MINUTE SIGNALS\n" +
+  const r75 = summary.r75Countertrend || { generated: 0, tp1: 0, tp2: 0, sl: 0, slAfterTp1: 0, timeExit: 0, ambiguous: 0, pending: 0, macro4Atr: 0, researchComplete: 0 };
+  return "DAILY DERIV SIGNAL REPORT (" + summary.day + ")\\n" +
+    "R75 M15 COUNTERTREND EXPANSION — VIRTUAL SHADOW\\n" +
+    "Confirmed setups: " + r75.generated + "\\nTP1 reached: " + r75.tp1 +
+    "\\nTP2 reached: " + r75.tp2 + "\\nSL before TP1: " + r75.sl +
+    "\\nSL after TP1: " + r75.slAfterTp1 + "\\nTime exits (24 candles): " + r75.timeExit +
+    "\\nAmbiguous same-candle outcomes: " + r75.ambiguous + "\\nStill pending: " + r75.pending +
+    "\\n4-ATR research events: " + r75.macro4Atr + " (" + r75.researchComplete + " research observations complete)" +
+    "\\nProfile: SL 1.5 ATR / TP1 2 ATR / TP2 4 ATR; shadow-only, no execution.\\n\\n" +
+    "LEGACY 15-MINUTE SIGNALS\\n" +
     "Generated: " + summary.generated + "\nSent to Telegram: " + summary.sent +
     "\nMissed / not sent: " + summary.missed +
     "\nLegacy delivery breakdown: duplicate/cooldown " + (summary.legacyDeliveryBreakdown?.duplicateCooldown ?? 0) +
