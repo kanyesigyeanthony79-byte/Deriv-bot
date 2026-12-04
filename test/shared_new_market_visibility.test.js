@@ -31,6 +31,6 @@ test("100-signal collection includes the current 14 eligible markets", () => {
   for (const isolated of ["R_10", "R_75", "RB100", "RB200"]) {
     assert.ok(!script.includes('["'+isolated+'"'), "isolated market must not enter the shared collection: "+isolated);
   }
-  assert.match(script, /const COLLECTION_TARGET=MARKETS\\.length\\*100/);
+  assert.match(script, /const COLLECTION_TARGET=MARKETS\.length\*100/);
   assert.match(html, /14 eligible markets/);
 });
