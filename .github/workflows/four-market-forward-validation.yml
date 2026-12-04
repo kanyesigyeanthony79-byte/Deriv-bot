@@ -1,0 +1,18 @@
+name: Four Market Forward Monitor Validation
+on:
+  pull_request:
+    paths:
+      - "scripts/four_market_countertrend_forward.js"
+      - "test/four_market_countertrend_forward.test.js"
+      - ".github/workflows/four-market-countertrend-forward.yml"
+      - ".github/workflows/four-market-forward-validation.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check scripts/four_market_countertrend_forward.js
+      - run: node --test test/four_market_countertrend_forward.test.js
