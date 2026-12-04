@@ -1,5 +1,8 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
 const {counts,outcome}=require("../scripts/four_market_countertrend_forward");
-test("separates TP, SL, timeout and open outcomes",()=>{const x=counts([{status:"TP1"},{status:"TP2"},{status:"SL"},{status:"SL_AFTER_TP1"},{status:"TIMEOUT"},{status:"open"}]);assert.equal(x.signals,6);assert.equal(x.tp1Hits,0);assert.equal(x.tp2,1);assert.equal(x.sl,1);assert.equal(x.slAfterTp1,1);assert.equal(x.timeout,1);assert.equal(x.open,1);});
-test("same-candle SL/TP collision is conservatively ambiguous",()=>{const t={status:"open",direction:"BUY",entry:100,atr:1,barsHeld:0,tp1Hit:false};outcome(t,{epoch:900,high:102,low:98,close:100},{sl:1,tp1:1,tp2:2,max:3});assert.equal(t.status,"AMBIGUOUS_SL");});
+const cfg={slAtr:1,tpAtr:1,maxBars:3};
+test("counts TP, SL, timeout and filtered outcomes separately",()=>{const x=counts([{status:"TP1",R:1},{status:"SL",R:-1},{status:"TIMEOUT",R:0.2},{status:"FILTERED_OUT"},{status:"open"}]);assert.equal(x.candidates,5);assert.equal(x.eligible,4);assert.equal(x.filteredOut,1);assert.equal(x.tp1,1);assert.equal(x.sl,1);assert.equal(x.timeout,1);assert.equal(x.open,1);assert.equal(x.winRatePct,50);});
+test("same-candle SL/TP collision is conservatively counted as SL",()=>{const t={status:"open",direction:"BUY",entry:100,atr:1,barsHeld:0};outcome(t,{epoch:900,high:102,low:98,close:100},cfg);assert.equal(t.status,"AMBIGUOUS_SL");assert.equal(t.R,-1);});
+test("a target-only candle resolves at TP1",()=>{const t={status:"open",direction:"BUY",entry:100,atr:1,barsHeld:0};outcome(t,{epoch:900,high:101.1,low:100.1,close:101},cfg);assert.equal(t.status,"TP1");assert.equal(t.R,1);});
+test("three untouched candles resolve as timeout at the third close",()=>{const t={status:"open",direction:"SELL",entry:100,atr:1,barsHeld:0};for(let i=1;i<=3;i++)outcome(t,{epoch:i*900,high:100.2,low:99.8,close:99.7},cfg);assert.equal(t.status,"TIMEOUT");assert.equal(t.R,0.3);});
