@@ -48,7 +48,7 @@ function shouldDeliverTelegramAlert(data = {}, env = {}) {
       data.event === "new_signal" && data.status === "PAPER" && data.paper === true &&
       data.live === false && data.brokerExecutionAllowed === false && data.historicalCatchup !== true;
   }
-  if (String(data.marketId || "").trim().toUpperCase() === "R_75") return false;
+  if (data.event === "new_signal" && String(data.marketId || "").trim().toUpperCase() === "R_75") return false;
   if (activePairDirectionBlock(data)) return false;
   if (weakPairExtensionBlock(data)) return false;
   const marketId = String(data.marketId || "").trim().toUpperCase();
