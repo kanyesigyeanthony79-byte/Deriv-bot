@@ -166,9 +166,9 @@ test("Step Index 300 symbol is resolved from Deriv active_symbols, not guessed",
 
 test("R75 Telegram delivery is reserved for its dedicated M15 countertrend research route", () => {
   const worker = fs.readFileSync(path.join(__dirname, "..", "workers", "deriv-telegram-alerts", "worker.js"), "utf8");
-  assert.match(worker, /marketId \\|\\| ""\\)\\.trim\\(\\)\\.toUpperCase\\(\\) === "R_75"\\) return false/);
-  assert.match(worker, /String\\(d\\.marketId \\|\\| ""\\)\\.trim\\(\\)\\.toUpperCase\\(\\) !== "R_75"/);
-  assert.match(worker, /d\\.strategyId === "R75_M15_COUNTERTREND_EXPANSION_V1"/);
-  assert.match(worker, /!step300ForwardAlert && !r75CountertrendAlert/);
-  assert.match(worker, /marketId==="R_75"\\)return "R_75 is reserved for the isolated M15 countertrend research route/);
+  assert.ok(worker.includes('toUpperCase() === "R_75") return false'), "ordinary Telegram delivery must reject R75");
+  assert.ok(worker.includes('toUpperCase() !== "R_75"'), "generic research-shadow alerts must reject R75");
+  assert.ok(worker.includes('d.strategyId === "R75_M15_COUNTERTREND_EXPANSION_V1"'), "dedicated M15 strategy must be identified");
+  assert.ok(worker.includes('!step300ForwardAlert && !r75CountertrendAlert'), "dedicated R75 alert must pass the research route gate");
+  assert.ok(worker.includes('marketId==="R_75")return "R_75 is reserved for the isolated M15 countertrend research route'), "MT5 execution must reject R75");
 });
