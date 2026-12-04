@@ -44,10 +44,9 @@ function detectLatest(candles, forming) {
   const high = Math.max(...p.map(c => c.high));
   const low = Math.min(...p.map(c => c.low));
   const net = p[2].close - p[0].open;
-  let direction = null;
-  if (net < 0 && confirm.close > high) direction = "BUY";
-  if (net > 0 && confirm.close < low) direction = "SELL";
+  const direction = net < 0 ? "BUY" : net > 0 ? "SELL" : null;
   if (!direction) return null;
+  const confirmed = direction === "BUY" ? confirm.close > high : confirm.close < low;
   const atr = atrAt(candles, i);
   const ema20 = emaAt(candles, i);
   if (!atr || !ema20) return null;
@@ -55,15 +54,17 @@ function detectLatest(candles, forming) {
   const extensionAtr = Math.abs(entry - ema20) / atr;
   const signalEpoch = Number(confirm.epoch);
   return {
-    event: "new_signal", source: "R75_M15_COUNTERTREND_FORWARD_TEST",
+    event: confirmed ? "new_signal" : "precursor_observation",
+    confirmationPassed: confirmed,
+    source: "R75_M15_COUNTERTREND_FORWARD_TEST",
     paper: true, live: false, status: "PAPER",
     marketMode: "LIVE_MARKET", executionMode: "DEMO_MANUAL",
     signalId: "R75CT-M15-" + signalEpoch + "-" + direction,
     strategyId: STRATEGY_ID, strategyLabel: "R75 M15 Countertrend Expansion v1",
     marketId: MARKET_ID, market: "Volatility 75 Index", direction,
     timeframe: TIMEFRAME, setupTimeframe: TIMEFRAME, confirmationTimeframe: TIMEFRAME,
-    entryTimeframe: TIMEFRAME, signalEpoch, entryEpoch: Number(forming.epoch),
-    entry, atrAtSignal: atr, ema20AtSignal: ema20,
+    entryTimeframe: TIMEFRAME, signalEpoch,
+    ...(confirmed ? { entry, entryEpoch: Number(forming.epoch) } : {}), atrAtSignal: atr, ema20AtSignal: ema20,
     ema20ExtensionAtr: extensionAtr,
     ema20ExtensionPass: extensionAtr <= MAX_EMA20_EXTENSION_ATR,
     precursorNetMove: net, precursorHigh: high, precursorLow: low,
@@ -78,7 +79,7 @@ function updateJournal(journal, candlesInput, forming, now = Math.floor(Date.now
   journal.signals ||= [];
   const candidate = detectLatest(candles, forming);
   if (candidate && !journal.signals.some(s => s.signalId === candidate.signalId)) {
-    journal.signals.push({...candidate, detectedAt:new Date(now*1000).toISOString(), deliveryStatus:"pending", outcomeStatus:"collecting", observedBars:0});
+    journal.signals.push({...candidate, detectedAt:new Date(now*1000).toISOString(), deliveryStatus:candidate.event === "new_signal" ? "pending" : "not_applicable", outcomeStatus:candidate.event === "new_signal" ? "collecting" : "not_confirmed", observedBars:0});
   }
   for (const signal of journal.signals) {
     if (signal.outcomeStatus !== "collecting") continue;
