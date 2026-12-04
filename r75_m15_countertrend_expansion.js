@@ -9,6 +9,10 @@ const TIMEFRAME = "M15";
 const HOLD_BARS = 24;
 const MACRO_ATR = 4;
 const MAX_EMA20_EXTENSION_ATR = 1.25;
+// Shadow-only management profile; separate from the 4-ATR research label.
+const SHADOW_STOP_ATR = 1.5;
+const SHADOW_TP1_ATR = 2;
+const SHADOW_TP2_ATR = 4;
 
 function trueRange(c, previousClose) {
   return Math.max(c.high - c.low, Math.abs(c.high - previousClose), Math.abs(c.low - previousClose));
@@ -79,7 +83,19 @@ function updateJournal(journal, candlesInput, forming, now = Math.floor(Date.now
   journal.signals ||= [];
   const candidate = detectLatest(candles, forming);
   if (candidate && !journal.signals.some(s => s.signalId === candidate.signalId)) {
-    journal.signals.push({...candidate, detectedAt:new Date(now*1000).toISOString(), deliveryStatus:candidate.event === "new_signal" ? "pending" : "not_applicable", outcomeStatus:candidate.event === "new_signal" ? "collecting" : "not_confirmed", observedBars:0});
+    const sign = candidate.direction === "BUY" ? 1 : -1;
+    const risk = candidate.atrAtSignal * SHADOW_STOP_ATR;
+    const entry = candidate.entry;
+    journal.signals.push({...candidate,
+      stopLoss: entry - sign * risk,
+      takeProfit1: entry + sign * candidate.atrAtSignal * SHADOW_TP1_ATR,
+      takeProfit2: entry + sign * candidate.atrAtSignal * SHADOW_TP2_ATR,
+      shadowRiskAtr: SHADOW_STOP_ATR, shadowTp1Atr: SHADOW_TP1_ATR, shadowTp2Atr: SHADOW_TP2_ATR,
+      shadowStatus: "PENDING", shadowTp1Reached: false, shadowTp1ReachedAt: null,
+      shadowResolvedAtEpoch: null, shadowObservedBars: 0,
+      detectedAt:new Date(now*1000).toISOString(),
+      deliveryStatus:candidate.event === "new_signal" ? "pending" : "not_applicable",
+      outcomeStatus:candidate.event === "new_signal" ? "collecting" : "not_confirmed", observedBars:0});
   }
   for (const signal of journal.signals) {
     if (signal.outcomeStatus !== "collecting") continue;
@@ -93,6 +109,43 @@ function updateJournal(journal, candlesInput, forming, now = Math.floor(Date.now
     signal.maxFavorableAtr = Math.max(0, ...favorable) / signal.atrAtSignal;
     signal.maxAdverseAtr = Math.max(0, ...adverse) / signal.atrAtSignal;
     signal.macroMove4AtrReached = signal.maxFavorableAtr >= MACRO_ATR;
+
+    // Resolve the independent virtual SL/TP path in chronological candle order.
+    // If SL and a target are both inside one M15 candle, ordering is unknowable.
+    if (signal.shadowStatus === "PENDING") {
+      const start = Number(signal.shadowObservedBars || 0);
+      for (let j = start; j < observed.length; j++) {
+        const bar = observed[j];
+        const sl = sign > 0 ? bar.low <= signal.stopLoss : bar.high >= signal.stopLoss;
+        const tp1 = sign > 0 ? bar.high >= signal.takeProfit1 : bar.low <= signal.takeProfit1;
+        const tp2 = sign > 0 ? bar.high >= signal.takeProfit2 : bar.low <= signal.takeProfit2;
+        signal.shadowObservedBars = j + 1;
+        if (sl && (tp1 || tp2)) {
+          signal.shadowStatus = "AMBIGUOUS";
+          signal.shadowReason = "SL_and_TP_touched_in_same_M15_candle";
+          signal.shadowResolvedAtEpoch = bar.epoch;
+          break;
+        }
+        if (sl) {
+          signal.shadowStatus = signal.shadowTp1Reached ? "SL_AFTER_TP1" : "SL";
+          signal.shadowResolvedAtEpoch = bar.epoch;
+          break;
+        }
+        if (tp2) {
+          signal.shadowStatus = "TP2";
+          signal.shadowResolvedAtEpoch = bar.epoch;
+          break;
+        }
+        if (tp1 && !signal.shadowTp1Reached) {
+          signal.shadowTp1Reached = true;
+          signal.shadowTp1ReachedAt = bar.epoch;
+        }
+      }
+      if (signal.shadowStatus === "PENDING" && observed.length >= HOLD_BARS) {
+        signal.shadowStatus = "TIME_EXIT";
+        signal.shadowResolvedAtEpoch = observed[HOLD_BARS-1].epoch;
+      }
+    }
     if (observed.length >= HOLD_BARS) {
       signal.outcomeStatus = "complete";
       signal.completedAtEpoch = observed[HOLD_BARS-1].epoch;
@@ -110,7 +163,14 @@ function updateJournal(journal, candlesInput, forming, now = Math.floor(Date.now
     extensionPass:journal.signals.filter(s=>s.ema20ExtensionPass).length,
     extensionFail:journal.signals.filter(s=>!s.ema20ExtensionPass).length,
     telegramSent:journal.signals.filter(s=>s.deliveryStatus==="sent").length,
-    telegramFailed:journal.signals.filter(s=>s.deliveryStatus==="failed").length
+    telegramFailed:journal.signals.filter(s=>s.deliveryStatus==="failed").length,
+    shadowPending:journal.signals.filter(s=>s.shadowStatus==="PENDING").length,
+    shadowTp1:journal.signals.filter(s=>s.shadowTp1Reached).length,
+    shadowTp2:journal.signals.filter(s=>s.shadowStatus==="TP2").length,
+    shadowSl:journal.signals.filter(s=>s.shadowStatus==="SL").length,
+    shadowSlAfterTp1:journal.signals.filter(s=>s.shadowStatus==="SL_AFTER_TP1").length,
+    shadowTimeExit:journal.signals.filter(s=>s.shadowStatus==="TIME_EXIT").length,
+    shadowAmbiguous:journal.signals.filter(s=>s.shadowStatus==="AMBIGUOUS").length
   };
   return journal;
 }
