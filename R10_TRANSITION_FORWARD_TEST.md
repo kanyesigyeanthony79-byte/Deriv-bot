@@ -23,6 +23,7 @@ The scanner initializes a forward cursor at its first healthy run and never send
 - M5 ATR(14): Wilder ATR.
 - Volatility rank: current setup ATR ranked against the preceding 500 valid M5 ATR observations only. The current ATR is excluded from the reference window. Warm-up therefore requires 500 prior valid ATR values plus the ATR(14) initialization history. Until ready, the setup is skipped as `atr_percentile_warmup`.
 - Accept only percentile strictly below 0.33.
+- H1 structure must align with the signal direction: BUY requires BULLISH H1; SELL requires BEARISH H1. The Telegram Worker independently rejects any signal that fails this condition.
 - Evaluate at UTC hours 16, 18, 19 and 20, based on the M5 setup close / next entry M1 open timestamp. Timestamps use Deriv server Unix epochs and JavaScript UTC methods; local timezone is not used.
 - Sweep lookback: prior 10 completed M5 candles, excluding the current setup candle.
 - BUY: current low below prior 10-candle low, bullish close, body at least 0.8 x ATR.
@@ -32,6 +33,10 @@ The scanner initializes a forward cursor at its first healthy run and never send
 - Target: exactly 1R from entry. No TP2, partial exit, breakeven, or trailing stop.
 - One active forward-test trade at a time.
 - M1 outcome monitoring: first stop/target touch wins the ordering; both touched in the same M1 candle is AMBIGUOUS. A missing M1 candle is UNRESOLVED. After 120 M1 candles (24 M5 candles), an untouched trade is EXPIRED.
+
+## Scheduled Telegram forward test
+
+The dedicated workflow `.github/workflows/volatility10-paper.yml` runs every five minutes. Scheduled runs enable only the R10 paper provider and Telegram route, with the emergency kill switch released; manual dispatch remains fail-closed by default. Each run scans for up to 265 seconds and persists the forward-only state/journal. The Telegram Worker independently requires the frozen strategy identity, paper-only fields, and H1-direction alignment. No MT5 execution is authorized.
 
 ## Journal and delivery
 
