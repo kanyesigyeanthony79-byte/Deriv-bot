@@ -299,6 +299,35 @@ async function main(env = process.env, options = {}) {
           signal.lastError = String(error.message || error).slice(0, 200);
         }
       }
+      const r75OutcomeEvents = {
+        TP1_HIT: s => s.shadowTp1Reached === true,
+        TP2_HIT: s => s.shadowStatus === "TP2",
+        SL_HIT: s => s.shadowStatus === "SL",
+        SL_AFTER_TP1: s => s.shadowStatus === "SL_AFTER_TP1",
+        EXPIRED: s => s.shadowStatus === "TIME_EXIT",
+        AMBIGUOUS: s => s.shadowStatus === "AMBIGUOUS"
+      };
+      for (const signal of r75Journal.signals) {
+        if (signal.event !== "new_signal" || signal.confirmationPassed !== true) continue;
+        signal.shadowNotifications ||= {};
+        for (const [outcome, matches] of Object.entries(r75OutcomeEvents)) {
+          const reached = matches(signal);
+          const notification = signal.shadowNotifications[outcome];
+          if (!reached || notification?.status === "sent") continue;
+          try {
+            await deliver({
+              event: "outcome", source: "R75_M15_COUNTERTREND",
+              strategyProfile: "R75 M15 COUNTERTREND EXPANSION — VIRTUAL SHADOW ONLY",
+              market: signal.market, direction: signal.direction, entry: signal.entry,
+              stopLoss: signal.stopLoss, tp1: signal.takeProfit1, tp2: signal.takeProfit2,
+              signalId: signal.signalId, outcome
+            }, env);
+            signal.shadowNotifications[outcome] = { status: "sent", sentAt: new Date(now * 1000).toISOString() };
+          } catch (error) {
+            signal.shadowNotifications[outcome] = { status: "failed", lastAttemptAt: new Date(now * 1000).toISOString(), error: String(error.message || error).slice(0, 160) };
+          }
+        }
+      }
       r75Journal.summary.telegramSent = r75Journal.signals.filter(s => s.deliveryStatus === "sent").length;
       r75Journal.summary.telegramFailed = r75Journal.signals.filter(s => s.deliveryStatus === "failed").length;
       r75Journal.summary.telegramPending = r75Journal.signals.filter(s => s.deliveryStatus === "pending").length;
