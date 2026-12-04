@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-04T07:56:50.165Z",
+  "policyVersion": "PAIR_DIRECTION_SHADOW_V1",
+  "shadowOnly": true,
+  "liveRoutingChanged": false,
+  "source": {
+    "population": "trade_journal.json records with status=sent",
+    "signalCount": 596,
+    "firstSignalAt": "2026-11-13T17:15:00.000Z",
+    "lastSignalAt": "2026-12-04T06:30:00.000Z"
+  },
+  "methodology": {
+    "winRate": "TP2 / (TP2 + SL + SL_AFTER_TP1)",
+    "excludedFromWinRate": [
+      "EXPIRED",
+      "UNRESOLVED",
+      "AMBIGUOUS"
+    ],
+    "warning": "Historical counterfactual only; it does not prove future performance and does not represent account P&L."
+  },
+  "policy": {
+    "blockedPairDirections": [
+      "BOOM100 / SELL",
+      "R_75 / SELL",
+      "frxXAUUSD / BUY",
+      "R_50 / BUY",
+      "RB100 / BUY"
+    ],
+    "watchPairDirections": [
+      "RB200 / BUY",
+      "JD50 / BUY",
+      "RB100 / SELL",
+      "frxXAUUSD / SELL",
+      "BOOM500 / BUY",
+      "R_50 / SELL"
+    ]
+  },
+  "baseline": {
+    "signals": 596,
+    "wins": 170,
+    "losses": 402,
+    "resolved": 572,
+    "expired": 20,
+    "unresolved": 3,
+    "ambiguous": 1,
+    "winRate": 29.7,
+    "outcomes": {
+      "TP2": 170,
+      "SL": 368,
+      "SL_AFTER_TP1": 34,
+      "EXPIRED": 20,
+      "UNRESOLVED": 3,
+      "AMBIGUOUS": 1
+    }
+  },
+  "candidate": {
+    "signals": 489,
+    "wins": 161,
+    "losses": 305,
+    "resolved": 466,
+    "expired": 19,
+    "unresolved": 3,
+    "ambiguous": 1,
+    "winRate": 34.5,
+    "outcomes": {
+      "TP2": 161,
+      "SL": 280,
+      "SL_AFTER_TP1": 25,
+      "EXPIRED": 19,
+      "UNRESOLVED": 3,
+      "AMBIGUOUS": 1
+    }
+  },
+  "deltas": {
+    "signals": -107,
+    "wins": -9,
+    "losses": -97,
+    "resolved": -106,
+    "winRatePoints": 4.8
+  }
+}

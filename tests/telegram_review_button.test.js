@@ -86,16 +86,22 @@ test("R_50 suppresses Promoted MTF alerts without calling Telegram", async () =>
   assert.equal(captured.length, 0);
 });
 
-test("R_50 allows both BUY and SELL Priority Pair Original M15 alerts", async () => {
-  for (const direction of ["BUY", "SELL"]) {
-    const { response, payload } = await send({
-      ...signal, source: "LEGACY_15M", marketId: "R_50", market: "Volatility 50 Index",
-      priorityTier: "RESEARCH_PRIORITY", priorityLabel: "PRIORITY PAIR — RESEARCH WATCH", direction
-    });
-    assert.equal(response.status, 200);
-    assert.match(payload.text, /PRIORITY PAIR/);
-    assert.match(payload.text, new RegExp(direction));
-  }
+test("R_50 active policy suppresses BUY but preserves SELL Priority Pair Original M15 alerts", async () => {
+  const buy = await send({
+    ...signal, source: "LEGACY_15M", marketId: "R_50", market: "Volatility 50 Index",
+    priorityTier: "RESEARCH_PRIORITY", priorityLabel: "PRIORITY PAIR — RESEARCH WATCH", direction: "BUY"
+  });
+  assert.equal(buy.response.status, 200);
+  assert.equal((await buy.response.json()).suppressed, true);
+  assert.equal(captured.length, 0);
+
+  const sell = await send({
+    ...signal, source: "LEGACY_15M", marketId: "R_50", market: "Volatility 50 Index",
+    priorityTier: "RESEARCH_PRIORITY", priorityLabel: "PRIORITY PAIR — RESEARCH WATCH", direction: "SELL"
+  });
+  assert.equal(sell.response.status, 200);
+  assert.match(sell.payload.text, /PRIORITY PAIR/);
+  assert.match(sell.payload.text, /SELL/);
 });
 
 test("R_50 suppresses untagged Original M15 alerts but other markets remain unchanged", async () => {

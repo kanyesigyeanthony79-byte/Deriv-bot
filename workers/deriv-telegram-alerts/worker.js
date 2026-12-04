@@ -7,6 +7,20 @@ function isVolatility10Alert(data = {}) {
     ["volatility10", "volatility10index", "volatility10indexm1"].some(alias => normalized.includes(alias));
 }
 
+const ACTIVE_PAIR_DIRECTION_BLOCKS = new Set([
+  "BOOM100 / SELL",
+  "R_75 / SELL",
+  "frxXAUUSD / BUY",
+  "R_50 / BUY",
+  "RB100 / BUY"
+]);
+
+function activePairDirectionBlock(data = {}) {
+  if (data.event && data.event !== "new_signal") return false;
+  const key = `${String(data.marketId || "").trim()} / ${String(data.direction || "").trim().toUpperCase()}`;
+  return ACTIVE_PAIR_DIRECTION_BLOCKS.has(key);
+}
+
 function shouldDeliverTelegramAlert(data = {}, env = {}) {
   if (data.event === "daily_summary") return true;
   if (isVolatility10Alert(data)) {
@@ -19,6 +33,7 @@ function shouldDeliverTelegramAlert(data = {}, env = {}) {
       data.event === "new_signal" && data.status === "PAPER" && data.paper === true &&
       data.live === false && data.brokerExecutionAllowed === false && data.historicalCatchup !== true;
   }
+  if (activePairDirectionBlock(data)) return false;
   const marketId = String(data.marketId || "").trim().toUpperCase();
   const market = String(data.market || "");
   const isR50 = marketId === "R_50" || /\bvolatility\s*50(?:\s+index)?\b/i.test(market);
@@ -507,7 +522,9 @@ export default {
       // R_50 Telegram is reserved for tagged Original M15 Priority Pair alerts.
       // This filter affects notification delivery only, not scanning or MT5 routes.
       if (!shouldDeliverTelegramAlert(data, env)) {
-        const reason = isVolatility10Alert(data) ? "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY" : "R_50_PRIORITY_PAIR_ONLY";
+        const reason = activePairDirectionBlock(data)
+          ? "PAIR_DIRECTION_ACTIVE_FILTER"
+          : isVolatility10Alert(data) ? "R10_EXCLUSIVE_PROVIDER_PAPER_ONLY" : "R_50_PRIORITY_PAIR_ONLY";
         return reply({ success: true, suppressed: true, reason });
       }
       if (isVolatility10Alert(data) && env.R10_LEGACY_ROLLBACK_ENABLED === "true") {
