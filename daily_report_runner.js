@@ -10,6 +10,7 @@ const { createDerivDemoReadOnlySnapshot } = require("./scripts/demo_readonly_acc
 const ROOT = __dirname;
 const JOURNAL_FILE = path.join(ROOT, "trade_journal.json");
 const MTF_FILE = path.join(ROOT, "multi_timeframe_journal.json");
+const R75_CT_FILE = path.join(ROOT, "r75_m15_countertrend_forward_journal.json");
 const MARKETS = [
   ["R_10", "Volatility 10 Index"],
   ["R_25", "Volatility 25 Index"],
@@ -93,6 +94,27 @@ async function main() {
   const mtfJournal = readJson(MTF_FILE, { signals: [] });
   const mtfSignals = Array.isArray(mtfJournal.signals) ? mtfJournal.signals : [];
   const summary = dailySummary(journal.signals, reportDay, MARKETS, mtfSignals);
+  const r75Ct = readJson(R75_CT_FILE, { signals: [] });
+  const r75Date = epoch => new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Kampala", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date(epoch * 1000));
+  const r75Rows = (Array.isArray(r75Ct.signals) ? r75Ct.signals : []).filter(signal => {
+    const epoch = Number(signal.signalEpoch || Math.floor(Date.parse(signal.detectedAt || "") / 1000));
+    return Number.isFinite(epoch) && r75Date(epoch) === reportDay &&
+      signal.event === "new_signal" && signal.confirmationPassed === true;
+  });
+  summary.r75Countertrend = {
+    generated: r75Rows.length,
+    tp1: r75Rows.filter(s => s.shadowTp1Reached === true).length,
+    tp2: r75Rows.filter(s => s.shadowStatus === "TP2").length,
+    sl: r75Rows.filter(s => s.shadowStatus === "SL").length,
+    slAfterTp1: r75Rows.filter(s => s.shadowStatus === "SL_AFTER_TP1").length,
+    timeExit: r75Rows.filter(s => s.shadowStatus === "TIME_EXIT").length,
+    ambiguous: r75Rows.filter(s => s.shadowStatus === "AMBIGUOUS").length,
+    pending: r75Rows.filter(s => s.shadowStatus === "PENDING").length,
+    macro4Atr: r75Rows.filter(s => s.outcome === "4ATR_REACHED").length,
+    researchComplete: r75Rows.filter(s => s.outcomeStatus === "complete").length
+  };
   const accountSnapshot = await readDemoSnapshot();
 
   try {
