@@ -10,6 +10,7 @@ const { updateM5PullbackJournal } = require("./m5_ema_pullback_shadow");
 const { updateJournal: updateBreakoutM5M15Journal } = require("./breakout_retest_m5_m15_shadow");
 const { evaluateMarketRegime } = require("./market_regime_filter_shadow");
 const { evaluateStep300 } = require("./step300");
+const r75Countertrend = require("./r75_m15_countertrend_expansion");
 
 const DATA_DIR = getDataDir();
 // The 1-second products are part of this shared collector and use their canonical Deriv API symbol codes (not standard R_* aliases).
@@ -272,6 +273,35 @@ async function main(env = process.env, options = {}) {
       output.markets[marketId] = market;
       if (market.errors.length) output.errors.push({ marketId, errors: market.errors });
     }
+
+    // Isolated R75 M15 countertrend expansion forward test; never routes to MT5.
+    const r75JournalName = "r75_m15_countertrend_forward_journal.json";
+    const priorR75 = readJson(r75JournalName, { version: 1, strategyId: r75Countertrend.STRATEGY_ID, marketId: "R_75", timeframe: "M15", updatedAt: null, signals: [] });
+    const priorR75Ids = new Set((priorR75.signals || []).map(item => item.signalId));
+    let r75Journal = priorR75;
+    try {
+      const formingM15 = await fetchFormingCandle(client, symbols.R_75 || "R_75", 900, now);
+      const r75Candles = output.markets.R_75?.timeframes?.M15 || [];
+      r75Journal = r75Countertrend.updateJournal(priorR75, r75Candles, formingM15, now);
+      const freshR75 = r75Journal.signals.filter(item => !priorR75Ids.has(item.signalId));
+      for (const signal of freshR75) {
+        signal.attempts = 1;
+        signal.lastAttemptAt = new Date(now * 1000).toISOString();
+        try {
+          await deliver(r75Countertrend.createTelegramAlert(signal), env);
+          signal.deliveryStatus = "sent";
+          signal.sentAt = new Date(now * 1000).toISOString();
+        } catch (error) {
+          signal.deliveryStatus = "failed";
+          signal.lastError = String(error.message || error).slice(0, 200);
+        }
+      }
+      output.r75CountertrendForwardTest = { state: "running", strategyId: r75Countertrend.STRATEGY_ID, candles: r75Candles.length, formingCandleAvailable: Boolean(formingM15), signalsRecorded: r75Journal.signals.length, newCandidates: freshR75.length, telegramSentThisCycle: freshR75.filter(s => s.deliveryStatus === "sent").length, telegramFailedThisCycle: freshR75.filter(s => s.deliveryStatus === "failed").length, outcomesComplete: r75Journal.summary?.completed || 0, mt5ExecutionEnabled: false };
+    } catch (error) {
+      output.errors.push({ marketId: "R_75", errors: [{ timeframe: "M15_R75_COUNTERTREND", message: String(error.message || error) }] });
+      output.r75CountertrendForwardTest = { state: "error", error: String(error.message || error).slice(0, 200), mt5ExecutionEnabled: false };
+    }
+    writeJson(r75JournalName, r75Journal);
 
     // Step Index 300 has its own frozen M5 continuation model and journal.
     // It is intentionally excluded from the three generic shadow strategies and from MT5 routing.
