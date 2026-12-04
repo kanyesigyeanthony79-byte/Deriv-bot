@@ -1,0 +1,33 @@
+name: R75 Countertrend Strategy Transfer Study
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical M15 window (30-90 days)"
+        required: true
+        default: "60"
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate study script
+        run: node --check scripts/r75_countertrend_transfer_study.js
+      - name: Capture and evaluate four markets
+        env:
+          TRANSFER_DAYS: ${{ github.event.inputs.days || '60' }}
+        run: node scripts/r75_countertrend_transfer_study.js
+      - name: Upload immutable study data and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r75-countertrend-transfer-${{ github.run_id }}
+          path: research/r75-countertrend-transfer/*.json
+          if-no-files-found: warn
+          retention-days: 30
