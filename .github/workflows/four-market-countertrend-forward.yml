@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research/one-market-1hz10v-forward
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -31,7 +31,7 @@ jobs:
           git add research/one-market-forward/state.json research/one-market-forward/latest-report.json
           if ! git diff --cached --quiet; then
             git commit -m "Update 1HZ10V forward research journal"
-            git push origin HEAD:research/one-market-1hz10v-forward
+            git push origin HEAD:main
           fi
       - name: Upload report snapshot
         if: always()
