@@ -36,6 +36,10 @@ for (const relativePath of [
 
     assert.equal(activePairDirectionBlock({ event: "new_signal", marketId: "R_10", direction: "SELL" }), false);
     assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "JD50", direction: "BUY" }, env), true);
+    for (const direction of ["BUY", "SELL"]) {
+      assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "R_75", direction }, env), false,
+        "all non-dedicated R75 signal directions must be blocked");
+    }
     assert.equal(activePairDirectionBlock({ event: "outcome", marketId: "R_75", direction: "SELL" }), false);
     assert.equal(shouldDeliverTelegramAlert({ event: "outcome", marketId: "R_75", direction: "SELL" }, env), true);
     assert.equal(shouldDeliverTelegramAlert({ event: "daily_summary" }, env), true);
