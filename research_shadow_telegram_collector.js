@@ -20,7 +20,6 @@ const MARKETS = Object.freeze([
   ["JD100", "Jump 100 Index"], ["CRASH500", "Crash 500 Index"],
   ["BOOM500", "Boom 500 Index"], ["frxXAUUSD", "Gold (XAUUSD)"],
   ["1HZ10V", "Volatility 10 (1s) Index"],
-  ["1HZ75V", "Volatility 75 (1s) Index"],
   ["R_100", "Volatility 100 Index"],
   ["JD25", "Jump 25 Index"],
   ["JD50", "Jump 50 Index"],
@@ -498,7 +497,7 @@ async function main(env = process.env, options = {}) {
         telegramFailedThisCycle: step300Failed,
         mt5ExecutionEnabled: false
       },
-      activeExpansionMarkets: ["1HZ10V", "1HZ75V", "R_100", "JD75", "JD25", "JD50", "CRASH100", "BOOM100"],
+      activeExpansionMarkets: ["1HZ10V", "R_100", "JD75", "JD25", "JD50", "CRASH100", "BOOM100"],
       r10Excluded: true, mtfEnabled: false, mt5ExecutionEnabled: false
     };
     const regimeJournal = { version: 1, generatedAt: output.generatedAt, mode: "shadow_only", productionGateEnabled: false, markets: Object.fromEntries(Object.entries(output.markets).map(([id, market]) => [id, { decisions: market.regimeFilterDecisions || [] }])) };
