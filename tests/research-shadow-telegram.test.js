@@ -163,3 +163,12 @@ test("Step Index 300 symbol is resolved from Deriv active_symbols, not guessed",
   }};
   assert.equal(await collector.resolveStep300Symbol(client), "stpRNG3");
 });
+
+test("R75 Telegram delivery is reserved for its dedicated M15 countertrend research route", () => {
+  const worker = fs.readFileSync(path.join(__dirname, "..", "workers", "deriv-telegram-alerts", "worker.js"), "utf8");
+  assert.match(worker, /marketId \\|\\| ""\\)\\.trim\\(\\)\\.toUpperCase\\(\\) === "R_75"\\) return false/);
+  assert.match(worker, /String\\(d\\.marketId \\|\\| ""\\)\\.trim\\(\\)\\.toUpperCase\\(\\) !== "R_75"/);
+  assert.match(worker, /d\\.strategyId === "R75_M15_COUNTERTREND_EXPANSION_V1"/);
+  assert.match(worker, /!step300ForwardAlert && !r75CountertrendAlert/);
+  assert.match(worker, /marketId==="R_75"\\)return "R_75 is reserved for the isolated M15 countertrend research route/);
+});
