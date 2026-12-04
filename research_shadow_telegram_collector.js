@@ -166,6 +166,11 @@ function createStep300Alert(evaluation, formingCandle, marketId) {
   };
 }
 
+function snapshotSignals(signals) {
+  // Journal update functions mutate their input objects in place. Keep only
+  // immutable IDs before updating so fresh-signal detection remains reliable.
+  return (signals || []).map(signal => ({ signalId: signal.signalId }));
+}
 function newSignals(before, after) {
   const oldIds = new Set((before || []).map(s => s.signalId));
   return (after || []).filter(s => s.signalId && !oldIds.has(s.signalId));
@@ -337,6 +342,10 @@ async function main(env = process.env, options = {}) {
     const priorA = readJson(JOURNALS.breakoutM1, { version: 1, updatedAt: null, markets: {}, signals: [] });
     const priorB = readJson(JOURNALS.emaPullback, { version: 1, updatedAt: null, markets: {}, signals: [] });
     const priorC = readJson(JOURNALS.breakoutM5M15, { version: 1, updatedAt: null, markets: {}, signals: [] });
+    // Snapshot stable IDs before the journal updaters mutate their inputs.
+    const priorASignals = snapshotSignals(priorA.signals);
+    const priorBSignals = snapshotSignals(priorB.signals);
+    const priorCSignals = snapshotSignals(priorC.signals);
     const nextA = updateBreakoutRetestJournal(priorA, output.markets, now);
     const nextB = updateM5PullbackJournal(priorB, output.markets, now);
     const nextC = updateBreakoutM5M15Journal(priorC, output.markets, now);
@@ -348,9 +357,9 @@ async function main(env = process.env, options = {}) {
       ...nextC.signals.map(s => toAlert(s, "M5_BREAKOUT_M5_RETEST_M15_CONFIRM", output.markets[s.marketId], false, false))
     ].filter(Boolean);
     const freshSignals = [
-      ...newSignals(priorA.signals, nextA.signals).map(signal => ({ signal, strategyId: "M5_BREAKOUT_M1_RETEST" })),
-      ...newSignals(priorB.signals, nextB.signals).map(signal => ({ signal, strategyId: "M15_M5_EMA_PULLBACK" })),
-      ...newSignals(priorC.signals, nextC.signals).map(signal => ({ signal, strategyId: "M5_BREAKOUT_M5_RETEST_M15_CONFIRM" }))
+      ...newSignals(priorASignals, nextA.signals).map(signal => ({ signal, strategyId: "M5_BREAKOUT_M1_RETEST" })),
+      ...newSignals(priorBSignals, nextB.signals).map(signal => ({ signal, strategyId: "M15_M5_EMA_PULLBACK" })),
+      ...newSignals(priorCSignals, nextC.signals).map(signal => ({ signal, strategyId: "M5_BREAKOUT_M5_RETEST_M15_CONFIRM" }))
     ];
     for (const { signal } of freshSignals) {
       const market = output.markets[signal.marketId];
@@ -523,4 +532,4 @@ async function main(env = process.env, options = {}) {
   }
 }
 if (require.main === module) main().catch(error => { console.error(JSON.stringify({ event: "research_shadow_collector_failed", message: error.message })); process.exitCode = 1; });
-module.exports = { MARKETS, FRAMES, normalizeCandles, newSignals, toAlert, createDeliveryPayload, resolveStep300Symbol, createStep300Alert, main };
+module.exports = { MARKETS, FRAMES, normalizeCandles, snapshotSignals, newSignals, toAlert, createDeliveryPayload, resolveStep300Symbol, createStep300Alert, main };

@@ -90,6 +90,17 @@ test("new-signal detection is based on previously unseen stable IDs", () => {
   assert.deepEqual(collector.newSignals(previous, current).map(s => s.signalId), ["new"]);
 });
 
+test("new-signal snapshot survives in-place mutation of the source journal", () => {
+  const journalSignals = [{ signalId: "old" }];
+  const beforeUpdate = collector.snapshotSignals(journalSignals);
+  // Model the real journal updater: it appends to the same array instance.
+  journalSignals.push({ signalId: "new" });
+  assert.deepEqual(
+    collector.newSignals(beforeUpdate, journalSignals).map(signal => signal.signalId),
+    ["new"]
+  );
+});
+
 test("all seven expansion markets can generate explicitly research-only Telegram alerts", () => {
   for (const [marketId, market] of [
     ["R_100", "Volatility 100 Index"], ["JD25", "Jump 25 Index"],
