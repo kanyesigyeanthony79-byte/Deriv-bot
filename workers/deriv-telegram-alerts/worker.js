@@ -718,7 +718,9 @@ export default {
           if (!Number.isFinite(Number(data[field]))) return reply({ error: `Invalid number: ${field}` }, 400);
         }
         const market = String(data.market).slice(0, 80);
-        const sourceIdentity = data.source === "PROMOTED_MTF"
+        const sourceIdentity = data.source === "R75_M15_COUNTERTREND"
+          ? { header: "📊 DERIV SIGNAL ASSISTANT — VOLATILITY 75", label: "M15 COUNTERTREND EXPANSION · VIRTUAL SHADOW" }
+          : data.source === "PROMOTED_MTF"
           ? { header: "🚀 DERIV SIGNAL ASSISTANT — PROMOTED MTF", label: "PROMOTED MULTI-TIMEFRAME" }
           : data.source === "LEGACY_15M"
             ? { header: "📊 DERIV SIGNAL ASSISTANT — ORIGINAL 15-MINUTE", label: "ORIGINAL 15-MINUTE SYSTEM" }
