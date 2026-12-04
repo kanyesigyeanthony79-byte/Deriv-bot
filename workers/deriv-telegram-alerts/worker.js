@@ -48,6 +48,8 @@ function shouldDeliverTelegramAlert(data = {}, env = {}) {
       data.event === "new_signal" && data.status === "PAPER" && data.paper === true &&
       data.live === false && data.brokerExecutionAllowed === false && data.historicalCatchup !== true;
   }
+  // R_75 is reserved exclusively for the dedicated M15 countertrend forward-test route.
+  if (String(data.marketId || "").trim().toUpperCase() === "R_75") return false;
   if (activePairDirectionBlock(data)) return false;
   if (weakPairExtensionBlock(data)) return false;
   const marketId = String(data.marketId || "").trim().toUpperCase();
@@ -64,6 +66,7 @@ function validateMt5Signal(d){
  if(!d.signalId||!/^[A-Za-z0-9._:-]{1,120}$/.test(String(d.signalId)))return "Invalid signalId";
  if(!MT5_ALLOWED_MARKETS.has(String(d.marketId||"")))return "Market is not on the synthetic allow-list";
  const marketId=String(d.marketId||"").trim().toUpperCase();
+ if(marketId==="R_75")return "R_75 is reserved for the isolated M15 countertrend research route; MT5 execution is disabled";
  if(marketId==="R_50"&&!(d.source==="LEGACY_15M"&&d.priorityTier==="RESEARCH_PRIORITY"))return "R_50 is restricted to LEGACY_15M RESEARCH_PRIORITY signals";
  if(String(d.market||"").toLowerCase().includes("gold"))return "Gold is excluded";
  const dir=String(d.direction||"").toUpperCase();if(dir!=="BUY"&&dir!=="SELL")return "Invalid direction";
@@ -364,7 +367,8 @@ export default {
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" && pilotMarket;
       const shadowAlert = d.source === "RESEARCH_SHADOW" && d.event === "new_signal" &&
         d.paper === true && d.live === false && d.status === "SHADOW" &&
-        d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL";
+        d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
+        String(d.marketId || "").trim().toUpperCase() !== "R_75";
       const r75CountertrendAlert = d.source === "RESEARCH_SHADOW" &&
         d.event === "new_signal" && d.strategyId === "R75_M15_COUNTERTREND_EXPANSION_V1" &&
         d.marketId === "R_75" && d.timeframe === "M15" &&
@@ -381,7 +385,7 @@ export default {
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
         d.timeframe === "M5" && d.entryTimeframe === "M5" &&
         d.forwardTest === true && d.brokerExecutionAllowed === false;
-      if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert) {
+      if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert) {
         return reply({ error: "Research route accepts approved shadow alerts, Step Index 300 forward-test events, or RB100/BOOM100 live-alert pilot events" }, 403);
       }
       if (!allowedMarkets.has(String(d.marketId || "")) || isVolatility10Alert(d)) {
