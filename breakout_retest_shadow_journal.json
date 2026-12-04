@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T09:55:01.000Z",
+  "updatedAt": "2026-12-04T09:59:50.000Z",
   "markets": {
     "R_10": {
       "lastProcessedM5Epoch": 1795413300,
@@ -19,7 +19,7 @@
     "R_25": {
       "lastProcessedM5Epoch": 1796377800,
       "pendingSetups": [],
-      "cooldownUntilEpoch": 1796373240,
+      "cooldownUntilEpoch": 1796378340,
       "initializedAt": "2026-11-17T14:04:48.000Z",
       "dataQuality": "ok",
       "stats": {
@@ -74,22 +74,14 @@
     },
     "JD100": {
       "lastProcessedM5Epoch": 1796377800,
-      "pendingSetups": [
-        {
-          "setupCloseEpoch": 1796378100,
-          "direction": -1,
-          "boundary": 31.74,
-          "atr5": 0.17611659177104586,
-          "contextM15": "up"
-        }
-      ],
+      "pendingSetups": [],
       "cooldownUntilEpoch": 1796376840,
       "initializedAt": "2026-11-17T14:04:48.000Z",
       "dataQuality": "ok",
       "stats": {
         "setupsDetected": 787,
         "signalsGenerated": 230,
-        "riskRejected": 34,
+        "riskRejected": 35,
         "overlapSuppressed": 91,
         "confirmationExpired": 431
       }
@@ -202,21 +194,13 @@
     },
     "JD50": {
       "lastProcessedM5Epoch": 1796377800,
-      "pendingSetups": [
-        {
-          "setupCloseEpoch": 1796378100,
-          "direction": -1,
-          "boundary": 74904.33,
-          "atr5": 215.5231787986791,
-          "contextM15": "up"
-        }
-      ],
+      "pendingSetups": [],
       "cooldownUntilEpoch": 1796377320,
       "initializedAt": "2026-11-25T09:09:16.000Z",
       "dataQuality": "ok",
       "stats": {
         "setupsDetected": 448,
-        "signalsGenerated": 135,
+        "signalsGenerated": 136,
         "riskRejected": 18,
         "overlapSuppressed": 38,
         "confirmationExpired": 256
@@ -233,7 +217,7 @@
           "contextM15": "down"
         }
       ],
-      "cooldownUntilEpoch": 1796377200,
+      "cooldownUntilEpoch": 1796378520,
       "initializedAt": "2026-11-25T09:09:16.000Z",
       "dataQuality": "ok",
       "stats": {
@@ -289,6 +273,36 @@
   },
   "signals": [
     {
+      "signalId": "JD50-BREAKOUT_RETEST-1796378100",
+      "strategyId": "M5_BREAKOUT_M1_RETEST",
+      "strategyLabel": "M5 breakout / M1 retest",
+      "marketId": "JD50",
+      "market": "Jump 50 Index",
+      "direction": "SELL",
+      "setupTimeframe": "M5",
+      "entryTimeframe": "M1",
+      "confirmationTimeframe": "M1",
+      "setupCloseEpoch": 1796378100,
+      "triggerEpoch": 1796378220,
+      "entryCandleEpoch": 1796378280,
+      "entry": 74781.54,
+      "stopLoss": 74920.28996768374,
+      "tp2": 74504.0400646325,
+      "riskDistance": 138.74996768374695,
+      "riskReward": {
+        "target": 2
+      },
+      "contextM15": "up",
+      "status": "pending",
+      "evaluationSource": "forward_shadow",
+      "lastProcessedEpoch": 1796378220,
+      "outcomeCandles": 0,
+      "maxFavourableR": 0,
+      "maxAdverseR": 0,
+      "realizedR": null,
+      "createdAt": "2026-12-04T09:55:00.000Z"
+    },
+    {
       "signalId": "R_25-BREAKOUT_RETEST-1796377800",
       "strategyId": "M5_BREAKOUT_M1_RETEST",
       "strategyLabel": "M5 breakout / M1 retest",
@@ -309,14 +323,15 @@
         "target": 2
       },
       "contextM15": "down",
-      "status": "pending",
+      "status": "tp2_hit",
       "evaluationSource": "forward_shadow",
-      "lastProcessedEpoch": 1796377860,
-      "outcomeCandles": 0,
-      "maxFavourableR": 0,
-      "maxAdverseR": 0,
-      "realizedR": null,
-      "createdAt": "2026-12-04T09:50:00.000Z"
+      "lastProcessedEpoch": 1796378100,
+      "outcomeCandles": 4,
+      "maxFavourableR": 3.3992016352880614,
+      "maxAdverseR": 0.8779586211792259,
+      "realizedR": 2,
+      "createdAt": "2026-12-04T09:50:00.000Z",
+      "exitEpoch": 1796378100
     },
     {
       "signalId": "CRASH100-BREAKOUT_RETEST-1796377800",
@@ -339,14 +354,15 @@
         "target": 2
       },
       "contextM15": "down",
-      "status": "pending",
+      "status": "tp2_hit",
       "evaluationSource": "forward_shadow",
-      "lastProcessedEpoch": 1796377800,
-      "outcomeCandles": 0,
-      "maxFavourableR": 0,
+      "lastProcessedEpoch": 1796378280,
+      "outcomeCandles": 8,
+      "maxFavourableR": 2.1943529847344614,
       "maxAdverseR": 0,
-      "realizedR": null,
-      "createdAt": "2026-12-04T09:50:00.000Z"
+      "realizedR": 2,
+      "createdAt": "2026-12-04T09:50:00.000Z",
+      "exitEpoch": 1796378280
     },
     {
       "signalId": "R_75-BREAKOUT_RETEST-1796377200",
@@ -62253,37 +62269,6 @@
       "realizedR": 2,
       "createdAt": "2026-11-25T16:05:00.000Z",
       "exitEpoch": 1795623780
-    },
-    {
-      "signalId": "R_75-BREAKOUT_RETEST-1795622700",
-      "strategyId": "M5_BREAKOUT_M1_RETEST",
-      "strategyLabel": "M5 breakout / M1 retest",
-      "marketId": "R_75",
-      "market": "Volatility 75 Index",
-      "direction": "BUY",
-      "setupTimeframe": "M5",
-      "entryTimeframe": "M1",
-      "confirmationTimeframe": "M1",
-      "setupCloseEpoch": 1795622700,
-      "triggerEpoch": 1795622880,
-      "entryCandleEpoch": 1795622940,
-      "entry": 46158.3397,
-      "stopLoss": 46081.881798906375,
-      "tp2": 46311.25550218724,
-      "riskDistance": 76.45790109362133,
-      "riskReward": {
-        "target": 2
-      },
-      "contextM15": "down",
-      "status": "stopped",
-      "evaluationSource": "forward_shadow",
-      "lastProcessedEpoch": 1795623600,
-      "outcomeCandles": 12,
-      "maxFavourableR": 1.275665413317772,
-      "maxAdverseR": 1.0463535992446273,
-      "realizedR": -1,
-      "createdAt": "2026-11-25T16:05:00.000Z",
-      "exitEpoch": 1795623600
     }
   ],
   "summary": {
@@ -62291,14 +62276,14 @@
     "strategy": "M5 breakout beyond prior 12-bar range; M1 retest confirmation; next-M1-open entry",
     "marketsMonitored": 18,
     "signalsGenerated": 2000,
-    "resolvedSignals": 1997,
-    "pendingSignals": 3,
-    "targetBeforeStop": 699,
-    "stopBeforeTarget": 1263,
+    "resolvedSignals": 1998,
+    "pendingSignals": 2,
+    "targetBeforeStop": 701,
+    "stopBeforeTarget": 1262,
     "timeExit": 26,
     "ambiguous": 9,
-    "targetRatePct": 35.6,
-    "averageRealizedR": 0.076,
+    "targetRatePct": 35.7,
+    "averageRealizedR": 0.079,
     "markets": {
       "R_10": {
         "dataQuality": "insufficient_or_discontinuous_candles",
@@ -62320,14 +62305,14 @@
       "R_25": {
         "dataQuality": "ok",
         "signals": 151,
-        "resolved": 150,
-        "pending": 1,
-        "targetBeforeStop": 43,
+        "resolved": 151,
+        "pending": 0,
+        "targetBeforeStop": 44,
         "stopBeforeTarget": 105,
         "ambiguous": 0,
         "timeExit": 2,
-        "targetRatePct": 29.1,
-        "averageRealizedR": -0.104,
+        "targetRatePct": 29.5,
+        "averageRealizedR": -0.09,
         "setupsDetected": 767,
         "signalsGenerated": 262,
         "riskRejected": 25,
@@ -62353,15 +62338,15 @@
       },
       "R_75": {
         "dataQuality": "ok",
-        "signals": 157,
-        "resolved": 157,
+        "signals": 156,
+        "resolved": 156,
         "pending": 0,
         "targetBeforeStop": 46,
-        "stopBeforeTarget": 108,
+        "stopBeforeTarget": 107,
         "ambiguous": 0,
         "timeExit": 3,
-        "targetRatePct": 29.9,
-        "averageRealizedR": -0.091,
+        "targetRatePct": 30.1,
+        "averageRealizedR": -0.085,
         "setupsDetected": 789,
         "signalsGenerated": 274,
         "riskRejected": 27,
@@ -62398,7 +62383,7 @@
         "averageRealizedR": 0.055,
         "setupsDetected": 787,
         "signalsGenerated": 230,
-        "riskRejected": 34,
+        "riskRejected": 35,
         "overlapSuppressed": 91,
         "confirmationExpired": 431
       },
@@ -62523,9 +62508,9 @@
       },
       "JD50": {
         "dataQuality": "ok",
-        "signals": 130,
+        "signals": 131,
         "resolved": 130,
-        "pending": 0,
+        "pending": 1,
         "targetBeforeStop": 50,
         "stopBeforeTarget": 76,
         "ambiguous": 1,
@@ -62533,7 +62518,7 @@
         "targetRatePct": 39.7,
         "averageRealizedR": 0.203,
         "setupsDetected": 448,
-        "signalsGenerated": 135,
+        "signalsGenerated": 136,
         "riskRejected": 18,
         "overlapSuppressed": 38,
         "confirmationExpired": 256
@@ -62541,14 +62526,14 @@
       "CRASH100": {
         "dataQuality": "ok",
         "signals": 164,
-        "resolved": 163,
-        "pending": 1,
-        "targetBeforeStop": 67,
+        "resolved": 164,
+        "pending": 0,
+        "targetBeforeStop": 68,
         "stopBeforeTarget": 95,
         "ambiguous": 0,
         "timeExit": 1,
-        "targetRatePct": 41.4,
-        "averageRealizedR": 0.242,
+        "targetRatePct": 41.7,
+        "averageRealizedR": 0.253,
         "setupsDetected": 478,
         "signalsGenerated": 168,
         "riskRejected": 41,
