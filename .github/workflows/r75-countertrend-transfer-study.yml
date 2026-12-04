@@ -1,5 +1,9 @@
 name: R75 Countertrend Strategy Transfer Study
 on:
+  pull_request:
+    paths:
+      - "scripts/r75_countertrend_transfer_study.js"
+      - ".github/workflows/r75-countertrend-transfer-study.yml"
   workflow_dispatch:
     inputs:
       days:
@@ -9,7 +13,18 @@ on:
 permissions:
   contents: read
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate study script syntax
+        run: node --check scripts/r75_countertrend_transfer_study.js
   study:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
