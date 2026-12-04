@@ -92,7 +92,8 @@ function lowVolSetupFixture(){
   return i<400?candle(epoch,100,102,98,100.2):candle(epoch,100,100.25,99.75,100.05);
  });
  m5[519]=candle(end,99.8,100.3,99.5,100.25);
- const h1=Array.from({length:8},(_,i)=>candle(Math.floor(start/3600)*3600+i*3600,100,101,99,100));
+ const h1Pattern=[[2,0],[3,1],[6,2],[4,1],[3,0],[4,2],[7,3],[5,2],[4,1],[5,3],[8,4],[6,3],[5,2]];
+ const h1= h1Pattern.map((v,i)=>candle(Math.floor(start/3600)*3600+i*3600,3,v[0],v[1],3));
  const h4=Array.from({length:8},(_,i)=>candle(Math.floor(start/14400)*14400+i*14400,100,101,99,100));
  const m1=[candle(end+300,100.25,100.3,100.2,100.25)];
  return {m1,m5,h1,h4,setupEpoch:end,setupClose:end+300};
@@ -109,6 +110,15 @@ test("missing entry candle is skipped and stale entry is recorded, not filled",(
  const stale=s.evaluateSetup({...x,nowEpoch:x.setupClose+61});
  assert.equal(stale.reason,"stale_entry");
  assert.equal(stale.status,"SKIPPED");
+});
+test("H1 direction must align with the signal direction",()=>{
+ const x=lowVolSetupFixture();
+ const bullish=s.evaluateSetup({...x,nowEpoch:x.setupClose+5});
+ assert.equal(bullish.status,"GENERATED");
+ const bearishH1=x.h1.map(c=>({...c,high:20-c.low,low:20-c.high}));
+ const rejected=s.evaluateSetup({...x,h1:bearishH1,nowEpoch:x.setupClose+5});
+ assert.equal(rejected.status,"SKIPPED");
+ assert.equal(rejected.reason,"h1_not_aligned");
 });
 test("frozen setup creates a completed-candle signal with 1R levels and UTC metadata",()=>{
  const x=lowVolSetupFixture();

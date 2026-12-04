@@ -129,6 +129,10 @@ function evaluateSetup({m1,m5,h1,h4,nowEpoch,activeTrade=null,lastSetupEpoch=nul
   if(!(rank.percentile<0.33)) return {status:"SKIPPED",reason:"volatility_not_lower_third",atrValue,atrPercentile:rank.percentile};
   const setupSignal=detectSweep(m5,i,atrValue);
   if(!setupSignal) return {status:"SKIPPED",reason:"sweep_or_displacement_not_met",atrValue,atrPercentile:rank.percentile};
+  const h1Aligned = setupSignal.direction==="BUY"
+    ? h1Structure.direction==="BULLISH"
+    : h1Structure.direction==="BEARISH";
+  if(!h1Aligned) return {status:"SKIPPED",reason:"h1_not_aligned",atrValue,atrPercentile:rank.percentile,h4Structure,h1Structure};
   const entryCandle=m1.find(c=>Number(c.epoch)===setupClose);
   if(!entryCandle) return {status:"SKIPPED",reason:"next_entry_candle_unavailable",atrValue,atrPercentile:rank.percentile};
   const entryDelaySeconds=Number(nowEpoch)-setupClose;

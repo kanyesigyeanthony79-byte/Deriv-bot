@@ -2,6 +2,8 @@ name: Volatility 10 Transition Forward Test
 run-name: "${{ inputs.trigger_source || 'manual' }} — Volatility 10 Transition Forward Test"
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       trigger_source:
@@ -45,13 +47,14 @@ concurrency:
 jobs:
   paper-scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Run complete repository test suite
+        if: github.event_name != 'schedule'
         run: npm test
       - name: Run frozen R10 scanner or explicitly selected legacy rollback
         run: |
@@ -61,11 +64,11 @@ jobs:
             node volatility10_transition_forward_scanner.js
           fi
         env:
-          R10_PAPER_RUN_SECONDS: "30"
-          R10_PAPER_PROVIDER_ENABLED: ${{ inputs.provider_enabled || 'false' }}
-          R10_PAPER_ROUTE_ENABLED: ${{ inputs.route_enabled || 'false' }}
-          R10_EMERGENCY_KILL_SWITCH: ${{ inputs.emergency_kill_switch || 'true' }}
-          R10_PAPER_TELEGRAM_ENABLED: ${{ inputs.telegram_enabled || 'false' }}
+          R10_PAPER_RUN_SECONDS: ${{ github.event_name == 'schedule' && '265' || '30' }}
+          R10_PAPER_PROVIDER_ENABLED: ${{ github.event_name == 'schedule' && 'true' || inputs.provider_enabled || 'false' }}
+          R10_PAPER_ROUTE_ENABLED: ${{ github.event_name == 'schedule' && 'true' || inputs.route_enabled || 'false' }}
+          R10_EMERGENCY_KILL_SWITCH: ${{ github.event_name == 'schedule' && 'false' || inputs.emergency_kill_switch || 'true' }}
+          R10_PAPER_TELEGRAM_ENABLED: ${{ github.event_name == 'schedule' && 'true' || inputs.telegram_enabled || 'false' }}
           R10_LEGACY_ROLLBACK_ENABLED: ${{ inputs.legacy_rollback_enabled || 'false' }}
           TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
           SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
