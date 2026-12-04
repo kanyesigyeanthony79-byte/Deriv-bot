@@ -20,6 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Validate 1HZ10V Telegram delivery secrets
+        env:
+          RESEARCH_SHADOW_WORKER_URL: ${{ secrets.RESEARCH_SHADOW_WORKER_URL }}
+          SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
+        run: |
+          test -n "$RESEARCH_SHADOW_WORKER_URL" || { echo "Missing RESEARCH_SHADOW_WORKER_URL secret"; exit 1; }
+          test -n "$SIGNAL_API_KEY" || { echo "Missing SIGNAL_API_KEY secret"; exit 1; }
+          case "$RESEARCH_SHADOW_WORKER_URL" in */shadow/research) ;; *) echo "Worker URL must end with /shadow/research"; exit 1 ;; esac
       - name: Validate 1HZ10V monitor
         run: node --check scripts/four_market_countertrend_forward.js && node --test test/four_market_countertrend_forward.test.js
       - name: Run isolated 1HZ10V forward monitor
