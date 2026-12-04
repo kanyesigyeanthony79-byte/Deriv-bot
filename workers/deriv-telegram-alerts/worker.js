@@ -563,6 +563,12 @@ export default {
             !Number.isFinite(Number(data.target)) || Number(data.atrPercentile) >= 0.33) {
           return reply({ error: "Volatility 10 route accepts only the frozen forward-test paper schema" }, 403);
         }
+        const h1Aligned = data.direction === "BUY"
+          ? data.h1Structure === "BULLISH"
+          : data.h1Structure === "BEARISH";
+        if (!h1Aligned) {
+          return reply({ error: "R10 forward-test signal requires H1 structure aligned with direction" }, 403);
+        }
         if (data.direction === "BUY" ? !(Number(data.stopLoss)<Number(data.entry) && Number(data.target)>Number(data.entry)) :
             !(Number(data.stopLoss)>Number(data.entry) && Number(data.target)<Number(data.entry))) {
           return reply({ error: "R10 entry, stop and 1R target are inconsistent" }, 400);
