@@ -36,4 +36,8 @@ test("journal records candidate and EMA extension classification",()=>{
   assert.equal(journal.signals.length,1);
   assert.equal(typeof journal.signals[0].ema20ExtensionPass,"boolean");
   assert.equal(journal.signals[0].outcomeStatus,"collecting");
+  assert.equal(journal.signals[0].shadowStatus,"PENDING");
+  assert.ok(journal.signals[0].stopLoss < journal.signals[0].entry);
+  assert.ok(journal.signals[0].takeProfit1 > journal.signals[0].entry);
+  assert.ok(journal.signals[0].takeProfit2 > journal.signals[0].takeProfit1);
 });
