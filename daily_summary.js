@@ -190,7 +190,7 @@ function buildDailySummaryMessage(summary, accountSnapshot = null) {
     "\nSL after TP1: " + r75.slAfterTp1 + "\nTime exits (24 candles): " + r75.timeExit +
     "\nAmbiguous same-candle outcomes: " + r75.ambiguous + "\nStill pending: " + r75.pending +
     "\n4-ATR research events: " + r75.macro4Atr + " (" + r75.researchComplete + " research observations complete)" +
-    "\\nProfile: SL 1.5 ATR / TP1 2 ATR / TP2 4 ATR; shadow-only, no execution.\\n\\n" +
+    "\nProfile: SL 1.5 ATR / TP1 2 ATR / TP2 4 ATR; shadow-only, no execution.\n\n" +
     "UPGRADED PAIRS — FORWARD RESEARCH TRACKER (DAILY)\n" +
     ((summary.upgradedResearch || []).map(row => {
       const rate = row.winRate == null ? "N/A" : row.winRate + "%";
