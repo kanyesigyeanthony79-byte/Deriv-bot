@@ -126,7 +126,7 @@ async function main() {
   const oneHz75 = readResearch("research/multi-market-countertrend-forward/1HZ75V/state.json");
   const researchRows = (state, market, dateField) => (Array.isArray(state?.trades) ? state.trades : [])
     .filter(t => Number.isFinite(Number(t[dateField])) && researchDate(t[dateField]) === reportDay);
-  const summarizeExpansion = (market, state, dateField) => {
+  const summarizeExpansion = (market, state, dateField, statusOverride = null) => {
     const all = Array.isArray(state?.trades) ? state.trades : [];
     const rows = researchRows(state, market, dateField);
     const eligible = rows.filter(t => t.status !== "FILTERED_OUT");
@@ -137,7 +137,7 @@ async function main() {
     const pending = eligible.filter(t => ["open", "awaiting_entry", "PENDING"].includes(t.status)).length;
     const resolved = wins + losses;
     return {
-      market, status: state ? "ACTIVE" : "NOT_INITIALIZED",
+      market, status: statusOverride || (state ? "ACTIVE" : "NOT_INITIALIZED"),
       candidates: rows.length, generated: eligible.length,
       sent: eligible.filter(t => ["sent", "SENT", "delivered", "DELIVERED"].includes(t.telegramDelivery || t.deliveryStatus)).length,
       deliveryFailed: eligible.filter(t => ["failed", "FAILED", "delivery_failed"].includes(t.telegramDelivery || t.deliveryStatus)).length,
@@ -189,9 +189,9 @@ async function main() {
   summary.upgradedResearch = [
     r75Research,
     summarizeExpansion("1HZ10V", oneHz10, "confirmationEpoch"),
-    summarizeExpansion("JD75", jd75, "confirmationEpoch"),
-    summarizeExpansion("1HZ75V", oneHz75, "confirmationEpoch"),
-    summarizeExpansion("R_100", r100, "confirmationEpoch"),
+    summarizeExpansion("JD75", jd75, "confirmationEpoch", "PAUSED_HISTORICAL_GATE"),
+    summarizeExpansion("1HZ75V", oneHz75, "confirmationEpoch", "HISTORICAL_ONLY_NOT_INITIALIZED"),
+    summarizeExpansion("R_100", r100, "confirmationEpoch", "PAUSED_HISTORICAL_GATE"),
     r10Research
   ];
 
