@@ -95588,7 +95588,7 @@
       "status": "sent",
       "tp1Hit": true,
       "tp2Hit": false,
-      "finalOutcome": null,
+      "finalOutcome": "SL_AFTER_TP1",
       "events": [
         {
           "outcome": "TP1_HIT",
@@ -95599,6 +95599,17 @@
             "high": 69438.99,
             "low": 69107.69,
             "close": 69391.61
+          }
+        },
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-12-05T23:19:55.093Z",
+          "candleEpoch": 1796511600,
+          "candle": {
+            "open": 70523.09,
+            "high": 71019.93,
+            "low": 70499.88,
+            "close": 70934.86
           }
         }
       ],
@@ -96252,10 +96263,10 @@
         }
       ],
       "statusReason": "PAIR_DIRECTION_ACTIVE_FILTER",
-      "maxFavourablePrice": 78.9041,
-      "maxFavourablePoints": 1.1626,
-      "maxFavourablePct": 1.49547,
-      "maxFavourableEpoch": 1796500800,
+      "maxFavourablePrice": 78.9691,
+      "maxFavourablePoints": 1.2276,
+      "maxFavourablePct": 1.57908,
+      "maxFavourableEpoch": 1796511600,
       "entryTriggered": true,
       "entryTriggeredAt": "2026-12-05T18:30:00.000Z"
     },
@@ -97038,8 +97049,20 @@
       "status": "suppressed",
       "tp1Hit": false,
       "tp2Hit": false,
-      "finalOutcome": null,
-      "events": [],
+      "finalOutcome": "SL",
+      "events": [
+        {
+          "outcome": "SL_HIT",
+          "observedAt": "2026-12-05T23:19:54.791Z",
+          "candleEpoch": 1796511600,
+          "candle": {
+            "open": 114842.99,
+            "high": 115149.04,
+            "low": 114795.23,
+            "close": 115147.15
+          }
+        }
+      ],
       "statusReason": "R_50_PRIORITY_PAIR_ONLY",
       "maxFavourablePrice": 114335.41,
       "maxFavourablePoints": 285.92,
@@ -97347,6 +97370,73 @@
       "finalOutcome": null,
       "events": [],
       "statusReason": "duplicate_or_cooldown"
+    },
+    {
+      "signalId": "CRASH500-1796511600",
+      "marketId": "CRASH500",
+      "market": "Crash 500 Index",
+      "direction": "SELL",
+      "localDate": "2026-12-06",
+      "createdAt": "2026-12-05T23:00:00.000Z",
+      "candleEpoch": 1796511600,
+      "score": 76,
+      "entry": 2717.655,
+      "metrics": {
+        "ema20": 2721.3110783742172,
+        "ema50": 2727.3956195010073,
+        "ema50Previous": 2729.456397648395,
+        "atr": 5.687675568985896,
+        "emaSeparationAtr": 1.0697764056670631,
+        "emaSlopeAtr": 0.3623234346601753,
+        "bodyRatio": 0.5733761026463052,
+        "closeLocation": 0.6968724939855206,
+        "extensionAtr": 0.642807123907193,
+        "swingAtr": 0.12465549263497219,
+        "candleRange": 4.987999999999829
+      },
+      "checks": [
+        {
+          "passed": true,
+          "reason": "EMA20/EMA50 trend down, gap 1.07 ATR"
+        },
+        {
+          "passed": true,
+          "reason": "Close on the trend side of EMA20"
+        },
+        {
+          "passed": true,
+          "reason": "EMA50 sloping with the trend"
+        },
+        {
+          "passed": true,
+          "reason": "RSI 44.4 inside 32-50"
+        },
+        {
+          "passed": true,
+          "reason": "Bearish candle, body 57% of range"
+        },
+        {
+          "passed": true,
+          "reason": "Lower high formed"
+        },
+        {
+          "passed": true,
+          "reason": "Not extended from EMA20 (0.6 ATR)"
+        },
+        {
+          "passed": true,
+          "reason": "No spike candle"
+        },
+        {
+          "passed": true,
+          "reason": "Candle closes strongly in the signal direction"
+        }
+      ],
+      "status": "sent",
+      "tp1Hit": false,
+      "tp2Hit": false,
+      "finalOutcome": null,
+      "events": []
     }
   ],
   "dailyReports": {
