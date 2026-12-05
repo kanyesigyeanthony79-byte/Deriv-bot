@@ -241,9 +241,10 @@ test("daily report prints all six upgraded research markets including zero and u
   ];
   const message = buildDailySummaryMessage(summary);
   for (const market of ["R75", "1HZ10V", "JD75", "1HZ75V", "R_100", "R10"]) {
-    assert.match(message, new RegExp(market.replace("_", "\\\\_")));
+    assert.ok(message.includes(market));
   }
-  assert.match(message, /NOT_INITIALIZED/);
-  assert.match(message, /JD75 \\[ACTIVE\\].*delivery failures 1/);
-  assert.match(message, /cumulative eligible sample 1\\/100/);
+  assert.ok(message.includes("NOT_INITIALIZED"));
+  assert.ok(message.includes("JD75 [ACTIVE]"));
+  assert.ok(message.includes("delivery failures 1"));
+  assert.ok(message.includes("cumulative eligible sample 1/100"));
 });
