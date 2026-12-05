@@ -189,8 +189,8 @@ async function main() {
   summary.upgradedResearch = [
     r75Research,
     summarizeExpansion("1HZ10V", oneHz10, "confirmationEpoch"),
-    summarizeExpansion("JD75", jd75, "confirmationEpoch", "PAUSED_HISTORICAL_GATE"),
-    summarizeExpansion("1HZ75V", oneHz75, "confirmationEpoch", "HISTORICAL_ONLY_NOT_INITIALIZED"),
+    summarizeExpansion("JD75", jd75, "confirmationEpoch", "FORWARD_RESEARCH_SCHEDULED"),
+    summarizeExpansion("1HZ75V", oneHz75, "confirmationEpoch", "EXCLUDED_BELOW_50_HISTORICAL_GATE"),
     summarizeExpansion("R_100", r100, "confirmationEpoch", "FORWARD_RESEARCH_SCHEDULED"),
     r10Research
   ];
