@@ -1,0 +1,34 @@
+name: Upgraded Research Daily Report Tests
+
+on:
+  push:
+    paths:
+      - "daily_report_runner.js"
+      - "daily_summary.js"
+      - "test/daily_summary.test.js"
+      - ".github/workflows/upgraded-research-report-tests.yml"
+  pull_request:
+    paths:
+      - "daily_report_runner.js"
+      - "daily_summary.js"
+      - "test/daily_summary.test.js"
+      - ".github/workflows/upgraded-research-report-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check report JavaScript syntax
+        run: |
+          node --check daily_report_runner.js
+          node --check daily_summary.js
+          node --check test/daily_summary.test.js
+      - name: Run repository test suite
+        run: npm test
