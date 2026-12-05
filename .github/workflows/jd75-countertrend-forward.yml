@@ -1,0 +1,56 @@
+name: JD75 Countertrend Forward Research
+on:
+  schedule:
+    - cron: "11,26,41,56 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jd75-countertrend-forward
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate monitor
+        run: node --check scripts/multi_market_countertrend_forward.js && node --test test/four_market_countertrend_forward.test.js
+      - name: Validate Telegram delivery secrets
+        env:
+          TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
+          SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
+        run: |
+          test -n "$TELEGRAM_WORKER_URL"
+          test -n "$SIGNAL_API_KEY"
+          node -e 'const u = new URL(process.env.TELEGRAM_WORKER_URL); if (u.protocol !== "https:") process.exit(1);'
+      - name: Collect JD75 forward research (shadow Telegram enabled; no execution)
+        run: node scripts/multi_market_countertrend_forward.js
+        env:
+          RESEARCH_MARKET: JD75
+          ALLOW_TELEGRAM: "true"
+          TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
+          SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
+      - name: Persist JD75 research journal and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/multi-market-countertrend-forward/JD75
+          if ! git diff --cached --quiet; then
+            git commit -m "Update JD75 countertrend forward research"
+            git push origin HEAD:main
+          fi
+      - name: Upload JD75 report snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jd75-forward-report-${{ github.run_id }}
+          path: research/multi-market-countertrend-forward/JD75/latest-report.json
+          if-no-files-found: warn
+          retention-days: 90
