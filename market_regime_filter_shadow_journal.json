@@ -1,11 +1,50 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T05:59:49.000Z",
+  "generatedAt": "2026-12-05T06:04:49.000Z",
   "mode": "shadow_only",
   "productionGateEnabled": false,
   "markets": {
     "R_25": {
-      "decisions": []
+      "decisions": [
+        {
+          "signalId": "R_25-BREAKOUT_RETEST-1796449800",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "SELL",
+          "entryTimeframe": "M1",
+          "decision": "passed",
+          "reason": "market_regime_pass",
+          "passed": true,
+          "adx": 37.280073209318054,
+          "emaSeparationAtr": 1.9106287306814687,
+          "marketDirection": "SELL",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": true,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": true,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": true
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "SELL"
+        }
+      ]
     },
     "R_50": {
       "decisions": []
@@ -20,7 +59,46 @@
       "decisions": []
     },
     "CRASH500": {
-      "decisions": []
+      "decisions": [
+        {
+          "signalId": "CRASH500-BREAKOUT_RETEST-1796449800",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "BUY",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 18.392658969565392,
+          "emaSeparationAtr": 0.3243706852804979,
+          "marketDirection": "SELL",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": true,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "BUY"
+        }
+      ]
     },
     "BOOM500": {
       "decisions": []
