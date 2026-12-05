@@ -1,0 +1,46 @@
+name: R100 Countertrend Forward Research
+on:
+  schedule:
+    - cron: "9,24,39,54 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: r100-countertrend-forward
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate monitor
+        run: node --check scripts/multi_market_countertrend_forward.js && node --test test/four_market_countertrend_forward.test.js
+      - name: Collect R100 forward research (Telegram disabled; no execution)
+        run: node scripts/multi_market_countertrend_forward.js
+        env:
+          RESEARCH_MARKET: R_100
+          ALLOW_TELEGRAM: "false"
+      - name: Persist R100 research journal and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/multi-market-countertrend-forward/R_100
+          if ! git diff --cached --quiet; then
+            git commit -m "Update R100 countertrend forward research"
+            git push origin HEAD:main
+          fi
+      - name: Upload R100 report snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r100-forward-report-${{ github.run_id }}
+          path: research/multi-market-countertrend-forward/R_100/latest-report.json
+          if-no-files-found: warn
+          retention-days: 90
