@@ -228,3 +228,22 @@ test("daily MTF report identifies baseline shadow-only suppression separately", 
   assert.equal(summary.multiTimeframe.deliveryUntracked, 1);
   assert.match(buildDailySummaryMessage(summary), /baseline shadow-only 2, other 1/);
 });
+
+test("daily report prints all six upgraded research markets including zero and uninitialized rows", () => {
+  const summary = dailySummary([], "2026-12-04", markets);
+  summary.upgradedResearch = [
+    { market:"R75", status:"ACTIVE", generated:0, candidates:0, sent:0, deliveryFailed:0, wins:0, losses:0, timeouts:0, ambiguous:0, pending:0, filteredOut:0, winRate:null, sampleCount:0 },
+    { market:"1HZ10V", status:"ACTIVE", generated:1, candidates:1, sent:0, deliveryFailed:0, wins:0, losses:0, timeouts:0, ambiguous:0, pending:0, filteredOut:1, winRate:null, sampleCount:0 },
+    { market:"JD75", status:"ACTIVE", generated:1, candidates:1, sent:0, deliveryFailed:1, wins:0, losses:1, timeouts:0, ambiguous:0, pending:0, filteredOut:0, winRate:0, sampleCount:1 },
+    { market:"1HZ75V", status:"NOT_INITIALIZED", generated:0, candidates:0, sent:0, deliveryFailed:0, wins:0, losses:0, timeouts:0, ambiguous:0, pending:0, filteredOut:0, winRate:null, sampleCount:0 },
+    { market:"R_100", status:"ACTIVE", generated:0, candidates:1, sent:0, deliveryFailed:0, wins:0, losses:0, timeouts:0, ambiguous:0, pending:0, filteredOut:1, winRate:null, sampleCount:0 },
+    { market:"R10", status:"ACTIVE", generated:0, candidates:0, sent:0, deliveryFailed:0, wins:0, losses:0, timeouts:0, ambiguous:0, pending:0, filteredOut:0, winRate:null, sampleCount:0 }
+  ];
+  const message = buildDailySummaryMessage(summary);
+  for (const market of ["R75", "1HZ10V", "JD75", "1HZ75V", "R_100", "R10"]) {
+    assert.match(message, new RegExp(market.replace("_", "\\\\_")));
+  }
+  assert.match(message, /NOT_INITIALIZED/);
+  assert.match(message, /JD75 \\[ACTIVE\\].*delivery failures 1/);
+  assert.match(message, /cumulative eligible sample 1\\/100/);
+});
