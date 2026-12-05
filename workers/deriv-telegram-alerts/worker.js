@@ -359,7 +359,10 @@ export default {
         "M5_BREAKOUT_M5_RETEST_M15_CONFIRM",
         "STEP300_0P50_THRESHOLD",
         "R75_M15_COUNTERTREND_EXPANSION_V1",
-        "1HZ10V_M15_COUNTERTREND_EXPANSION_V1"
+        "1HZ10V_M15_COUNTERTREND_EXPANSION_V1",
+        "JD75_M15_COUNTERTREND_EXPANSION_V1",
+        "1HZ75V_M15_COUNTERTREND_EXPANSION_V1",
+        "R_100_M15_COUNTERTREND_EXPANSION_V1"
       ]);
       const pilotMarket = ["RB100", "BOOM100"].includes(String(d.marketId || ""));
       const liveAlertPilot = d.source === "RESEARCH_LIVE_ALERT_PILOT" &&
