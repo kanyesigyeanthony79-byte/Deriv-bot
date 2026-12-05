@@ -115,6 +115,86 @@ async function main() {
     macro4Atr: r75Rows.filter(s => s.outcome === "4ATR_REACHED").length,
     researchComplete: r75Rows.filter(s => s.outcomeStatus === "complete").length
   };
+  const researchDate = epoch => new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Kampala", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date(Number(epoch) * 1000));
+  const readResearch = file => readJson(path.join(ROOT, file), null);
+  const r10Forward = readResearch("volatility10_transition_forward_journal.json");
+  const oneHz10 = readResearch("research/one-market-forward/state.json");
+  const jd75 = readResearch("research/multi-market-countertrend-forward/JD75/state.json");
+  const r100 = readResearch("research/multi-market-countertrend-forward/R_100/state.json");
+  const oneHz75 = readResearch("research/multi-market-countertrend-forward/1HZ75V/state.json");
+  const researchRows = (state, market, dateField) => (Array.isArray(state?.trades) ? state.trades : [])
+    .filter(t => Number.isFinite(Number(t[dateField])) && researchDate(t[dateField]) === reportDay);
+  const summarizeExpansion = (market, state, dateField) => {
+    const all = Array.isArray(state?.trades) ? state.trades : [];
+    const rows = researchRows(state, market, dateField);
+    const eligible = rows.filter(t => t.status !== "FILTERED_OUT");
+    const wins = eligible.filter(t => t.status === "TP1").length;
+    const losses = eligible.filter(t => t.status === "SL").length;
+    const ambiguous = eligible.filter(t => ["AMBIGUOUS", "AMBIGUOUS_SL"].includes(t.status)).length;
+    const timeouts = eligible.filter(t => ["TIMEOUT", "TIME_EXIT"].includes(t.status)).length;
+    const pending = eligible.filter(t => ["open", "awaiting_entry", "PENDING"].includes(t.status)).length;
+    const resolved = wins + losses;
+    return {
+      market, status: state ? "ACTIVE" : "NOT_INITIALIZED",
+      candidates: rows.length, generated: eligible.length,
+      sent: eligible.filter(t => ["sent", "SENT", "delivered", "DELIVERED"].includes(t.telegramDelivery || t.deliveryStatus)).length,
+      deliveryFailed: eligible.filter(t => ["failed", "FAILED", "delivery_failed"].includes(t.telegramDelivery || t.deliveryStatus)).length,
+      wins, losses, timeouts, ambiguous, pending,
+      filteredOut: rows.filter(t => t.status === "FILTERED_OUT").length,
+      resolved, winRate: resolved ? Number((wins / resolved * 100).toFixed(1)) : null,
+      sampleCount: all.filter(t => t.status !== "FILTERED_OUT").length
+    };
+  };
+  const r75All = Array.isArray(r75Ct.signals) ? r75Ct.signals : [];
+  const r75ConfirmedAll = r75All.filter(s => s.event === "new_signal" && s.confirmationPassed === true);
+  const r75Daily = r75Rows;
+  const r75Resolved = r75ConfirmedAll.filter(s => ["TP2", "SL", "SL_AFTER_TP1", "TIME_EXIT", "AMBIGUOUS"].includes(s.shadowStatus));
+  const r75Wins = r75Resolved.filter(s => s.shadowStatus === "TP2").length;
+  const r75Losses = r75Resolved.filter(s => ["SL", "SL_AFTER_TP1"].includes(s.shadowStatus)).length;
+  const r75Research = {
+    market: "R75", status: "ACTIVE", candidates: r75Daily.length, generated: r75Daily.length,
+    sent: r75Daily.filter(s => ["sent", "SENT", "delivered", "DELIVERED"].includes(s.deliveryStatus)).length,
+    deliveryFailed: r75Daily.filter(s => ["failed", "delivery_failed"].includes(s.deliveryStatus)).length,
+    wins: r75Daily.filter(s => s.shadowStatus === "TP2").length,
+    losses: r75Daily.filter(s => ["SL", "SL_AFTER_TP1"].includes(s.shadowStatus)).length,
+    timeouts: r75Daily.filter(s => s.shadowStatus === "TIME_EXIT").length,
+    ambiguous: r75Daily.filter(s => s.shadowStatus === "AMBIGUOUS").length,
+    pending: r75Daily.filter(s => s.shadowStatus === "PENDING").length,
+    filteredOut: 0,
+    resolved: r75Daily.filter(s => ["TP2", "SL", "SL_AFTER_TP1"].includes(s.shadowStatus)).length,
+    winRate: (() => { const n=r75Daily.filter(s=>["TP2","SL","SL_AFTER_TP1"].includes(s.shadowStatus)); const w=n.filter(s=>s.shadowStatus==="TP2").length; return n.length ? Number((w/n.length*100).toFixed(1)) : null; })(),
+    sampleCount: r75ConfirmedAll.length
+  };
+  const r10Rows = (Array.isArray(r10Forward?.signals) ? r10Forward.signals : [])
+    .filter(s => s.direction && (s.signalTimestamp || s.timestampUTC) && researchDate(Date.parse(s.signalTimestamp || s.timestampUTC)/1000) === reportDay);
+  const r10Wins = r10Rows.filter(s => ["WIN", "TP", "TP1", "TARGET_HIT"].includes(String(s.outcome || "").toUpperCase())).length;
+  const r10Losses = r10Rows.filter(s => ["LOSS", "SL", "STOP_LOSS"].includes(String(s.outcome || "").toUpperCase())).length;
+  const r10Resolved = r10Wins + r10Losses;
+  const r10All = (Array.isArray(r10Forward?.signals) ? r10Forward.signals : []).filter(s => s.direction);
+  const r10Research = {
+    market: "R10", status: r10Forward ? "ACTIVE" : "NOT_INITIALIZED",
+    candidates: r10Rows.length, generated: r10Rows.length,
+    sent: r10Rows.filter(s => ["SENT", "DELIVERED"].includes(String(s.deliveryStatus || "").toUpperCase())).length,
+    deliveryFailed: r10Rows.filter(s => ["FAILED", "DELIVERY_FAILED"].includes(String(s.deliveryStatus || "").toUpperCase())).length,
+    wins: r10Wins, losses: r10Losses,
+    timeouts: r10Rows.filter(s => ["TIMEOUT", "TIME_EXIT"].includes(String(s.outcome || s.status || "").toUpperCase())).length,
+    ambiguous: r10Rows.filter(s => s.ambiguous === true || String(s.outcome || "").toUpperCase() === "AMBIGUOUS").length,
+    pending: r10Rows.filter(s => !s.outcome && !["SKIPPED", "FILTERED_OUT"].includes(String(s.status || "").toUpperCase())).length,
+    filteredOut: r10Rows.filter(s => ["SKIPPED", "FILTERED_OUT"].includes(String(s.status || "").toUpperCase())).length,
+    resolved: r10Resolved, winRate: r10Resolved ? Number((r10Wins/r10Resolved*100).toFixed(1)) : null,
+    sampleCount: r10All.length
+  };
+  summary.upgradedResearch = [
+    r75Research,
+    summarizeExpansion("1HZ10V", oneHz10, "confirmationEpoch"),
+    summarizeExpansion("JD75", jd75, "confirmationEpoch"),
+    summarizeExpansion("1HZ75V", oneHz75, "confirmationEpoch"),
+    summarizeExpansion("R_100", r100, "confirmationEpoch"),
+    r10Research
+  ];
+
   const accountSnapshot = await readDemoSnapshot();
 
   try {
