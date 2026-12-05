@@ -1,7 +1,5 @@
 name: Remaining Markets Countertrend Forward Research
 on:
-  schedule:
-    - cron: "9,24,39,54 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,30 +18,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate shared Telegram credentials
-        env:
-          TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
-          SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
-        run: |
-          test -n "$TELEGRAM_WORKER_URL" || { echo "Missing shared TELEGRAM_WORKER_URL"; exit 1; }
-          test -n "$SIGNAL_API_KEY" || { echo "Missing shared SIGNAL_API_KEY"; exit 1; }
-          node -e 'const u=new URL(process.env.TELEGRAM_WORKER_URL); if(u.protocol!=="https:") process.exit(1); console.log("Shared Telegram Worker URL validated.");'
       - name: Validate monitor
         run: node --check scripts/multi_market_countertrend_forward.js && node --test test/four_market_countertrend_forward.test.js
-      - name: Run JD75 forward monitor with Telegram alerts
+      - name: Run JD75 monitor (manual research only; Telegram disabled)
         run: node scripts/multi_market_countertrend_forward.js
         env:
           RESEARCH_MARKET: JD75
-          ALLOW_TELEGRAM: "true"
-          TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
-          SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
-      - name: Run R_100 forward monitor with Telegram alerts
+          ALLOW_TELEGRAM: "false"
+      - name: Run R_100 monitor (manual research only; Telegram disabled)
         run: node scripts/multi_market_countertrend_forward.js
         env:
           RESEARCH_MARKET: R_100
-          ALLOW_TELEGRAM: "true"
-          TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
-          SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
+          ALLOW_TELEGRAM: "false"
       - name: Persist research journals and reports
         run: |
           git config user.name "github-actions[bot]"
