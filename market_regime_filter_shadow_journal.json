@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T17:04:50.000Z",
+  "generatedAt": "2026-12-05T17:09:59.000Z",
   "mode": "shadow_only",
   "productionGateEnabled": false,
   "markets": {
@@ -14,20 +14,17 @@
       "decisions": []
     },
     "JD75": {
-      "decisions": []
-    },
-    "JD100": {
       "decisions": [
         {
-          "signalId": "JD100-M15_M5_PULLBACK-1796489400",
-          "strategyId": "M15_M5_EMA_PULLBACK",
+          "signalId": "JD75-BREAKOUT_RETEST-1796490300",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
           "direction": "SELL",
-          "entryTimeframe": "M5",
+          "entryTimeframe": "M1",
           "decision": "passed",
           "reason": "market_regime_pass",
           "passed": true,
-          "adx": 25.039323087680255,
-          "emaSeparationAtr": 1.0524645832996424,
+          "adx": 28.847235091768876,
+          "emaSeparationAtr": 1.1287037709832293,
           "marketDirection": "SELL",
           "checks": [
             {
@@ -48,10 +45,18 @@
             {
               "name": "m15_direction",
               "passed": true
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
             }
-          ]
+          ],
+          "m5Direction": "SELL"
         }
       ]
+    },
+    "JD100": {
+      "decisions": []
     },
     "CRASH500": {
       "decisions": []
@@ -63,10 +68,78 @@
       "decisions": []
     },
     "1HZ10V": {
-      "decisions": []
+      "decisions": [
+        {
+          "signalId": "1HZ10V-M15_M5_PULLBACK-1796489700",
+          "strategyId": "M15_M5_EMA_PULLBACK",
+          "direction": "BUY",
+          "entryTimeframe": "M5",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 17.858831784721712,
+          "emaSeparationAtr": 0.6697420231637218,
+          "marketDirection": "BUY",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": false,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": true
+            }
+          ]
+        }
+      ]
     },
     "R_100": {
-      "decisions": []
+      "decisions": [
+        {
+          "signalId": "R_100-M15_M5_PULLBACK-1796489700",
+          "strategyId": "M15_M5_EMA_PULLBACK",
+          "direction": "BUY",
+          "entryTimeframe": "M5",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 13.720125418987465,
+          "emaSeparationAtr": 1.1533730509104572,
+          "marketDirection": "BUY",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": false,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": true
+            }
+          ]
+        }
+      ]
     },
     "JD25": {
       "decisions": []
