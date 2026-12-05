@@ -190,7 +190,20 @@ function buildDailySummaryMessage(summary, accountSnapshot = null) {
     "\nSL after TP1: " + r75.slAfterTp1 + "\nTime exits (24 candles): " + r75.timeExit +
     "\nAmbiguous same-candle outcomes: " + r75.ambiguous + "\nStill pending: " + r75.pending +
     "\n4-ATR research events: " + r75.macro4Atr + " (" + r75.researchComplete + " research observations complete)" +
-    "\nProfile: SL 1.5 ATR / TP1 2 ATR / TP2 4 ATR; shadow-only, no execution.\n\n" +
+    "\\nProfile: SL 1.5 ATR / TP1 2 ATR / TP2 4 ATR; shadow-only, no execution.\\n\\n" +
+    "UPGRADED PAIRS — FORWARD RESEARCH TRACKER (DAILY)\\n" +
+    ((summary.upgradedResearch || []).map(row => {
+      const rate = row.winRate == null ? "N/A" : row.winRate + "%";
+      return row.market + " [" + row.status + "]: " + row.generated + " eligible signals / " +
+        row.candidates + " candidates; Telegram sent " + row.sent +
+        ", delivery failures " + (row.deliveryFailed || 0) +
+        ", TP/target " + row.wins + ", SL " + row.losses +
+        ", time exits " + row.timeouts + ", ambiguous " + row.ambiguous +
+        ", pending " + row.pending + ", filtered " + row.filteredOut +
+        ", resolved win rate " + rate + ", cumulative eligible sample " +
+        row.sampleCount + "/100";
+    }).join("\\n") || "Research tracker data unavailable.") +
+    "\\nAll six markets remain listed even on zero-signal days. Historical results are not mixed with forward results. R10 uses its frozen forward-test journal; all research is demo/shadow only with no broker execution.\\n\\n" +
     "LEGACY 15-MINUTE SIGNALS\n" +
     "Generated: " + summary.generated + "\nSent to Telegram: " + summary.sent +
     "\nMissed / not sent: " + summary.missed +
