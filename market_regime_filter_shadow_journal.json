@@ -1,11 +1,50 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T20:49:50.000Z",
+  "generatedAt": "2026-12-06T20:54:47.000Z",
   "mode": "shadow_only",
   "productionGateEnabled": false,
   "markets": {
     "R_25": {
-      "decisions": []
+      "decisions": [
+        {
+          "signalId": "R_25-BREAKOUT_RETEST-1796590200",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "SELL",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 34.63034337308235,
+          "emaSeparationAtr": 1.558407904350928,
+          "marketDirection": "BUY",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": true,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": true,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "SELL"
+        }
+      ]
     },
     "R_50": {
       "decisions": []
@@ -43,10 +82,10 @@
     "CRASH100": {
       "decisions": [
         {
-          "signalId": "CRASH100-BREAKOUT_RETEST_M5_M15-1796589000",
-          "strategyId": "M5_BREAKOUT_M5_RETEST_M15_CONFIRM",
+          "signalId": "CRASH100-BREAKOUT_RETEST-1796590200",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
           "direction": "BUY",
-          "entryTimeframe": "M5",
+          "entryTimeframe": "M1",
           "decision": "rejected",
           "reason": "market_regime_rejected",
           "passed": false,
@@ -72,8 +111,13 @@
             {
               "name": "m15_direction",
               "passed": true
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
             }
-          ]
+          ],
+          "m5Direction": "BUY"
         }
       ]
     },
