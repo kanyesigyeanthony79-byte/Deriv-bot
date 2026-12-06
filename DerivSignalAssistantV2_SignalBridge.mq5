@@ -1002,6 +1002,11 @@ void OnTimer()
    ManageBasket();
    if(CountOurPositions() > 0) return;
    CheckBridgeHealth();
+   if(InpObserveOnly)
+   {
+      PollSignalQueue();
+      return;
+   }
    if(!InpEnableTrading) return;
    if(DailyLossLimitReached())
    {
