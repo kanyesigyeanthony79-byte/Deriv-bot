@@ -1,34 +1,22 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T13:39:48.000Z",
+  "generatedAt": "2026-12-06T13:44:52.000Z",
   "mode": "shadow_only",
   "productionGateEnabled": false,
   "markets": {
     "R_25": {
-      "decisions": []
-    },
-    "R_50": {
-      "decisions": []
-    },
-    "R_75": {
-      "decisions": []
-    },
-    "JD75": {
-      "decisions": []
-    },
-    "JD100": {
       "decisions": [
         {
-          "signalId": "JD100-BREAKOUT_RETEST-1796564100",
+          "signalId": "R_25-BREAKOUT_RETEST-1796564100",
           "strategyId": "M5_BREAKOUT_M1_RETEST",
-          "direction": "SELL",
+          "direction": "BUY",
           "entryTimeframe": "M1",
           "decision": "passed",
           "reason": "market_regime_pass",
           "passed": true,
-          "adx": 25.63265191975061,
-          "emaSeparationAtr": 0.8082053445851731,
-          "marketDirection": "SELL",
+          "adx": 55.91726291576767,
+          "emaSeparationAtr": 3.789946437747373,
+          "marketDirection": "BUY",
           "checks": [
             {
               "name": "data_quality",
@@ -54,15 +42,66 @@
               "passed": true
             }
           ],
-          "m5Direction": "SELL"
+          "m5Direction": "BUY"
         }
       ]
+    },
+    "R_50": {
+      "decisions": []
+    },
+    "R_75": {
+      "decisions": []
+    },
+    "JD75": {
+      "decisions": []
+    },
+    "JD100": {
+      "decisions": []
     },
     "CRASH500": {
       "decisions": []
     },
     "BOOM500": {
-      "decisions": []
+      "decisions": [
+        {
+          "signalId": "BOOM500-BREAKOUT_RETEST-1796564100",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "SELL",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 17.002148114190035,
+          "emaSeparationAtr": 0.9757735307287972,
+          "marketDirection": "BUY",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": false,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "SELL"
+        }
+      ]
     },
     "frxXAUUSD": {
       "decisions": []
