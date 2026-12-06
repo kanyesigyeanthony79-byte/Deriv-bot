@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T03:59:52.000Z",
+  "generatedAt": "2026-12-06T04:04:50.000Z",
   "cycleStatus": "success",
   "markets": {
     "R_25": {
@@ -8,41 +8,6 @@
       "marketName": "Volatility 25 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 3035.072,
-            "high": 3035.072,
-            "low": 3033.66,
-            "close": 3034.008
-          },
-          {
-            "epoch": 1796511660,
-            "open": 3034.241,
-            "high": 3035.72,
-            "low": 3034.128,
-            "close": 3034.199
-          },
-          {
-            "epoch": 1796511720,
-            "open": 3033.947,
-            "high": 3035.194,
-            "low": 3033.912,
-            "close": 3034.768
-          },
-          {
-            "epoch": 1796511780,
-            "open": 3034.754,
-            "high": 3034.754,
-            "low": 3033.549,
-            "close": 3033.783
-          },
-          {
-            "epoch": 1796511840,
-            "open": 3033.838,
-            "high": 3034.123,
-            "low": 3032.924,
-            "close": 3032.931
-          },
           {
             "epoch": 1796511900,
             "open": 3032.603,
@@ -2100,16 +2065,44 @@
             "high": 3050.616,
             "low": 3049.397,
             "close": 3050.082
+          },
+          {
+            "epoch": 1796529540,
+            "open": 3049.893,
+            "high": 3050.636,
+            "low": 3049.511,
+            "close": 3050.396
+          },
+          {
+            "epoch": 1796529600,
+            "open": 3050.221,
+            "high": 3050.817,
+            "low": 3050.009,
+            "close": 3050.715
+          },
+          {
+            "epoch": 1796529660,
+            "open": 3050.779,
+            "high": 3051.422,
+            "low": 3050.421,
+            "close": 3051.272
+          },
+          {
+            "epoch": 1796529720,
+            "open": 3051.214,
+            "high": 3051.627,
+            "low": 3050.686,
+            "close": 3050.972
+          },
+          {
+            "epoch": 1796529780,
+            "open": 3050.959,
+            "high": 3051.289,
+            "low": 3049.811,
+            "close": 3050.931
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 3032.109,
-            "high": 3032.109,
-            "low": 3025.737,
-            "close": 3026.624
-          },
           {
             "epoch": 1796493900,
             "open": 3026.937,
@@ -2935,16 +2928,16 @@
             "high": 3049.954,
             "low": 3047.285,
             "close": 3048.549
+          },
+          {
+            "epoch": 1796529300,
+            "open": 3048.787,
+            "high": 3050.691,
+            "low": 3048.492,
+            "close": 3050.396
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 3132.53,
-            "high": 3135.307,
-            "low": 3129.871,
-            "close": 3131.47
-          },
           {
             "epoch": 1796422500,
             "open": 3131.36,
@@ -3770,10 +3763,67 @@
             "high": 3049.21,
             "low": 3040.428,
             "close": 3048.274
+          },
+          {
+            "epoch": 1796528700,
+            "open": 3048.536,
+            "high": 3050.691,
+            "low": 3047.285,
+            "close": 3050.396
           }
         ]
       },
       "errors": [],
+      "newStrategyObservations": 1,
+      "regimeFilterDecisions": [
+        {
+          "signalId": "R_25-BREAKOUT_RETEST-1796529600",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "BUY",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 19.776781332174163,
+          "emaSeparationAtr": 0.032645535986001444,
+          "marketDirection": "SELL",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": false,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "BUY"
+        }
+      ],
+      "candidateDecisions": [
+        {
+          "signalId": "R_25-BREAKOUT_RETEST-1796529600",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "decision": "rejected",
+          "reason": "market_regime_filter_rejected",
+          "regimeFilterApplied": true
+        }
+      ],
       "diagnostics": {
         "scanStatus": "success",
         "timeframes": {
@@ -3792,8 +3842,8 @@
         },
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
-            "setupsDetected": 860,
-            "signalsGenerated": 155,
+            "setupsDetected": 861,
+            "signalsGenerated": 156,
             "riskRejected": 26,
             "overlapSuppressed": 108,
             "confirmationExpired": 428,
@@ -3814,7 +3864,7 @@
             "averageRealizedR": 0.132
           },
           "M5_BREAKOUT_M5_RETEST_M15_CONFIRM": {
-            "setupsDetected": 857,
+            "setupsDetected": 858,
             "signalsGenerated": 87,
             "riskRejected": 21,
             "overlapSuppressed": 90,
@@ -3826,7 +3876,7 @@
           }
         },
         "signalPipeline": {
-          "newStrategyObservations": 0,
+          "newStrategyObservations": 1,
           "eligibleCandidates": 0,
           "deliveryCandidates": 0,
           "telegramSentThisCycle": 0,
@@ -3834,8 +3884,10 @@
         },
         "candidateDecisions": {
           "accepted": 0,
-          "rejected": 0,
-          "rejectionReasons": {}
+          "rejected": 1,
+          "rejectionReasons": {
+            "market_regime_filter_rejected": 1
+          }
         },
         "telegram": {
           "tracked": 27,
@@ -3851,41 +3903,6 @@
       "marketName": "Volatility 50 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 78.4427,
-            "high": 78.5085,
-            "low": 78.4249,
-            "close": 78.4555
-          },
-          {
-            "epoch": 1796511660,
-            "open": 78.4212,
-            "high": 78.5203,
-            "low": 78.4079,
-            "close": 78.48
-          },
-          {
-            "epoch": 1796511720,
-            "open": 78.4769,
-            "high": 78.4821,
-            "low": 78.4059,
-            "close": 78.4101
-          },
-          {
-            "epoch": 1796511780,
-            "open": 78.4074,
-            "high": 78.5434,
-            "low": 78.4024,
-            "close": 78.5434
-          },
-          {
-            "epoch": 1796511840,
-            "open": 78.552,
-            "high": 78.6033,
-            "low": 78.5486,
-            "close": 78.584
-          },
           {
             "epoch": 1796511900,
             "open": 78.5742,
@@ -5943,16 +5960,44 @@
             "high": 80.2408,
             "low": 80.157,
             "close": 80.211
+          },
+          {
+            "epoch": 1796529540,
+            "open": 80.1947,
+            "high": 80.2558,
+            "low": 80.1854,
+            "close": 80.2122
+          },
+          {
+            "epoch": 1796529600,
+            "open": 80.2109,
+            "high": 80.2125,
+            "low": 80.1369,
+            "close": 80.1369
+          },
+          {
+            "epoch": 1796529660,
+            "open": 80.1388,
+            "high": 80.1408,
+            "low": 80.0099,
+            "close": 80.0461
+          },
+          {
+            "epoch": 1796529720,
+            "open": 80.0483,
+            "high": 80.0731,
+            "low": 80.006,
+            "close": 80.0454
+          },
+          {
+            "epoch": 1796529780,
+            "open": 80.056,
+            "high": 80.08,
+            "low": 80.0271,
+            "close": 80.066
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 77.5154,
-            "high": 77.8262,
-            "low": 77.5154,
-            "close": 77.7844
-          },
           {
             "epoch": 1796493900,
             "open": 77.7952,
@@ -6778,16 +6823,16 @@
             "high": 80.3797,
             "low": 80.2168,
             "close": 80.3
+          },
+          {
+            "epoch": 1796529300,
+            "open": 80.289,
+            "high": 80.2983,
+            "low": 80.157,
+            "close": 80.2122
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 75.493,
-            "high": 75.5497,
-            "low": 75.3284,
-            "close": 75.5223
-          },
           {
             "epoch": 1796422500,
             "open": 75.5159,
@@ -7613,6 +7658,13 @@
             "high": 80.3523,
             "low": 80.1067,
             "close": 80.3379
+          },
+          {
+            "epoch": 1796528700,
+            "open": 80.3374,
+            "high": 80.3797,
+            "low": 80.157,
+            "close": 80.2122
           }
         ]
       },
@@ -7694,41 +7746,6 @@
       "marketName": "Volatility 75 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 44082.9608,
-            "high": 44129.7708,
-            "low": 44082.9608,
-            "close": 44113.903
-          },
-          {
-            "epoch": 1796511660,
-            "open": 44126.8705,
-            "high": 44126.8705,
-            "low": 44044.3645,
-            "close": 44079.7617
-          },
-          {
-            "epoch": 1796511720,
-            "open": 44089.9684,
-            "high": 44089.9684,
-            "low": 44006.3269,
-            "close": 44034.8281
-          },
-          {
-            "epoch": 1796511780,
-            "open": 44022.8452,
-            "high": 44036.14,
-            "low": 43985.3539,
-            "close": 44025.1595
-          },
-          {
-            "epoch": 1796511840,
-            "open": 44016.9409,
-            "high": 44064.581,
-            "low": 44000.0386,
-            "close": 44050.9468
-          },
           {
             "epoch": 1796511900,
             "open": 44042.6708,
@@ -9786,16 +9803,44 @@
             "high": 43988.1234,
             "low": 43929.6797,
             "close": 43943.6485
+          },
+          {
+            "epoch": 1796529540,
+            "open": 43944.2637,
+            "high": 43947.2124,
+            "low": 43893.7997,
+            "close": 43893.7997
+          },
+          {
+            "epoch": 1796529600,
+            "open": 43891.701,
+            "high": 43939.9666,
+            "low": 43889.5954,
+            "close": 43934.813
+          },
+          {
+            "epoch": 1796529660,
+            "open": 43933.471,
+            "high": 43986.7354,
+            "low": 43925.6781,
+            "close": 43975.7612
+          },
+          {
+            "epoch": 1796529720,
+            "open": 43974.5398,
+            "high": 43999.2998,
+            "low": 43943.4467,
+            "close": 43999.2998
+          },
+          {
+            "epoch": 1796529780,
+            "open": 44009.8356,
+            "high": 44052.959,
+            "low": 44009.8356,
+            "close": 44036.5797
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 42394.8627,
-            "high": 42494.7886,
-            "low": 42347.6188,
-            "close": 42486.1072
-          },
           {
             "epoch": 1796493900,
             "open": 42488.6797,
@@ -10621,16 +10666,16 @@
             "high": 44071.9931,
             "low": 43962.1965,
             "close": 44054.2141
+          },
+          {
+            "epoch": 1796529300,
+            "open": 44056.1878,
+            "high": 44114.4476,
+            "low": 43893.7997,
+            "close": 43893.7997
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 41211.9083,
-            "high": 41211.9083,
-            "low": 40872.1002,
-            "close": 40886.3295
-          },
           {
             "epoch": 1796422500,
             "open": 40874.8096,
@@ -11456,60 +11501,17 @@
             "high": 44357.8068,
             "low": 44063.9627,
             "close": 44083.1432
+          },
+          {
+            "epoch": 1796528700,
+            "open": 44088.7889,
+            "high": 44132.3684,
+            "low": 43893.7997,
+            "close": 43893.7997
           }
         ]
       },
       "errors": [],
-      "newStrategyObservations": 1,
-      "regimeFilterDecisions": [
-        {
-          "signalId": "R_75-BREAKOUT_RETEST-1796529000",
-          "strategyId": "M5_BREAKOUT_M1_RETEST",
-          "direction": "SELL",
-          "entryTimeframe": "M1",
-          "decision": "rejected",
-          "reason": "market_regime_rejected",
-          "passed": false,
-          "adx": 34.17133773202398,
-          "emaSeparationAtr": 2.328364381296617,
-          "marketDirection": "BUY",
-          "checks": [
-            {
-              "name": "data_quality",
-              "passed": true
-            },
-            {
-              "name": "adx_trend_strength",
-              "passed": true,
-              "threshold": 22
-            },
-            {
-              "name": "sideways_market",
-              "passed": true,
-              "adxFloor": 18,
-              "minEmaAtr": 0.1
-            },
-            {
-              "name": "m15_direction",
-              "passed": false
-            },
-            {
-              "name": "m5_direction",
-              "passed": true
-            }
-          ],
-          "m5Direction": "SELL"
-        }
-      ],
-      "candidateDecisions": [
-        {
-          "signalId": "R_75-BREAKOUT_RETEST-1796529000",
-          "strategyId": "M5_BREAKOUT_M1_RETEST",
-          "decision": "rejected",
-          "reason": "market_regime_filter_rejected",
-          "regimeFilterApplied": true
-        }
-      ],
       "diagnostics": {
         "scanStatus": "success",
         "timeframes": {
@@ -11528,7 +11530,7 @@
         },
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
-            "setupsDetected": 865,
+            "setupsDetected": 866,
             "signalsGenerated": 155,
             "riskRejected": 27,
             "overlapSuppressed": 103,
@@ -11550,7 +11552,7 @@
             "averageRealizedR": -0.192
           },
           "M5_BREAKOUT_M5_RETEST_M15_CONFIRM": {
-            "setupsDetected": 865,
+            "setupsDetected": 866,
             "signalsGenerated": 83,
             "riskRejected": 19,
             "overlapSuppressed": 80,
@@ -11562,7 +11564,7 @@
           }
         },
         "signalPipeline": {
-          "newStrategyObservations": 1,
+          "newStrategyObservations": 0,
           "eligibleCandidates": 0,
           "deliveryCandidates": 14,
           "telegramSentThisCycle": 0,
@@ -11570,10 +11572,8 @@
         },
         "candidateDecisions": {
           "accepted": 0,
-          "rejected": 1,
-          "rejectionReasons": {
-            "market_regime_filter_rejected": 1
-          }
+          "rejected": 0,
+          "rejectionReasons": {}
         },
         "telegram": {
           "tracked": 14,
@@ -11589,41 +11589,6 @@
       "marketName": "Jump 75 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 3099.99,
-            "high": 3102.33,
-            "low": 3098.86,
-            "close": 3101.67
-          },
-          {
-            "epoch": 1796511660,
-            "open": 3101.59,
-            "high": 3106.47,
-            "low": 3101.59,
-            "close": 3105.55
-          },
-          {
-            "epoch": 1796511720,
-            "open": 3105.37,
-            "high": 3108.82,
-            "low": 3103.33,
-            "close": 3108.79
-          },
-          {
-            "epoch": 1796511780,
-            "open": 3108.99,
-            "high": 3113.08,
-            "low": 3108.76,
-            "close": 3112.57
-          },
-          {
-            "epoch": 1796511840,
-            "open": 3112.94,
-            "high": 3113.09,
-            "low": 3108.45,
-            "close": 3108.83
-          },
           {
             "epoch": 1796511900,
             "open": 3108.69,
@@ -13681,16 +13646,44 @@
             "high": 3052.58,
             "low": 3043.55,
             "close": 3043.55
+          },
+          {
+            "epoch": 1796529540,
+            "open": 3042.87,
+            "high": 3047.45,
+            "low": 3042.87,
+            "close": 3046.56
+          },
+          {
+            "epoch": 1796529600,
+            "open": 3046.09,
+            "high": 3048.45,
+            "low": 3045.35,
+            "close": 3046.14
+          },
+          {
+            "epoch": 1796529660,
+            "open": 3046.34,
+            "high": 3050.89,
+            "low": 3046.34,
+            "close": 3049.03
+          },
+          {
+            "epoch": 1796529720,
+            "open": 3049.22,
+            "high": 3053.02,
+            "low": 3047.39,
+            "close": 3053.02
+          },
+          {
+            "epoch": 1796529780,
+            "open": 3052.27,
+            "high": 3060.1,
+            "low": 3052.27,
+            "close": 3059.39
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 3152.55,
-            "high": 3161.62,
-            "low": 3152.55,
-            "close": 3161.62
-          },
           {
             "epoch": 1796493900,
             "open": 3162.01,
@@ -14516,16 +14509,16 @@
             "high": 3057.84,
             "low": 3046.01,
             "close": 3055.39
+          },
+          {
+            "epoch": 1796529300,
+            "open": 3054.75,
+            "high": 3057.28,
+            "low": 3042.87,
+            "close": 3046.56
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 3251.36,
-            "high": 3254.86,
-            "low": 3242.61,
-            "close": 3247.64
-          },
           {
             "epoch": 1796422500,
             "open": 3248.25,
@@ -15351,60 +15344,17 @@
             "high": 3052.95,
             "low": 3040.16,
             "close": 3049.5
+          },
+          {
+            "epoch": 1796528700,
+            "open": 3049.97,
+            "high": 3057.84,
+            "low": 3041.35,
+            "close": 3046.56
           }
         ]
       },
       "errors": [],
-      "newStrategyObservations": 1,
-      "regimeFilterDecisions": [
-        {
-          "signalId": "JD75-BREAKOUT_RETEST-1796529000",
-          "strategyId": "M5_BREAKOUT_M1_RETEST",
-          "direction": "BUY",
-          "entryTimeframe": "M1",
-          "decision": "rejected",
-          "reason": "market_regime_rejected",
-          "passed": false,
-          "adx": 31.230949542939065,
-          "emaSeparationAtr": 2.0105275379177923,
-          "marketDirection": "SELL",
-          "checks": [
-            {
-              "name": "data_quality",
-              "passed": true
-            },
-            {
-              "name": "adx_trend_strength",
-              "passed": true,
-              "threshold": 22
-            },
-            {
-              "name": "sideways_market",
-              "passed": true,
-              "adxFloor": 18,
-              "minEmaAtr": 0.1
-            },
-            {
-              "name": "m15_direction",
-              "passed": false
-            },
-            {
-              "name": "m5_direction",
-              "passed": false
-            }
-          ],
-          "m5Direction": "SELL"
-        }
-      ],
-      "candidateDecisions": [
-        {
-          "signalId": "JD75-BREAKOUT_RETEST-1796529000",
-          "strategyId": "M5_BREAKOUT_M1_RETEST",
-          "decision": "rejected",
-          "reason": "market_regime_filter_rejected",
-          "regimeFilterApplied": true
-        }
-      ],
       "diagnostics": {
         "scanStatus": "success",
         "timeframes": {
@@ -15429,9 +15379,9 @@
             "overlapSuppressed": 104,
             "confirmationExpired": 481,
             "targetBeforeStop": 43,
-            "stopBeforeTarget": 103,
+            "stopBeforeTarget": 104,
             "timeExit": 2,
-            "averageRealizedR": -0.102
+            "averageRealizedR": -0.108
           },
           "M15_M5_EMA_PULLBACK": {
             "setupsDetected": null,
@@ -15457,7 +15407,7 @@
           }
         },
         "signalPipeline": {
-          "newStrategyObservations": 1,
+          "newStrategyObservations": 0,
           "eligibleCandidates": 0,
           "deliveryCandidates": 0,
           "telegramSentThisCycle": 0,
@@ -15465,10 +15415,8 @@
         },
         "candidateDecisions": {
           "accepted": 0,
-          "rejected": 1,
-          "rejectionReasons": {
-            "market_regime_filter_rejected": 1
-          }
+          "rejected": 0,
+          "rejectionReasons": {}
         },
         "telegram": {
           "tracked": 21,
@@ -15484,41 +15432,6 @@
       "marketName": "Jump 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 29.14,
-            "high": 29.18,
-            "low": 29.12,
-            "close": 29.13
-          },
-          {
-            "epoch": 1796511660,
-            "open": 29.11,
-            "high": 29.13,
-            "low": 29.1,
-            "close": 29.1
-          },
-          {
-            "epoch": 1796511720,
-            "open": 29.1,
-            "high": 29.11,
-            "low": 29.06,
-            "close": 29.07
-          },
-          {
-            "epoch": 1796511780,
-            "open": 29.06,
-            "high": 29.06,
-            "low": 29.02,
-            "close": 29.02
-          },
-          {
-            "epoch": 1796511840,
-            "open": 29.01,
-            "high": 29.03,
-            "low": 28.98,
-            "close": 29.02
-          },
           {
             "epoch": 1796511900,
             "open": 29.02,
@@ -17576,16 +17489,44 @@
             "high": 27.45,
             "low": 27.39,
             "close": 27.43
+          },
+          {
+            "epoch": 1796529540,
+            "open": 27.43,
+            "high": 27.44,
+            "low": 27.39,
+            "close": 27.43
+          },
+          {
+            "epoch": 1796529600,
+            "open": 27.42,
+            "high": 27.42,
+            "low": 27.39,
+            "close": 27.41
+          },
+          {
+            "epoch": 1796529660,
+            "open": 27.42,
+            "high": 27.43,
+            "low": 27.39,
+            "close": 27.39
+          },
+          {
+            "epoch": 1796529720,
+            "open": 27.4,
+            "high": 27.43,
+            "low": 27.39,
+            "close": 27.4
+          },
+          {
+            "epoch": 1796529780,
+            "open": 27.4,
+            "high": 27.49,
+            "low": 27.4,
+            "close": 27.48
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 27.96,
-            "high": 28,
-            "low": 27.87,
-            "close": 27.87
-          },
           {
             "epoch": 1796493900,
             "open": 27.87,
@@ -18411,16 +18352,16 @@
             "high": 27.53,
             "low": 27.37,
             "close": 27.52
+          },
+          {
+            "epoch": 1796529300,
+            "open": 27.52,
+            "high": 27.53,
+            "low": 27.39,
+            "close": 27.43
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 27.86,
-            "high": 27.88,
-            "low": 27.68,
-            "close": 27.77
-          },
           {
             "epoch": 1796422500,
             "open": 27.77,
@@ -19246,6 +19187,13 @@
             "high": 27.59,
             "low": 27.43,
             "close": 27.44
+          },
+          {
+            "epoch": 1796528700,
+            "open": 27.45,
+            "high": 27.53,
+            "low": 27.34,
+            "close": 27.43
           }
         ]
       },
@@ -19327,41 +19275,6 @@
       "marketName": "Crash 500 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 2720.515,
-            "high": 2720.813,
-            "low": 2720.515,
-            "close": 2720.813
-          },
-          {
-            "epoch": 1796511660,
-            "open": 2720.819,
-            "high": 2721.131,
-            "low": 2720.819,
-            "close": 2721.131
-          },
-          {
-            "epoch": 1796511720,
-            "open": 2716.143,
-            "high": 2716.479,
-            "low": 2716.143,
-            "close": 2716.479
-          },
-          {
-            "epoch": 1796511780,
-            "open": 2716.485,
-            "high": 2716.811,
-            "low": 2716.485,
-            "close": 2716.811
-          },
-          {
-            "epoch": 1796511840,
-            "open": 2716.812,
-            "high": 2717.115,
-            "low": 2716.812,
-            "close": 2717.115
-          },
           {
             "epoch": 1796511900,
             "open": 2717.128,
@@ -21419,16 +21332,44 @@
             "high": 2695.749,
             "low": 2695.408,
             "close": 2695.749
+          },
+          {
+            "epoch": 1796529540,
+            "open": 2695.749,
+            "high": 2696.065,
+            "low": 2695.749,
+            "close": 2696.065
+          },
+          {
+            "epoch": 1796529600,
+            "open": 2696.068,
+            "high": 2696.365,
+            "low": 2696.068,
+            "close": 2696.365
+          },
+          {
+            "epoch": 1796529660,
+            "open": 2696.369,
+            "high": 2696.662,
+            "low": 2696.369,
+            "close": 2696.662
+          },
+          {
+            "epoch": 1796529720,
+            "open": 2696.667,
+            "high": 2697.022,
+            "low": 2696.667,
+            "close": 2697.022
+          },
+          {
+            "epoch": 1796529780,
+            "open": 2697.031,
+            "high": 2697.368,
+            "low": 2697.031,
+            "close": 2697.368
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 2740.754,
-            "high": 2741.415,
-            "low": 2740.264,
-            "close": 2741.415
-          },
           {
             "epoch": 1796493900,
             "open": 2741.429,
@@ -22254,16 +22195,16 @@
             "high": 2694.397,
             "low": 2692.731,
             "close": 2694.397
+          },
+          {
+            "epoch": 1796529300,
+            "open": 2694.404,
+            "high": 2696.065,
+            "low": 2694.404,
+            "close": 2696.065
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 2742.672,
-            "high": 2747.543,
-            "low": 2742.672,
-            "close": 2747.543
-          },
           {
             "epoch": 1796422500,
             "open": 2747.547,
@@ -23089,6 +23030,13 @@
             "high": 2704.318,
             "low": 2693.862,
             "close": 2694.843
+          },
+          {
+            "epoch": 1796528700,
+            "open": 2694.851,
+            "high": 2696.065,
+            "low": 2691.647,
+            "close": 2696.065
           }
         ]
       },
@@ -23115,7 +23063,7 @@
             "signalsGenerated": 81,
             "riskRejected": 106,
             "overlapSuppressed": 47,
-            "confirmationExpired": 908,
+            "confirmationExpired": 909,
             "targetBeforeStop": 38,
             "stopBeforeTarget": 39,
             "timeExit": 0,
@@ -23170,41 +23118,6 @@
       "marketName": "Boom 500 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 6012.867,
-            "high": 6012.867,
-            "low": 6012.203,
-            "close": 6012.203
-          },
-          {
-            "epoch": 1796511660,
-            "open": 6012.198,
-            "high": 6012.198,
-            "low": 6011.482,
-            "close": 6011.482
-          },
-          {
-            "epoch": 1796511720,
-            "open": 6011.479,
-            "high": 6014.364,
-            "low": 6011.426,
-            "close": 6013.767
-          },
-          {
-            "epoch": 1796511780,
-            "open": 6013.764,
-            "high": 6013.764,
-            "low": 6013.037,
-            "close": 6013.037
-          },
-          {
-            "epoch": 1796511840,
-            "open": 6013.028,
-            "high": 6013.028,
-            "low": 6012.386,
-            "close": 6012.386
-          },
           {
             "epoch": 1796511900,
             "open": 6012.386,
@@ -25262,16 +25175,44 @@
             "high": 5993.115,
             "low": 5992.291,
             "close": 5992.291
+          },
+          {
+            "epoch": 1796529540,
+            "open": 5992.277,
+            "high": 5992.277,
+            "low": 5991.576,
+            "close": 5991.576
+          },
+          {
+            "epoch": 1796529600,
+            "open": 5991.557,
+            "high": 5991.557,
+            "low": 5990.894,
+            "close": 5990.894
+          },
+          {
+            "epoch": 1796529660,
+            "open": 5990.88,
+            "high": 5990.88,
+            "low": 5990.169,
+            "close": 5990.169
+          },
+          {
+            "epoch": 1796529720,
+            "open": 5990.165,
+            "high": 5990.165,
+            "low": 5989.564,
+            "close": 5989.564
+          },
+          {
+            "epoch": 1796529780,
+            "open": 5989.556,
+            "high": 6001.095,
+            "low": 5989.523,
+            "close": 6000.502
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 6016.85,
-            "high": 6019.419,
-            "low": 6016.204,
-            "close": 6016.465
-          },
           {
             "epoch": 1796493900,
             "open": 6016.464,
@@ -26097,16 +26038,16 @@
             "high": 5998.872,
             "low": 5995.373,
             "close": 5995.373
+          },
+          {
+            "epoch": 1796529300,
+            "open": 5995.365,
+            "high": 5995.365,
+            "low": 5991.576,
+            "close": 5991.576
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 6032.888,
-            "high": 6038.755,
-            "low": 6030.475,
-            "close": 6030.475
-          },
           {
             "epoch": 1796422500,
             "open": 6030.454,
@@ -26932,6 +26873,13 @@
             "high": 6009.876,
             "low": 6000.144,
             "close": 6002.499
+          },
+          {
+            "epoch": 1796528700,
+            "open": 6002.495,
+            "high": 6002.495,
+            "low": 5991.576,
+            "close": 5991.576
           }
         ]
       },
@@ -26954,11 +26902,11 @@
         },
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
-            "setupsDetected": 1218,
+            "setupsDetected": 1219,
             "signalsGenerated": 77,
             "riskRejected": 121,
             "overlapSuppressed": 50,
-            "confirmationExpired": 883,
+            "confirmationExpired": 884,
             "targetBeforeStop": 41,
             "stopBeforeTarget": 34,
             "timeExit": 0,
@@ -26976,7 +26924,7 @@
             "averageRealizedR": -0.326
           },
           "M5_BREAKOUT_M5_RETEST_M15_CONFIRM": {
-            "setupsDetected": 1250,
+            "setupsDetected": 1251,
             "signalsGenerated": 87,
             "riskRejected": 46,
             "overlapSuppressed": 91,
@@ -30857,41 +30805,6 @@
       "timeframes": {
         "M1": [
           {
-            "epoch": 1796511600,
-            "open": 9716.74,
-            "high": 9717.7,
-            "low": 9716.31,
-            "close": 9716.52
-          },
-          {
-            "epoch": 1796511660,
-            "open": 9716.29,
-            "high": 9717.1,
-            "low": 9715.23,
-            "close": 9717.1
-          },
-          {
-            "epoch": 1796511720,
-            "open": 9716.97,
-            "high": 9716.97,
-            "low": 9715.4,
-            "close": 9716.11
-          },
-          {
-            "epoch": 1796511780,
-            "open": 9715.83,
-            "high": 9716.06,
-            "low": 9713.27,
-            "close": 9714.13
-          },
-          {
-            "epoch": 1796511840,
-            "open": 9714,
-            "high": 9714.05,
-            "low": 9711.6,
-            "close": 9711.6
-          },
-          {
             "epoch": 1796511900,
             "open": 9711.71,
             "high": 9712.67,
@@ -32948,16 +32861,44 @@
             "high": 9708.08,
             "low": 9707.03,
             "close": 9707.91
+          },
+          {
+            "epoch": 1796529540,
+            "open": 9707.88,
+            "high": 9710.36,
+            "low": 9707.84,
+            "close": 9710.28
+          },
+          {
+            "epoch": 1796529600,
+            "open": 9710.13,
+            "high": 9710.45,
+            "low": 9709.54,
+            "close": 9710.23
+          },
+          {
+            "epoch": 1796529660,
+            "open": 9709.85,
+            "high": 9711.26,
+            "low": 9709.75,
+            "close": 9709.76
+          },
+          {
+            "epoch": 1796529720,
+            "open": 9709.58,
+            "high": 9711.01,
+            "low": 9708.98,
+            "close": 9710.23
+          },
+          {
+            "epoch": 1796529780,
+            "open": 9710.23,
+            "high": 9710.23,
+            "low": 9708.43,
+            "close": 9709.47
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 9724.86,
-            "high": 9724.94,
-            "low": 9720.89,
-            "close": 9722.13
-          },
           {
             "epoch": 1796493900,
             "open": 9722.1,
@@ -33783,16 +33724,16 @@
             "high": 9710.63,
             "low": 9705.99,
             "close": 9709.61
+          },
+          {
+            "epoch": 1796529300,
+            "open": 9709.79,
+            "high": 9710.36,
+            "low": 9706.09,
+            "close": 9710.28
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 9714.27,
-            "high": 9715.63,
-            "low": 9711.74,
-            "close": 9712.86
-          },
           {
             "epoch": 1796422500,
             "open": 9713.02,
@@ -34618,6 +34559,13 @@
             "high": 9722.26,
             "low": 9711.76,
             "close": 9713.63
+          },
+          {
+            "epoch": 1796528700,
+            "open": 9713.65,
+            "high": 9713.74,
+            "low": 9705.99,
+            "close": 9710.28
           }
         ]
       },
@@ -34644,7 +34592,7 @@
             "signalsGenerated": 165,
             "riskRejected": 12,
             "overlapSuppressed": 64,
-            "confirmationExpired": 321,
+            "confirmationExpired": 322,
             "targetBeforeStop": 50,
             "stopBeforeTarget": 111,
             "timeExit": 4,
@@ -34699,41 +34647,6 @@
       "marketName": "Volatility 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 465.25,
-            "high": 465.27,
-            "low": 464.1,
-            "close": 464.1
-          },
-          {
-            "epoch": 1796511660,
-            "open": 464.01,
-            "high": 464.53,
-            "low": 463.97,
-            "close": 464.43
-          },
-          {
-            "epoch": 1796511720,
-            "open": 464.39,
-            "high": 464.52,
-            "low": 463.87,
-            "close": 464.31
-          },
-          {
-            "epoch": 1796511780,
-            "open": 464.25,
-            "high": 465.13,
-            "low": 464.25,
-            "close": 464.67
-          },
-          {
-            "epoch": 1796511840,
-            "open": 464.71,
-            "high": 464.71,
-            "low": 463.64,
-            "close": 463.94
-          },
           {
             "epoch": 1796511900,
             "open": 463.95,
@@ -36791,16 +36704,44 @@
             "high": 485.56,
             "low": 484.46,
             "close": 484.46
+          },
+          {
+            "epoch": 1796529540,
+            "open": 484.38,
+            "high": 484.98,
+            "low": 483.95,
+            "close": 484.1
+          },
+          {
+            "epoch": 1796529600,
+            "open": 484.25,
+            "high": 484.25,
+            "low": 482.46,
+            "close": 482.46
+          },
+          {
+            "epoch": 1796529660,
+            "open": 482.38,
+            "high": 483.1,
+            "low": 482.04,
+            "close": 483.1
+          },
+          {
+            "epoch": 1796529720,
+            "open": 483.08,
+            "high": 484.19,
+            "low": 482.86,
+            "close": 484.1
+          },
+          {
+            "epoch": 1796529780,
+            "open": 484.2,
+            "high": 484.2,
+            "low": 483.41,
+            "close": 483.42
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 448.82,
-            "high": 449.74,
-            "low": 447.06,
-            "close": 447.81
-          },
           {
             "epoch": 1796493900,
             "open": 447.71,
@@ -37626,16 +37567,16 @@
             "high": 488.42,
             "low": 485.83,
             "close": 486.3
+          },
+          {
+            "epoch": 1796529300,
+            "open": 486.12,
+            "high": 486.2,
+            "low": 483.95,
+            "close": 484.1
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 429.33,
-            "high": 433.69,
-            "low": 427.89,
-            "close": 432.02
-          },
           {
             "epoch": 1796422500,
             "open": 432.04,
@@ -38461,6 +38402,13 @@
             "high": 488.74,
             "low": 485.49,
             "close": 486.72
+          },
+          {
+            "epoch": 1796528700,
+            "open": 486.75,
+            "high": 488.42,
+            "low": 483.95,
+            "close": 484.1
           }
         ]
       },
@@ -38542,41 +38490,6 @@
       "marketName": "Jump 25 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 114842.99,
-            "high": 114881.95,
-            "low": 114808.06,
-            "close": 114879.54
-          },
-          {
-            "epoch": 1796511660,
-            "open": 114881.56,
-            "high": 114885.76,
-            "low": 114821.61,
-            "close": 114827.93
-          },
-          {
-            "epoch": 1796511720,
-            "open": 114830.53,
-            "high": 114858.49,
-            "low": 114795.23,
-            "close": 114847.25
-          },
-          {
-            "epoch": 1796511780,
-            "open": 114856.08,
-            "high": 114925.15,
-            "low": 114851.81,
-            "close": 114915.55
-          },
-          {
-            "epoch": 1796511840,
-            "open": 114916.12,
-            "high": 114934.01,
-            "low": 114885.27,
-            "close": 114885.27
-          },
           {
             "epoch": 1796511900,
             "open": 114892.67,
@@ -40634,16 +40547,44 @@
             "high": 116207.4,
             "low": 116150.36,
             "close": 116207.4
+          },
+          {
+            "epoch": 1796529540,
+            "open": 116214.45,
+            "high": 116220.83,
+            "low": 116152.7,
+            "close": 116168.34
+          },
+          {
+            "epoch": 1796529600,
+            "open": 116173.93,
+            "high": 116193.69,
+            "low": 116162.31,
+            "close": 116171.98
+          },
+          {
+            "epoch": 1796529660,
+            "open": 116175.36,
+            "high": 116213.27,
+            "low": 116163.35,
+            "close": 116202.69
+          },
+          {
+            "epoch": 1796529720,
+            "open": 116195.43,
+            "high": 116206.72,
+            "low": 116171.66,
+            "close": 116189.96
+          },
+          {
+            "epoch": 1796529780,
+            "open": 116196.24,
+            "high": 116288.84,
+            "low": 116183.14,
+            "close": 116288.84
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 115058.92,
-            "high": 115137.99,
-            "low": 114976.55,
-            "close": 115137.99
-          },
           {
             "epoch": 1796493900,
             "open": 115133.85,
@@ -41469,16 +41410,16 @@
             "high": 116039.5,
             "low": 115916.75,
             "close": 116036.53
+          },
+          {
+            "epoch": 1796529300,
+            "open": 116034.1,
+            "high": 116220.83,
+            "low": 116016.42,
+            "close": 116168.34
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 116977.51,
-            "high": 117009.63,
-            "low": 116421.03,
-            "close": 116470.34
-          },
           {
             "epoch": 1796422500,
             "open": 116470.81,
@@ -42304,6 +42245,13 @@
             "high": 115914.86,
             "low": 115786.12,
             "close": 115827.9
+          },
+          {
+            "epoch": 1796528700,
+            "open": 115827.7,
+            "high": 116220.83,
+            "low": 115822.03,
+            "close": 116168.34
           }
         ]
       },
@@ -42326,15 +42274,15 @@
         },
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
-            "setupsDetected": 512,
-            "signalsGenerated": 133,
+            "setupsDetected": 513,
+            "signalsGenerated": 132,
             "riskRejected": 32,
             "overlapSuppressed": 37,
             "confirmationExpired": 277,
-            "targetBeforeStop": 45,
+            "targetBeforeStop": 44,
             "stopBeforeTarget": 87,
             "timeExit": 1,
-            "averageRealizedR": 0.016
+            "averageRealizedR": 0.001
           },
           "M15_M5_EMA_PULLBACK": {
             "setupsDetected": null,
@@ -42348,7 +42296,7 @@
             "averageRealizedR": 0.127
           },
           "M5_BREAKOUT_M5_RETEST_M15_CONFIRM": {
-            "setupsDetected": 512,
+            "setupsDetected": 513,
             "signalsGenerated": 51,
             "riskRejected": 12,
             "overlapSuppressed": 38,
@@ -42385,41 +42333,6 @@
       "marketName": "Jump 50 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 70523.09,
-            "high": 70561.19,
-            "low": 70499.88,
-            "close": 70510.67
-          },
-          {
-            "epoch": 1796511660,
-            "open": 70517.78,
-            "high": 70587.05,
-            "low": 70514.78,
-            "close": 70565.06
-          },
-          {
-            "epoch": 1796511720,
-            "open": 70567.31,
-            "high": 70644.34,
-            "low": 70558.87,
-            "close": 70627.52
-          },
-          {
-            "epoch": 1796511780,
-            "open": 70635.47,
-            "high": 70646.86,
-            "low": 70580.54,
-            "close": 70584.89
-          },
-          {
-            "epoch": 1796511840,
-            "open": 70590.76,
-            "high": 70690.27,
-            "low": 70587.17,
-            "close": 70675.35
-          },
           {
             "epoch": 1796511900,
             "open": 70681.58,
@@ -44477,16 +44390,44 @@
             "high": 71137.51,
             "low": 71062.34,
             "close": 71137.51
+          },
+          {
+            "epoch": 1796529540,
+            "open": 71141.06,
+            "high": 71143.13,
+            "low": 70863.48,
+            "close": 70863.48
+          },
+          {
+            "epoch": 1796529600,
+            "open": 70866.84,
+            "high": 70958.23,
+            "low": 70862.75,
+            "close": 70927.92
+          },
+          {
+            "epoch": 1796529660,
+            "open": 70931.42,
+            "high": 70976.65,
+            "low": 70906.96,
+            "close": 70976.65
+          },
+          {
+            "epoch": 1796529720,
+            "open": 70971.21,
+            "high": 71063.06,
+            "low": 70971.21,
+            "close": 71028.31
+          },
+          {
+            "epoch": 1796529780,
+            "open": 71032.87,
+            "high": 71050.3,
+            "low": 70986.81,
+            "close": 71028.96
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 70535.4,
-            "high": 70610.43,
-            "low": 70516.34,
-            "close": 70549.02
-          },
           {
             "epoch": 1796493900,
             "open": 70545.01,
@@ -45312,16 +45253,16 @@
             "high": 71100.96,
             "low": 70761.44,
             "close": 71082.63
+          },
+          {
+            "epoch": 1796529300,
+            "open": 71088.55,
+            "high": 71143.13,
+            "low": 70863.48,
+            "close": 70863.48
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 74934.29,
-            "high": 74948.53,
-            "low": 74583.37,
-            "close": 74634.75
-          },
           {
             "epoch": 1796422500,
             "open": 74638.21,
@@ -46147,6 +46088,13 @@
             "high": 71056.4,
             "low": 70735.6,
             "close": 70808.91
+          },
+          {
+            "epoch": 1796528700,
+            "open": 70807.77,
+            "high": 71143.13,
+            "low": 70731.92,
+            "close": 70863.48
           }
         ]
       },
@@ -46228,41 +46176,6 @@
       "marketName": "Crash 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 93419.059,
-            "high": 93422.859,
-            "low": 93419.059,
-            "close": 93422.859
-          },
-          {
-            "epoch": 1796511660,
-            "open": 93423.035,
-            "high": 93427.107,
-            "low": 93423.035,
-            "close": 93427.107
-          },
-          {
-            "epoch": 1796511720,
-            "open": 93427.171,
-            "high": 93430.421,
-            "low": 93427.171,
-            "close": 93430.421
-          },
-          {
-            "epoch": 1796511780,
-            "open": 93430.447,
-            "high": 93434.664,
-            "low": 93430.447,
-            "close": 93434.664
-          },
-          {
-            "epoch": 1796511840,
-            "open": 93434.732,
-            "high": 93439.047,
-            "low": 93434.732,
-            "close": 93439.047
-          },
           {
             "epoch": 1796511900,
             "open": 93439.056,
@@ -48320,16 +48233,44 @@
             "high": 93555.888,
             "low": 93551.147,
             "close": 93555.888
+          },
+          {
+            "epoch": 1796529540,
+            "open": 93555.934,
+            "high": 93559.893,
+            "low": 93555.934,
+            "close": 93559.893
+          },
+          {
+            "epoch": 1796529600,
+            "open": 93559.954,
+            "high": 93560.827,
+            "low": 93550.13,
+            "close": 93552.454
+          },
+          {
+            "epoch": 1796529660,
+            "open": 93552.472,
+            "high": 93555.997,
+            "low": 93552.472,
+            "close": 93555.997
+          },
+          {
+            "epoch": 1796529720,
+            "open": 93556.007,
+            "high": 93559.552,
+            "low": 93556.007,
+            "close": 93559.552
+          },
+          {
+            "epoch": 1796529780,
+            "open": 93559.572,
+            "high": 93559.848,
+            "low": 93555.822,
+            "close": 93559.848
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 93621.303,
-            "high": 93635.657,
-            "low": 93621.303,
-            "close": 93628.593
-          },
           {
             "epoch": 1796493900,
             "open": 93628.729,
@@ -49155,16 +49096,16 @@
             "high": 93552.61,
             "low": 93530.332,
             "close": 93539.619
+          },
+          {
+            "epoch": 1796529300,
+            "open": 93539.651,
+            "high": 93559.893,
+            "low": 93539.651,
+            "close": 93559.893
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 93337.133,
-            "high": 93351.86,
-            "low": 93298.707,
-            "close": 93300.654
-          },
           {
             "epoch": 1796422500,
             "open": 93300.709,
@@ -49990,10 +49931,67 @@
             "high": 93554.374,
             "low": 93526.974,
             "close": 93545.412
+          },
+          {
+            "epoch": 1796528700,
+            "open": 93545.541,
+            "high": 93559.893,
+            "low": 93530.332,
+            "close": 93559.893
           }
         ]
       },
       "errors": [],
+      "newStrategyObservations": 1,
+      "regimeFilterDecisions": [
+        {
+          "signalId": "CRASH100-BREAKOUT_RETEST-1796529600",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "BUY",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 15.887300058163651,
+          "emaSeparationAtr": 0.11085565598194279,
+          "marketDirection": "SELL",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": false,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": true
+            }
+          ],
+          "m5Direction": "BUY"
+        }
+      ],
+      "candidateDecisions": [
+        {
+          "signalId": "CRASH100-BREAKOUT_RETEST-1796529600",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "decision": "rejected",
+          "reason": "market_regime_filter_rejected",
+          "regimeFilterApplied": true
+        }
+      ],
       "diagnostics": {
         "scanStatus": "success",
         "timeframes": {
@@ -50012,8 +50010,8 @@
         },
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
-            "setupsDetected": 556,
-            "signalsGenerated": 167,
+            "setupsDetected": 557,
+            "signalsGenerated": 168,
             "riskRejected": 46,
             "overlapSuppressed": 48,
             "confirmationExpired": 260,
@@ -50034,7 +50032,7 @@
             "averageRealizedR": -0.123
           },
           "M5_BREAKOUT_M5_RETEST_M15_CONFIRM": {
-            "setupsDetected": 555,
+            "setupsDetected": 556,
             "signalsGenerated": 53,
             "riskRejected": 20,
             "overlapSuppressed": 54,
@@ -50046,7 +50044,7 @@
           }
         },
         "signalPipeline": {
-          "newStrategyObservations": 0,
+          "newStrategyObservations": 1,
           "eligibleCandidates": 0,
           "deliveryCandidates": 0,
           "telegramSentThisCycle": 0,
@@ -50054,8 +50052,10 @@
         },
         "candidateDecisions": {
           "accepted": 0,
-          "rejected": 0,
-          "rejectionReasons": {}
+          "rejected": 1,
+          "rejectionReasons": {
+            "market_regime_filter_rejected": 1
+          }
         },
         "telegram": {
           "tracked": 10,
@@ -50071,41 +50071,6 @@
       "marketName": "Boom 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 96540.892,
-            "high": 96540.892,
-            "low": 96537.719,
-            "close": 96539.569
-          },
-          {
-            "epoch": 1796511660,
-            "open": 96539.53,
-            "high": 96539.53,
-            "low": 96535.536,
-            "close": 96535.536
-          },
-          {
-            "epoch": 1796511720,
-            "open": 96535.411,
-            "high": 96535.411,
-            "low": 96531.277,
-            "close": 96531.277
-          },
-          {
-            "epoch": 1796511780,
-            "open": 96531.232,
-            "high": 96531.232,
-            "low": 96526.862,
-            "close": 96526.862
-          },
-          {
-            "epoch": 1796511840,
-            "open": 96526.84,
-            "high": 96526.924,
-            "low": 96523.017,
-            "close": 96523.017
-          },
           {
             "epoch": 1796511900,
             "open": 96522.924,
@@ -52163,16 +52128,44 @@
             "high": 96823.367,
             "low": 96819.189,
             "close": 96819.189
+          },
+          {
+            "epoch": 1796529540,
+            "open": 96819.152,
+            "high": 96819.152,
+            "low": 96815.789,
+            "close": 96815.789
+          },
+          {
+            "epoch": 1796529600,
+            "open": 96815.698,
+            "high": 96815.698,
+            "low": 96811.157,
+            "close": 96811.157
+          },
+          {
+            "epoch": 1796529660,
+            "open": 96811.122,
+            "high": 96811.122,
+            "low": 96806.792,
+            "close": 96806.792
+          },
+          {
+            "epoch": 1796529720,
+            "open": 96806.784,
+            "high": 96806.784,
+            "low": 96802.604,
+            "close": 96802.604
+          },
+          {
+            "epoch": 1796529780,
+            "open": 96802.573,
+            "high": 96802.573,
+            "low": 96799.194,
+            "close": 96799.194
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 96573.694,
-            "high": 96580.39,
-            "low": 96564.483,
-            "close": 96568.669
-          },
           {
             "epoch": 1796493900,
             "open": 96568.615,
@@ -52998,16 +52991,16 @@
             "high": 96817.726,
             "low": 96789.304,
             "close": 96816.751
+          },
+          {
+            "epoch": 1796529300,
+            "open": 96816.679,
+            "high": 96834.494,
+            "low": 96815.789,
+            "close": 96815.789
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 96625.954,
-            "high": 96631.049,
-            "low": 96603.053,
-            "close": 96603.053
-          },
           {
             "epoch": 1796422500,
             "open": 96602.997,
@@ -53833,6 +53826,13 @@
             "high": 96804.279,
             "low": 96751.741,
             "close": 96804.013
+          },
+          {
+            "epoch": 1796528700,
+            "open": 96803.875,
+            "high": 96834.494,
+            "low": 96789.304,
+            "close": 96815.789
           }
         ]
       },
@@ -53914,41 +53914,6 @@
       "marketName": "Range Break 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 48483,
-            "high": 48485,
-            "low": 48477,
-            "close": 48480
-          },
-          {
-            "epoch": 1796511660,
-            "open": 48479,
-            "high": 48481,
-            "low": 48467,
-            "close": 48468
-          },
-          {
-            "epoch": 1796511720,
-            "open": 48469,
-            "high": 48475,
-            "low": 48466,
-            "close": 48472
-          },
-          {
-            "epoch": 1796511780,
-            "open": 48473,
-            "high": 48473,
-            "low": 48467,
-            "close": 48470
-          },
-          {
-            "epoch": 1796511840,
-            "open": 48471,
-            "high": 48473,
-            "low": 48458,
-            "close": 48458
-          },
           {
             "epoch": 1796511900,
             "open": 48459,
@@ -56006,23 +55971,44 @@
             "high": 49045,
             "low": 49040,
             "close": 49044
+          },
+          {
+            "epoch": 1796529540,
+            "open": 49043,
+            "high": 49045,
+            "low": 49033,
+            "close": 49034
+          },
+          {
+            "epoch": 1796529600,
+            "open": 49035,
+            "high": 49044,
+            "low": 49035,
+            "close": 49044
+          },
+          {
+            "epoch": 1796529660,
+            "open": 49045,
+            "high": 49045,
+            "low": 49035,
+            "close": 49044
+          },
+          {
+            "epoch": 1796529720,
+            "open": 49045,
+            "high": 49045,
+            "low": 49040,
+            "close": 49042
+          },
+          {
+            "epoch": 1796529780,
+            "open": 49043,
+            "high": 49045,
+            "low": 49038,
+            "close": 49042
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493600,
-            "open": 48311,
-            "high": 48317,
-            "low": 48296,
-            "close": 48312
-          },
-          {
-            "epoch": 1796493900,
-            "open": 48313,
-            "high": 48315,
-            "low": 48200,
-            "close": 48217
-          },
           {
             "epoch": 1796494200,
             "open": 48218,
@@ -56841,16 +56827,16 @@
             "high": 49033,
             "low": 48999,
             "close": 49030
+          },
+          {
+            "epoch": 1796529300,
+            "open": 49031,
+            "high": 49045,
+            "low": 49029,
+            "close": 49034
           }
         ],
         "M15": [
-          {
-            "epoch": 1796421600,
-            "open": 48217,
-            "high": 48417,
-            "low": 48216,
-            "close": 48400
-          },
           {
             "epoch": 1796422500,
             "open": 48401,
@@ -57676,6 +57662,13 @@
             "high": 49039,
             "low": 48994,
             "close": 48998
+          },
+          {
+            "epoch": 1796528700,
+            "open": 48999,
+            "high": 49045,
+            "low": 48987,
+            "close": 49034
           }
         ]
       },
@@ -57688,7 +57681,7 @@
             "status": "ok"
           },
           "M5": {
-            "candles": 119,
+            "candles": 118,
             "status": "ok"
           },
           "M15": {
@@ -57699,14 +57692,14 @@
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
             "setupsDetected": 204,
-            "signalsGenerated": 19,
+            "signalsGenerated": 18,
             "riskRejected": 3,
             "overlapSuppressed": 1,
             "confirmationExpired": 177,
-            "targetBeforeStop": 9,
+            "targetBeforeStop": 8,
             "stopBeforeTarget": 10,
             "timeExit": 0,
-            "averageRealizedR": 0.421
+            "averageRealizedR": 0.333
           },
           "M15_M5_EMA_PULLBACK": {
             "setupsDetected": null,
@@ -57757,48 +57750,6 @@
       "marketName": "Range Break 200 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796511600,
-            "open": 73196,
-            "high": 73206,
-            "low": 73196,
-            "close": 73199
-          },
-          {
-            "epoch": 1796511660,
-            "open": 73198,
-            "high": 73204,
-            "low": 73195,
-            "close": 73199
-          },
-          {
-            "epoch": 1796511720,
-            "open": 73200,
-            "high": 73201,
-            "low": 73194,
-            "close": 73197
-          },
-          {
-            "epoch": 1796511780,
-            "open": 73198,
-            "high": 73201,
-            "low": 73194,
-            "close": 73195
-          },
-          {
-            "epoch": 1796511840,
-            "open": 73194,
-            "high": 73198,
-            "low": 73194,
-            "close": 73197
-          },
-          {
-            "epoch": 1796511900,
-            "open": 73196,
-            "high": 73200,
-            "low": 73194,
-            "close": 73195
-          },
           {
             "epoch": 1796511960,
             "open": 73194,
@@ -59849,16 +59800,44 @@
             "high": 73285,
             "low": 73277,
             "close": 73281
+          },
+          {
+            "epoch": 1796529540,
+            "open": 73282,
+            "high": 73290,
+            "low": 73278,
+            "close": 73285
+          },
+          {
+            "epoch": 1796529600,
+            "open": 73284,
+            "high": 73297,
+            "low": 73284,
+            "close": 73291
+          },
+          {
+            "epoch": 1796529660,
+            "open": 73292,
+            "high": 73298,
+            "low": 73291,
+            "close": 73297
+          },
+          {
+            "epoch": 1796529720,
+            "open": 73298,
+            "high": 73306,
+            "low": 73298,
+            "close": 73305
+          },
+          {
+            "epoch": 1796529780,
+            "open": 73306,
+            "high": 73306,
+            "low": 73302,
+            "close": 73305
           }
         ],
         "M5": [
-          {
-            "epoch": 1796493900,
-            "open": 73341,
-            "high": 73363,
-            "low": 73340,
-            "close": 73362
-          },
           {
             "epoch": 1796494200,
             "open": 73363,
@@ -60677,6 +60656,13 @@
             "high": 73282,
             "low": 73263,
             "close": 73267
+          },
+          {
+            "epoch": 1796529300,
+            "open": 73266,
+            "high": 73290,
+            "low": 73257,
+            "close": 73285
           }
         ],
         "M15": [
@@ -61505,6 +61491,13 @@
             "high": 73276,
             "low": 73244,
             "close": 73245
+          },
+          {
+            "epoch": 1796528700,
+            "open": 73244,
+            "high": 73290,
+            "low": 73244,
+            "close": 73285
           }
         ]
       },
@@ -61513,7 +61506,7 @@
         "scanStatus": "success",
         "timeframes": {
           "M1": {
-            "candles": 299,
+            "candles": 298,
             "status": "ok"
           },
           "M5": {
@@ -61521,7 +61514,7 @@
             "status": "ok"
           },
           "M15": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           }
         },
@@ -61588,8 +61581,8 @@
     "strategyId": "R75_M15_COUNTERTREND_EXPANSION_V1",
     "candles": 119,
     "formingCandleAvailable": true,
-    "signalsRecorded": 162,
-    "newPrecursors": 0,
+    "signalsRecorded": 163,
+    "newPrecursors": 1,
     "confirmedCandidates": 0,
     "telegramSentThisCycle": 0,
     "telegramFailedThisCycle": 0,
@@ -61626,14 +61619,14 @@
         "strategy": "M5 breakout beyond prior 12-bar range; M1 retest confirmation; next-M1-open entry",
         "marketsMonitored": 18,
         "signalsGenerated": 2000,
-        "resolvedSignals": 1997,
-        "pendingSignals": 3,
-        "targetBeforeStop": 683,
-        "stopBeforeTarget": 1276,
+        "resolvedSignals": 1996,
+        "pendingSignals": 4,
+        "targetBeforeStop": 681,
+        "stopBeforeTarget": 1277,
         "timeExit": 28,
         "ambiguous": 10,
-        "targetRatePct": 34.9,
-        "averageRealizedR": 0.056,
+        "targetRatePct": 34.8,
+        "averageRealizedR": 0.053,
         "markets": {
           "R_10": {
             "dataQuality": "insufficient_or_discontinuous_candles",
@@ -61654,17 +61647,17 @@
           },
           "R_25": {
             "dataQuality": "ok",
-            "signals": 155,
+            "signals": 156,
             "resolved": 155,
-            "pending": 0,
+            "pending": 1,
             "targetBeforeStop": 44,
             "stopBeforeTarget": 108,
             "ambiguous": 0,
             "timeExit": 3,
             "targetRatePct": 28.9,
             "averageRealizedR": -0.11,
-            "setupsDetected": 860,
-            "signalsGenerated": 298,
+            "setupsDetected": 861,
+            "signalsGenerated": 299,
             "riskRejected": 26,
             "overlapSuppressed": 108,
             "confirmationExpired": 428
@@ -61697,7 +61690,7 @@
             "timeExit": 4,
             "targetRatePct": 33.3,
             "averageRealizedR": 0.01,
-            "setupsDetected": 865,
+            "setupsDetected": 866,
             "signalsGenerated": 304,
             "riskRejected": 27,
             "overlapSuppressed": 103,
@@ -61706,14 +61699,14 @@
           "JD75": {
             "dataQuality": "ok",
             "signals": 149,
-            "resolved": 148,
-            "pending": 1,
+            "resolved": 149,
+            "pending": 0,
             "targetBeforeStop": 43,
-            "stopBeforeTarget": 103,
+            "stopBeforeTarget": 104,
             "ambiguous": 0,
             "timeExit": 2,
-            "targetRatePct": 29.5,
-            "averageRealizedR": -0.102,
+            "targetRatePct": 29.3,
+            "averageRealizedR": -0.108,
             "setupsDetected": 921,
             "signalsGenerated": 286,
             "riskRejected": 50,
@@ -61752,7 +61745,7 @@
             "signalsGenerated": 147,
             "riskRejected": 106,
             "overlapSuppressed": 47,
-            "confirmationExpired": 908
+            "confirmationExpired": 909
           },
           "BOOM500": {
             "dataQuality": "ok",
@@ -61765,11 +61758,11 @@
             "timeExit": 0,
             "targetRatePct": 54.7,
             "averageRealizedR": 0.64,
-            "setupsDetected": 1218,
+            "setupsDetected": 1219,
             "signalsGenerated": 162,
             "riskRejected": 121,
             "overlapSuppressed": 50,
-            "confirmationExpired": 883
+            "confirmationExpired": 884
           },
           "1HZ10V": {
             "dataQuality": "ok",
@@ -61786,7 +61779,7 @@
             "signalsGenerated": 230,
             "riskRejected": 12,
             "overlapSuppressed": 64,
-            "confirmationExpired": 321
+            "confirmationExpired": 322
           },
           "1HZ75V": {
             "dataQuality": "ok",
@@ -61841,16 +61834,16 @@
           },
           "JD25": {
             "dataQuality": "ok",
-            "signals": 133,
-            "resolved": 133,
+            "signals": 132,
+            "resolved": 132,
             "pending": 0,
-            "targetBeforeStop": 45,
+            "targetBeforeStop": 44,
             "stopBeforeTarget": 87,
             "ambiguous": 0,
             "timeExit": 1,
-            "targetRatePct": 34.1,
-            "averageRealizedR": 0.016,
-            "setupsDetected": 512,
+            "targetRatePct": 33.6,
+            "averageRealizedR": 0.001,
+            "setupsDetected": 513,
             "signalsGenerated": 166,
             "riskRejected": 32,
             "overlapSuppressed": 37,
@@ -61875,17 +61868,17 @@
           },
           "CRASH100": {
             "dataQuality": "ok",
-            "signals": 167,
+            "signals": 168,
             "resolved": 167,
-            "pending": 0,
+            "pending": 1,
             "targetBeforeStop": 72,
             "stopBeforeTarget": 94,
             "ambiguous": 0,
             "timeExit": 1,
             "targetRatePct": 43.4,
             "averageRealizedR": 0.302,
-            "setupsDetected": 556,
-            "signalsGenerated": 202,
+            "setupsDetected": 557,
+            "signalsGenerated": 203,
             "riskRejected": 46,
             "overlapSuppressed": 48,
             "confirmationExpired": 260
@@ -61909,15 +61902,15 @@
           },
           "RB100": {
             "dataQuality": "ok",
-            "signals": 19,
-            "resolved": 19,
+            "signals": 18,
+            "resolved": 18,
             "pending": 0,
-            "targetBeforeStop": 9,
+            "targetBeforeStop": 8,
             "stopBeforeTarget": 10,
             "ambiguous": 0,
             "timeExit": 0,
-            "targetRatePct": 47.4,
-            "averageRealizedR": 0.421,
+            "targetRatePct": 44.4,
+            "averageRealizedR": 0.333,
             "setupsDetected": 204,
             "signalsGenerated": 23,
             "riskRejected": 3,
@@ -62123,8 +62116,8 @@
         "mode": "forward_shadow_observation_only",
         "strategy": "M5 breakout beyond prior 12 M5 candles; only aligned, fully closed M15 EMA20/50 trend; M5 retest confirmation; next-M5-open entry",
         "marketsMonitored": 18,
-        "m15ConfirmedSetups": 5504,
-        "m15RejectedSetups": 5884,
+        "m15ConfirmedSetups": 5506,
+        "m15RejectedSetups": 5887,
         "m15ReconfirmRejected": 1,
         "signalsGenerated": 1009,
         "resolvedSignals": 1008,
@@ -62163,9 +62156,9 @@
           },
           "R_25": {
             "dataQuality": "ok",
-            "setupsDetected": 857,
+            "setupsDetected": 858,
             "m15Confirmed": 437,
-            "m15Rejected": 420,
+            "m15Rejected": 421,
             "m15ReconfirmRejected": 0,
             "signals": 87,
             "resolved": 87,
@@ -62213,9 +62206,9 @@
           },
           "R_75": {
             "dataQuality": "ok",
-            "setupsDetected": 865,
+            "setupsDetected": 866,
             "m15Confirmed": 378,
-            "m15Rejected": 487,
+            "m15Rejected": 488,
             "m15ReconfirmRejected": 0,
             "signals": 83,
             "resolved": 83,
@@ -62313,8 +62306,8 @@
           },
           "BOOM500": {
             "dataQuality": "ok",
-            "setupsDetected": 1250,
-            "m15Confirmed": 570,
+            "setupsDetected": 1251,
+            "m15Confirmed": 571,
             "m15Rejected": 680,
             "m15ReconfirmRejected": 0,
             "signals": 87,
@@ -62438,8 +62431,8 @@
           },
           "JD25": {
             "dataQuality": "ok",
-            "setupsDetected": 512,
-            "m15Confirmed": 244,
+            "setupsDetected": 513,
+            "m15Confirmed": 245,
             "m15Rejected": 268,
             "m15ReconfirmRejected": 0,
             "signals": 51,
@@ -62488,9 +62481,9 @@
           },
           "CRASH100": {
             "dataQuality": "ok",
-            "setupsDetected": 555,
+            "setupsDetected": 556,
             "m15Confirmed": 282,
-            "m15Rejected": 273,
+            "m15Rejected": 274,
             "m15ReconfirmRejected": 0,
             "signals": 53,
             "resolved": 53,
