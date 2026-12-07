@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T23:59:51.000Z",
+  "generatedAt": "2026-12-07T00:04:51.000Z",
   "cycleStatus": "success",
   "markets": {
     "R_25": {
@@ -8,41 +8,6 @@
       "marketName": "Volatility 25 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 3125.162,
-            "high": 3125.578,
-            "low": 3124.064,
-            "close": 3124.196
-          },
-          {
-            "epoch": 1796583660,
-            "open": 3124.158,
-            "high": 3124.746,
-            "low": 3123.601,
-            "close": 3124.126
-          },
-          {
-            "epoch": 1796583720,
-            "open": 3123.953,
-            "high": 3123.953,
-            "low": 3122.584,
-            "close": 3123.204
-          },
-          {
-            "epoch": 1796583780,
-            "open": 3123.243,
-            "high": 3123.243,
-            "low": 3121.237,
-            "close": 3121.539
-          },
-          {
-            "epoch": 1796583840,
-            "open": 3121.13,
-            "high": 3121.54,
-            "low": 3119.971,
-            "close": 3120.244
-          },
           {
             "epoch": 1796583900,
             "open": 3120.393,
@@ -2100,16 +2065,44 @@
             "high": 3125.818,
             "low": 3123.624,
             "close": 3124.11
+          },
+          {
+            "epoch": 1796601540,
+            "open": 3124.039,
+            "high": 3124.095,
+            "low": 3123.016,
+            "close": 3123.239
+          },
+          {
+            "epoch": 1796601600,
+            "open": 3123.056,
+            "high": 3124.051,
+            "low": 3122.951,
+            "close": 3123.735
+          },
+          {
+            "epoch": 1796601660,
+            "open": 3124.01,
+            "high": 3125.551,
+            "low": 3123.887,
+            "close": 3124.926
+          },
+          {
+            "epoch": 1796601720,
+            "open": 3124.836,
+            "high": 3124.89,
+            "low": 3122.457,
+            "close": 3123.051
+          },
+          {
+            "epoch": 1796601780,
+            "open": 3123.089,
+            "high": 3124.694,
+            "low": 3122.35,
+            "close": 3124.003
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 3136.732,
-            "high": 3136.732,
-            "low": 3132.02,
-            "close": 3132.307
-          },
           {
             "epoch": 1796565900,
             "open": 3132.413,
@@ -2935,16 +2928,16 @@
             "high": 3127.865,
             "low": 3123.708,
             "close": 3125.353
+          },
+          {
+            "epoch": 1796601300,
+            "open": 3125.434,
+            "high": 3125.939,
+            "low": 3123.016,
+            "close": 3123.239
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 3032.109,
-            "high": 3032.109,
-            "low": 3024.797,
-            "close": 3026.96
-          },
           {
             "epoch": 1796494500,
             "open": 3026.876,
@@ -3770,10 +3763,67 @@
             "high": 3136.016,
             "low": 3129.715,
             "close": 3130.341
+          },
+          {
+            "epoch": 1796600700,
+            "open": 3130.373,
+            "high": 3130.373,
+            "low": 3123.016,
+            "close": 3123.239
           }
         ]
       },
       "errors": [],
+      "newStrategyObservations": 1,
+      "regimeFilterDecisions": [
+        {
+          "signalId": "R_25-BREAKOUT_RETEST-1796601600",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "direction": "SELL",
+          "entryTimeframe": "M1",
+          "decision": "rejected",
+          "reason": "market_regime_rejected",
+          "passed": false,
+          "adx": 19.992361155128716,
+          "emaSeparationAtr": 0.9898937301764306,
+          "marketDirection": "BUY",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": false,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": true,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": false
+            },
+            {
+              "name": "m5_direction",
+              "passed": false
+            }
+          ],
+          "m5Direction": "BUY"
+        }
+      ],
+      "candidateDecisions": [
+        {
+          "signalId": "R_25-BREAKOUT_RETEST-1796601600",
+          "strategyId": "M5_BREAKOUT_M1_RETEST",
+          "decision": "rejected",
+          "reason": "market_regime_filter_rejected",
+          "regimeFilterApplied": true
+        }
+      ],
       "diagnostics": {
         "scanStatus": "success",
         "timeframes": {
@@ -3792,8 +3842,8 @@
         },
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
-            "setupsDetected": 908,
-            "signalsGenerated": 159,
+            "setupsDetected": 909,
+            "signalsGenerated": 160,
             "riskRejected": 27,
             "overlapSuppressed": 114,
             "confirmationExpired": 454,
@@ -3814,7 +3864,7 @@
             "averageRealizedR": 0.145
           },
           "M5_BREAKOUT_M5_RETEST_M15_CONFIRM": {
-            "setupsDetected": 905,
+            "setupsDetected": 906,
             "signalsGenerated": 92,
             "riskRejected": 23,
             "overlapSuppressed": 99,
@@ -3826,7 +3876,7 @@
           }
         },
         "signalPipeline": {
-          "newStrategyObservations": 0,
+          "newStrategyObservations": 1,
           "eligibleCandidates": 0,
           "deliveryCandidates": 0,
           "telegramSentThisCycle": 0,
@@ -3834,8 +3884,10 @@
         },
         "candidateDecisions": {
           "accepted": 0,
-          "rejected": 0,
-          "rejectionReasons": {}
+          "rejected": 1,
+          "rejectionReasons": {
+            "market_regime_filter_rejected": 1
+          }
         },
         "telegram": {
           "tracked": 43,
@@ -3851,41 +3903,6 @@
       "marketName": "Volatility 50 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 82.6238,
-            "high": 82.6601,
-            "low": 82.6142,
-            "close": 82.6241
-          },
-          {
-            "epoch": 1796583660,
-            "open": 82.6291,
-            "high": 82.7103,
-            "low": 82.6291,
-            "close": 82.6917
-          },
-          {
-            "epoch": 1796583720,
-            "open": 82.7061,
-            "high": 82.7663,
-            "low": 82.675,
-            "close": 82.7418
-          },
-          {
-            "epoch": 1796583780,
-            "open": 82.745,
-            "high": 82.8063,
-            "low": 82.7258,
-            "close": 82.7729
-          },
-          {
-            "epoch": 1796583840,
-            "open": 82.7645,
-            "high": 82.7675,
-            "low": 82.6541,
-            "close": 82.6541
-          },
           {
             "epoch": 1796583900,
             "open": 82.6663,
@@ -5943,16 +5960,44 @@
             "high": 83.8733,
             "low": 83.8196,
             "close": 83.8733
+          },
+          {
+            "epoch": 1796601540,
+            "open": 83.8846,
+            "high": 83.8894,
+            "low": 83.8324,
+            "close": 83.8444
+          },
+          {
+            "epoch": 1796601600,
+            "open": 83.8431,
+            "high": 83.8445,
+            "low": 83.7832,
+            "close": 83.7976
+          },
+          {
+            "epoch": 1796601660,
+            "open": 83.8134,
+            "high": 83.8525,
+            "low": 83.804,
+            "close": 83.8522
+          },
+          {
+            "epoch": 1796601720,
+            "open": 83.8502,
+            "high": 83.9273,
+            "low": 83.8388,
+            "close": 83.9273
+          },
+          {
+            "epoch": 1796601780,
+            "open": 83.9371,
+            "high": 84.0107,
+            "low": 83.9371,
+            "close": 84.0073
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 81.1986,
-            "high": 81.3773,
-            "low": 81.1446,
-            "close": 81.3261
-          },
           {
             "epoch": 1796565900,
             "open": 81.3207,
@@ -6778,16 +6823,16 @@
             "high": 83.9007,
             "low": 83.6686,
             "close": 83.7283
+          },
+          {
+            "epoch": 1796601300,
+            "open": 83.7351,
+            "high": 83.8894,
+            "low": 83.7227,
+            "close": 83.8444
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 77.5154,
-            "high": 77.8262,
-            "low": 77.5154,
-            "close": 77.5766
-          },
           {
             "epoch": 1796494500,
             "open": 77.5566,
@@ -7613,6 +7658,13 @@
             "high": 83.9371,
             "low": 83.6446,
             "close": 83.8526
+          },
+          {
+            "epoch": 1796600700,
+            "open": 83.8508,
+            "high": 83.9611,
+            "low": 83.6686,
+            "close": 83.8444
           }
         ]
       },
@@ -7694,41 +7746,6 @@
       "marketName": "Volatility 75 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 42853.2261,
-            "high": 42874.7017,
-            "low": 42837.6911,
-            "close": 42838.9656
-          },
-          {
-            "epoch": 1796583660,
-            "open": 42830.5453,
-            "high": 42877.4892,
-            "low": 42811.5472,
-            "close": 42849.6904
-          },
-          {
-            "epoch": 1796583720,
-            "open": 42841.7734,
-            "high": 42855.8214,
-            "low": 42807.7289,
-            "close": 42852.348
-          },
-          {
-            "epoch": 1796583780,
-            "open": 42862.0614,
-            "high": 42863.0137,
-            "low": 42768.0627,
-            "close": 42768.0627
-          },
-          {
-            "epoch": 1796583840,
-            "open": 42759.8491,
-            "high": 42778.9654,
-            "low": 42739.9472,
-            "close": 42747.2499
-          },
           {
             "epoch": 1796583900,
             "open": 42740.8496,
@@ -9786,16 +9803,44 @@
             "high": 43331.3872,
             "low": 43305.138,
             "close": 43319.5591
+          },
+          {
+            "epoch": 1796601540,
+            "open": 43325.6753,
+            "high": 43349.0747,
+            "low": 43314.8195,
+            "close": 43339.5554
+          },
+          {
+            "epoch": 1796601600,
+            "open": 43353.3625,
+            "high": 43399.2101,
+            "low": 43349.3811,
+            "close": 43398.264
+          },
+          {
+            "epoch": 1796601660,
+            "open": 43411.1445,
+            "high": 43461.3774,
+            "low": 43411.1445,
+            "close": 43461.3774
+          },
+          {
+            "epoch": 1796601720,
+            "open": 43464.1815,
+            "high": 43471.4899,
+            "low": 43423.9275,
+            "close": 43458.5146
+          },
+          {
+            "epoch": 1796601780,
+            "open": 43461.0012,
+            "high": 43478.1263,
+            "low": 43386.4048,
+            "close": 43413.4819
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 42271.675,
-            "high": 42443.0047,
-            "low": 42265.0908,
-            "close": 42421.8662
-          },
           {
             "epoch": 1796565900,
             "open": 42428.2861,
@@ -10621,16 +10666,16 @@
             "high": 43468.0353,
             "low": 43361.9934,
             "close": 43410.1463
+          },
+          {
+            "epoch": 1796601300,
+            "open": 43414.6296,
+            "high": 43414.6296,
+            "low": 43305.138,
+            "close": 43339.5554
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 42394.8627,
-            "high": 42667.7713,
-            "low": 42347.6188,
-            "close": 42567.2069
-          },
           {
             "epoch": 1796494500,
             "open": 42579.4068,
@@ -11456,60 +11501,17 @@
             "high": 43709.7049,
             "low": 43513.7898,
             "close": 43654.1992
+          },
+          {
+            "epoch": 1796600700,
+            "open": 43643.041,
+            "high": 43646.2035,
+            "low": 43305.138,
+            "close": 43339.5554
           }
         ]
       },
       "errors": [],
-      "newStrategyObservations": 1,
-      "regimeFilterDecisions": [
-        {
-          "signalId": "R_75-BREAKOUT_RETEST-1796601000",
-          "strategyId": "M5_BREAKOUT_M1_RETEST",
-          "direction": "SELL",
-          "entryTimeframe": "M1",
-          "decision": "rejected",
-          "reason": "market_regime_rejected",
-          "passed": false,
-          "adx": 19.139434714121077,
-          "emaSeparationAtr": 0.7897272136268384,
-          "marketDirection": "BUY",
-          "checks": [
-            {
-              "name": "data_quality",
-              "passed": true
-            },
-            {
-              "name": "adx_trend_strength",
-              "passed": false,
-              "threshold": 22
-            },
-            {
-              "name": "sideways_market",
-              "passed": true,
-              "adxFloor": 18,
-              "minEmaAtr": 0.1
-            },
-            {
-              "name": "m15_direction",
-              "passed": false
-            },
-            {
-              "name": "m5_direction",
-              "passed": false
-            }
-          ],
-          "m5Direction": "BUY"
-        }
-      ],
-      "candidateDecisions": [
-        {
-          "signalId": "R_75-BREAKOUT_RETEST-1796601000",
-          "strategyId": "M5_BREAKOUT_M1_RETEST",
-          "decision": "rejected",
-          "reason": "market_regime_filter_rejected",
-          "regimeFilterApplied": true
-        }
-      ],
       "diagnostics": {
         "scanStatus": "success",
         "timeframes": {
@@ -11534,9 +11536,9 @@
             "overlapSuppressed": 111,
             "confirmationExpired": 451,
             "targetBeforeStop": 53,
-            "stopBeforeTarget": 97,
+            "stopBeforeTarget": 98,
             "timeExit": 5,
-            "averageRealizedR": 0.063
+            "averageRealizedR": 0.056
           },
           "M15_M5_EMA_PULLBACK": {
             "setupsDetected": null,
@@ -11562,7 +11564,7 @@
           }
         },
         "signalPipeline": {
-          "newStrategyObservations": 1,
+          "newStrategyObservations": 0,
           "eligibleCandidates": 0,
           "deliveryCandidates": 20,
           "telegramSentThisCycle": 0,
@@ -11570,10 +11572,8 @@
         },
         "candidateDecisions": {
           "accepted": 0,
-          "rejected": 1,
-          "rejectionReasons": {
-            "market_regime_filter_rejected": 1
-          }
+          "rejected": 0,
+          "rejectionReasons": {}
         },
         "telegram": {
           "tracked": 20,
@@ -11589,41 +11589,6 @@
       "marketName": "Jump 75 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 3178.17,
-            "high": 3180.8,
-            "low": 3177.45,
-            "close": 3180.49
-          },
-          {
-            "epoch": 1796583660,
-            "open": 3179.69,
-            "high": 3185,
-            "low": 3179.02,
-            "close": 3183.78
-          },
-          {
-            "epoch": 1796583720,
-            "open": 3184.41,
-            "high": 3188.02,
-            "low": 3184.07,
-            "close": 3185.93
-          },
-          {
-            "epoch": 1796583780,
-            "open": 3185.82,
-            "high": 3189.43,
-            "low": 3184.41,
-            "close": 3189.32
-          },
-          {
-            "epoch": 1796583840,
-            "open": 3189.66,
-            "high": 3189.66,
-            "low": 3183.07,
-            "close": 3183.69
-          },
           {
             "epoch": 1796583900,
             "open": 3183.8,
@@ -13681,16 +13646,44 @@
             "high": 3298.01,
             "low": 3292.77,
             "close": 3298.01
+          },
+          {
+            "epoch": 1796601540,
+            "open": 3298.62,
+            "high": 3303.05,
+            "low": 3298.25,
+            "close": 3302.14
+          },
+          {
+            "epoch": 1796601600,
+            "open": 3302.53,
+            "high": 3305.96,
+            "low": 3296.71,
+            "close": 3297.08
+          },
+          {
+            "epoch": 1796601660,
+            "open": 3297.5,
+            "high": 3300.37,
+            "low": 3294.35,
+            "close": 3294.5
+          },
+          {
+            "epoch": 1796601720,
+            "open": 3294.33,
+            "high": 3295.69,
+            "low": 3284.89,
+            "close": 3284.89
+          },
+          {
+            "epoch": 1796601780,
+            "open": 3285.63,
+            "high": 3290.83,
+            "low": 3285.63,
+            "close": 3289.25
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 3119.09,
-            "high": 3119.4,
-            "low": 3110.23,
-            "close": 3111.84
-          },
           {
             "epoch": 1796565900,
             "open": 3111.54,
@@ -14516,16 +14509,16 @@
             "high": 3293.55,
             "low": 3285.77,
             "close": 3291.47
+          },
+          {
+            "epoch": 1796601300,
+            "open": 3290.84,
+            "high": 3303.05,
+            "low": 3290.84,
+            "close": 3302.14
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 3152.55,
-            "high": 3167.33,
-            "low": 3151.41,
-            "close": 3151.92
-          },
           {
             "epoch": 1796494500,
             "open": 3151.79,
@@ -15351,6 +15344,13 @@
             "high": 3286.61,
             "low": 3275.31,
             "close": 3278.62
+          },
+          {
+            "epoch": 1796600700,
+            "open": 3278.74,
+            "high": 3303.05,
+            "low": 3278.63,
+            "close": 3302.14
           }
         ]
       },
@@ -15373,7 +15373,7 @@
         },
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
-            "setupsDetected": 953,
+            "setupsDetected": 954,
             "signalsGenerated": 147,
             "riskRejected": 50,
             "overlapSuppressed": 105,
@@ -15395,7 +15395,7 @@
             "averageRealizedR": -0.201
           },
           "M5_BREAKOUT_M5_RETEST_M15_CONFIRM": {
-            "setupsDetected": 953,
+            "setupsDetected": 954,
             "signalsGenerated": 82,
             "riskRejected": 46,
             "overlapSuppressed": 74,
@@ -15432,41 +15432,6 @@
       "marketName": "Jump 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 26.18,
-            "high": 26.2,
-            "low": 26.15,
-            "close": 26.18
-          },
-          {
-            "epoch": 1796583660,
-            "open": 26.18,
-            "high": 26.21,
-            "low": 26.16,
-            "close": 26.16
-          },
-          {
-            "epoch": 1796583720,
-            "open": 26.16,
-            "high": 26.23,
-            "low": 26.16,
-            "close": 26.21
-          },
-          {
-            "epoch": 1796583780,
-            "open": 26.2,
-            "high": 26.28,
-            "low": 26.2,
-            "close": 26.28
-          },
-          {
-            "epoch": 1796583840,
-            "open": 26.28,
-            "high": 26.35,
-            "low": 26.27,
-            "close": 26.35
-          },
           {
             "epoch": 1796583900,
             "open": 26.35,
@@ -17524,16 +17489,44 @@
             "high": 26.31,
             "low": 26.25,
             "close": 26.25
+          },
+          {
+            "epoch": 1796601540,
+            "open": 26.25,
+            "high": 26.26,
+            "low": 26.22,
+            "close": 26.23
+          },
+          {
+            "epoch": 1796601600,
+            "open": 26.23,
+            "high": 26.31,
+            "low": 26.23,
+            "close": 26.28
+          },
+          {
+            "epoch": 1796601660,
+            "open": 26.28,
+            "high": 26.29,
+            "low": 26.25,
+            "close": 26.25
+          },
+          {
+            "epoch": 1796601720,
+            "open": 26.26,
+            "high": 26.27,
+            "low": 26.21,
+            "close": 26.24
+          },
+          {
+            "epoch": 1796601780,
+            "open": 26.23,
+            "high": 26.25,
+            "low": 26.21,
+            "close": 26.21
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 26.71,
-            "high": 26.78,
-            "low": 26.69,
-            "close": 26.78
-          },
           {
             "epoch": 1796565900,
             "open": 26.78,
@@ -18359,16 +18352,16 @@
             "high": 26.39,
             "low": 26.33,
             "close": 26.34
+          },
+          {
+            "epoch": 1796601300,
+            "open": 26.33,
+            "high": 26.38,
+            "low": 26.22,
+            "close": 26.23
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 27.96,
-            "high": 28,
-            "low": 27.79,
-            "close": 27.93
-          },
           {
             "epoch": 1796494500,
             "open": 27.93,
@@ -19194,6 +19187,13 @@
             "high": 26.2,
             "low": 25.59,
             "close": 26.18
+          },
+          {
+            "epoch": 1796600700,
+            "open": 26.18,
+            "high": 26.41,
+            "low": 26.17,
+            "close": 26.23
           }
         ]
       },
@@ -19220,7 +19220,7 @@
             "signalsGenerated": 138,
             "riskRejected": 35,
             "overlapSuppressed": 97,
-            "confirmationExpired": 503,
+            "confirmationExpired": 504,
             "targetBeforeStop": 38,
             "stopBeforeTarget": 97,
             "timeExit": 3,
@@ -19275,41 +19275,6 @@
       "marketName": "Crash 500 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 2682.348,
-            "high": 2682.67,
-            "low": 2682.348,
-            "close": 2682.67
-          },
-          {
-            "epoch": 1796583660,
-            "open": 2682.671,
-            "high": 2682.997,
-            "low": 2682.671,
-            "close": 2682.997
-          },
-          {
-            "epoch": 1796583720,
-            "open": 2683.01,
-            "high": 2683.351,
-            "low": 2683.01,
-            "close": 2683.351
-          },
-          {
-            "epoch": 1796583780,
-            "open": 2683.354,
-            "high": 2683.692,
-            "low": 2683.354,
-            "close": 2683.692
-          },
-          {
-            "epoch": 1796583840,
-            "open": 2683.698,
-            "high": 2683.902,
-            "low": 2680.271,
-            "close": 2680.302
-          },
           {
             "epoch": 1796583900,
             "open": 2680.312,
@@ -21367,16 +21332,44 @@
             "high": 2682.924,
             "low": 2682.607,
             "close": 2682.924
+          },
+          {
+            "epoch": 1796601540,
+            "open": 2682.929,
+            "high": 2683.287,
+            "low": 2682.929,
+            "close": 2683.287
+          },
+          {
+            "epoch": 1796601600,
+            "open": 2683.292,
+            "high": 2683.605,
+            "low": 2683.292,
+            "close": 2683.605
+          },
+          {
+            "epoch": 1796601660,
+            "open": 2683.611,
+            "high": 2683.909,
+            "low": 2683.611,
+            "close": 2683.909
+          },
+          {
+            "epoch": 1796601720,
+            "open": 2683.911,
+            "high": 2683.957,
+            "low": 2683.346,
+            "close": 2683.558
+          },
+          {
+            "epoch": 1796601780,
+            "open": 2683.561,
+            "high": 2683.632,
+            "low": 2681.298,
+            "close": 2681.552
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 2698.101,
-            "high": 2699.758,
-            "low": 2698.101,
-            "close": 2699.758
-          },
           {
             "epoch": 1796565900,
             "open": 2699.764,
@@ -22202,16 +22195,16 @@
             "high": 2681.555,
             "low": 2679.897,
             "close": 2681.555
+          },
+          {
+            "epoch": 1796601300,
+            "open": 2681.561,
+            "high": 2683.287,
+            "low": 2681.561,
+            "close": 2683.287
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 2740.754,
-            "high": 2744.689,
-            "low": 2740.264,
-            "close": 2744.689
-          },
           {
             "epoch": 1796494500,
             "open": 2744.696,
@@ -23037,6 +23030,13 @@
             "high": 2683.988,
             "low": 2679.372,
             "close": 2683.988
+          },
+          {
+            "epoch": 1796600700,
+            "open": 2683.989,
+            "high": 2684.954,
+            "low": 2679.31,
+            "close": 2683.287
           }
         ]
       },
@@ -23118,41 +23118,6 @@
       "marketName": "Boom 500 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 6064.325,
-            "high": 6068.743,
-            "low": 6064.202,
-            "close": 6068.174
-          },
-          {
-            "epoch": 1796583660,
-            "open": 6068.16,
-            "high": 6068.16,
-            "low": 6067.504,
-            "close": 6067.504
-          },
-          {
-            "epoch": 1796583720,
-            "open": 6067.489,
-            "high": 6067.489,
-            "low": 6066.748,
-            "close": 6066.748
-          },
-          {
-            "epoch": 1796583780,
-            "open": 6066.732,
-            "high": 6066.732,
-            "low": 6065.98,
-            "close": 6065.98
-          },
-          {
-            "epoch": 1796583840,
-            "open": 6065.966,
-            "high": 6065.966,
-            "low": 6065.209,
-            "close": 6065.209
-          },
           {
             "epoch": 1796583900,
             "open": 6065.204,
@@ -25210,16 +25175,44 @@
             "high": 6040.315,
             "low": 6039.632,
             "close": 6039.632
+          },
+          {
+            "epoch": 1796601540,
+            "open": 6039.608,
+            "high": 6039.608,
+            "low": 6038.938,
+            "close": 6038.938
+          },
+          {
+            "epoch": 1796601600,
+            "open": 6038.925,
+            "high": 6038.925,
+            "low": 6038.158,
+            "close": 6038.158
+          },
+          {
+            "epoch": 1796601660,
+            "open": 6038.147,
+            "high": 6041.393,
+            "low": 6037.973,
+            "close": 6040.992
+          },
+          {
+            "epoch": 1796601720,
+            "open": 6040.971,
+            "high": 6040.971,
+            "low": 6040.24,
+            "close": 6040.24
+          },
+          {
+            "epoch": 1796601780,
+            "open": 6040.214,
+            "high": 6040.214,
+            "low": 6039.61,
+            "close": 6039.61
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 6022.682,
-            "high": 6022.682,
-            "low": 6019.345,
-            "close": 6019.345
-          },
           {
             "epoch": 1796565900,
             "open": 6019.344,
@@ -26045,16 +26038,16 @@
             "high": 6041.156,
             "low": 6031.598,
             "close": 6040.143
+          },
+          {
+            "epoch": 1796601300,
+            "open": 6040.132,
+            "high": 6041.056,
+            "low": 6038.79,
+            "close": 6038.938
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 6016.85,
-            "high": 6019.419,
-            "low": 6008.972,
-            "close": 6008.972
-          },
           {
             "epoch": 1796494500,
             "open": 6008.947,
@@ -26880,6 +26873,13 @@
             "high": 6041.619,
             "low": 6033.103,
             "close": 6037.961
+          },
+          {
+            "epoch": 1796600700,
+            "open": 6037.951,
+            "high": 6041.156,
+            "low": 6031.598,
+            "close": 6038.938
           }
         ]
       },
@@ -26962,2364 +26962,40 @@
       "timeframes": {
         "M1": [
           {
-            "epoch": 1796399760,
-            "open": 3736.71,
-            "high": 3737.78,
-            "low": 3735.58,
-            "close": 3736.7
-          },
-          {
-            "epoch": 1796399820,
-            "open": 3736.68,
-            "high": 3739.38,
-            "low": 3735.46,
-            "close": 3735.5
-          },
-          {
-            "epoch": 1796399880,
-            "open": 3735.53,
-            "high": 3736.44,
-            "low": 3733.36,
-            "close": 3733.36
-          },
-          {
-            "epoch": 1796399940,
-            "open": 3733.35,
-            "high": 3734.59,
-            "low": 3732.89,
-            "close": 3732.94
-          },
-          {
-            "epoch": 1796400000,
-            "open": 3732.92,
-            "high": 3740.37,
-            "low": 3732.89,
-            "close": 3740.37
-          },
-          {
-            "epoch": 1796400060,
-            "open": 3740.01,
-            "high": 3740.38,
-            "low": 3739.14,
-            "close": 3740.35
-          },
-          {
-            "epoch": 1796400120,
-            "open": 3740.4,
-            "high": 3746.15,
-            "low": 3739.9,
-            "close": 3745.53
-          },
-          {
-            "epoch": 1796400180,
-            "open": 3745.43,
-            "high": 3746.47,
-            "low": 3742.63,
-            "close": 3742.63
-          },
-          {
-            "epoch": 1796400240,
-            "open": 3742.66,
-            "high": 3744.37,
-            "low": 3741.85,
-            "close": 3743.43
-          },
-          {
-            "epoch": 1796400300,
-            "open": 3743.32,
-            "high": 3749.29,
-            "low": 3743.32,
-            "close": 3749.22
-          },
-          {
-            "epoch": 1796400360,
-            "open": 3748.99,
-            "high": 3751.34,
-            "low": 3748.41,
-            "close": 3748.41
-          },
-          {
-            "epoch": 1796400420,
-            "open": 3748.5,
-            "high": 3754.44,
-            "low": 3747.16,
-            "close": 3754.44
-          },
-          {
-            "epoch": 1796400480,
-            "open": 3753.81,
-            "high": 3755.07,
-            "low": 3752.15,
-            "close": 3752.96
-          },
-          {
-            "epoch": 1796400540,
-            "open": 3753.27,
-            "high": 3753.84,
-            "low": 3750.19,
-            "close": 3753.84
-          },
-          {
-            "epoch": 1796400600,
-            "open": 3753.7,
-            "high": 3753.7,
-            "low": 3749.95,
-            "close": 3751.84
-          },
-          {
-            "epoch": 1796400660,
-            "open": 3751.74,
-            "high": 3754.36,
-            "low": 3751.47,
-            "close": 3752.85
-          },
-          {
-            "epoch": 1796400720,
-            "open": 3752.73,
-            "high": 3755.01,
-            "low": 3752.73,
-            "close": 3753.75
-          },
-          {
-            "epoch": 1796400780,
-            "open": 3753.43,
-            "high": 3754.06,
-            "low": 3752.65,
-            "close": 3753.08
-          },
-          {
-            "epoch": 1796400840,
-            "open": 3752.66,
-            "high": 3755.61,
-            "low": 3752.19,
-            "close": 3754.43
-          },
-          {
-            "epoch": 1796400900,
-            "open": 3754.95,
-            "high": 3756.38,
-            "low": 3754.5,
-            "close": 3755.99
-          },
-          {
-            "epoch": 1796400960,
-            "open": 3756.01,
-            "high": 3759.77,
-            "low": 3756.01,
-            "close": 3758.39
-          },
-          {
-            "epoch": 1796401020,
-            "open": 3758.12,
-            "high": 3758.3,
-            "low": 3756.51,
-            "close": 3757.84
-          },
-          {
-            "epoch": 1796401080,
-            "open": 3758,
-            "high": 3759.43,
-            "low": 3756.95,
-            "close": 3756.95
-          },
-          {
-            "epoch": 1796401140,
-            "open": 3756.81,
-            "high": 3757.88,
-            "low": 3755.75,
-            "close": 3756.02
-          },
-          {
-            "epoch": 1796401200,
-            "open": 3756.12,
-            "high": 3759.92,
-            "low": 3755.65,
-            "close": 3759.82
-          },
-          {
-            "epoch": 1796401260,
-            "open": 3759.82,
-            "high": 3760.44,
-            "low": 3758.58,
-            "close": 3759.39
-          },
-          {
-            "epoch": 1796401320,
-            "open": 3759.73,
-            "high": 3760.17,
-            "low": 3759.04,
-            "close": 3759.67
-          },
-          {
-            "epoch": 1796401380,
-            "open": 3759.7,
-            "high": 3760.08,
-            "low": 3755.84,
-            "close": 3756.05
-          },
-          {
-            "epoch": 1796401440,
-            "open": 3756.02,
-            "high": 3757.34,
-            "low": 3754.77,
-            "close": 3756.98
-          },
-          {
-            "epoch": 1796401500,
-            "open": 3757.03,
-            "high": 3757.88,
-            "low": 3756.56,
-            "close": 3756.7
-          },
-          {
-            "epoch": 1796401560,
-            "open": 3756.85,
-            "high": 3756.85,
-            "low": 3755.27,
-            "close": 3755.75
-          },
-          {
-            "epoch": 1796401620,
-            "open": 3755.87,
-            "high": 3756.14,
-            "low": 3754.01,
-            "close": 3754.01
-          },
-          {
-            "epoch": 1796401680,
-            "open": 3754.16,
-            "high": 3755.21,
-            "low": 3753.98,
-            "close": 3754.49
-          },
-          {
-            "epoch": 1796401740,
-            "open": 3754.41,
-            "high": 3754.5,
-            "low": 3751.67,
-            "close": 3752.92
-          },
-          {
-            "epoch": 1796401800,
-            "open": 3752.93,
-            "high": 3755.23,
-            "low": 3752.5,
-            "close": 3752.57
-          },
-          {
-            "epoch": 1796401860,
-            "open": 3752.52,
-            "high": 3752.52,
-            "low": 3750.62,
-            "close": 3751.01
-          },
-          {
-            "epoch": 1796401920,
-            "open": 3751.34,
-            "high": 3751.65,
-            "low": 3750.43,
-            "close": 3750.74
-          },
-          {
-            "epoch": 1796401980,
-            "open": 3751.13,
-            "high": 3752.43,
-            "low": 3749.17,
-            "close": 3749.17
-          },
-          {
-            "epoch": 1796402040,
-            "open": 3748.89,
-            "high": 3751.36,
-            "low": 3748.8,
-            "close": 3750.22
-          },
-          {
-            "epoch": 1796402100,
-            "open": 3750.11,
-            "high": 3752.16,
-            "low": 3749.74,
-            "close": 3751.28
-          },
-          {
-            "epoch": 1796402160,
-            "open": 3751.49,
-            "high": 3752.24,
-            "low": 3751.24,
-            "close": 3751.52
-          },
-          {
-            "epoch": 1796402220,
-            "open": 3751.67,
-            "high": 3751.96,
-            "low": 3750.27,
-            "close": 3751
-          },
-          {
-            "epoch": 1796402280,
-            "open": 3751.04,
-            "high": 3751.4,
-            "low": 3750.13,
-            "close": 3750.93
-          },
-          {
-            "epoch": 1796402340,
-            "open": 3750.82,
-            "high": 3751.36,
-            "low": 3750.25,
-            "close": 3750.62
-          },
-          {
-            "epoch": 1796402400,
-            "open": 3750.71,
-            "high": 3752.13,
-            "low": 3749.9,
-            "close": 3752.01
-          },
-          {
-            "epoch": 1796402460,
-            "open": 3751.9,
-            "high": 3752.65,
-            "low": 3751.09,
-            "close": 3752.09
-          },
-          {
-            "epoch": 1796402520,
-            "open": 3751.98,
-            "high": 3752.23,
-            "low": 3751.15,
-            "close": 3751.15
-          },
-          {
-            "epoch": 1796402580,
-            "open": 3751.12,
-            "high": 3751.38,
-            "low": 3750.13,
-            "close": 3750.4
-          },
-          {
-            "epoch": 1796402640,
-            "open": 3750.69,
-            "high": 3751.83,
-            "low": 3750.42,
-            "close": 3750.53
-          },
-          {
-            "epoch": 1796402700,
-            "open": 3750.29,
-            "high": 3753.41,
-            "low": 3750.21,
-            "close": 3753.39
-          },
-          {
-            "epoch": 1796402760,
-            "open": 3753.52,
-            "high": 3755.43,
-            "low": 3753.52,
-            "close": 3754.1
-          },
-          {
-            "epoch": 1796402820,
-            "open": 3754.15,
-            "high": 3757.06,
-            "low": 3754.13,
-            "close": 3757.06
-          },
-          {
-            "epoch": 1796402880,
-            "open": 3757.1,
-            "high": 3759.9,
-            "low": 3757.1,
-            "close": 3758.65
-          },
-          {
-            "epoch": 1796402940,
-            "open": 3758.49,
-            "high": 3764.65,
-            "low": 3758.46,
-            "close": 3764.65
-          },
-          {
-            "epoch": 1796403000,
-            "open": 3765.76,
-            "high": 3766.46,
-            "low": 3761.78,
-            "close": 3762.08
-          },
-          {
-            "epoch": 1796403060,
-            "open": 3761.71,
-            "high": 3765.88,
-            "low": 3761.17,
-            "close": 3765.88
-          },
-          {
-            "epoch": 1796403120,
-            "open": 3766.02,
-            "high": 3767.37,
-            "low": 3765.43,
-            "close": 3766.97
-          },
-          {
-            "epoch": 1796403180,
-            "open": 3767.1,
-            "high": 3769.47,
-            "low": 3766.72,
-            "close": 3768.39
-          },
-          {
-            "epoch": 1796403240,
-            "open": 3768.41,
-            "high": 3768.41,
-            "low": 3766.31,
-            "close": 3766.39
-          },
-          {
-            "epoch": 1796403300,
-            "open": 3766.42,
-            "high": 3767.24,
-            "low": 3763.83,
-            "close": 3767.24
-          },
-          {
-            "epoch": 1796403360,
-            "open": 3767.35,
-            "high": 3767.88,
-            "low": 3764.5,
-            "close": 3765.11
-          },
-          {
-            "epoch": 1796403420,
-            "open": 3765.02,
-            "high": 3767.15,
-            "low": 3764.62,
-            "close": 3765.97
-          },
-          {
-            "epoch": 1796403480,
-            "open": 3765.74,
-            "high": 3766.91,
-            "low": 3765.47,
-            "close": 3765.69
-          },
-          {
-            "epoch": 1796403540,
-            "open": 3765.93,
-            "high": 3766.8,
-            "low": 3765.15,
-            "close": 3766.64
-          },
-          {
-            "epoch": 1796403600,
-            "open": 3766.57,
-            "high": 3769.18,
-            "low": 3766.56,
-            "close": 3768.8
-          },
-          {
-            "epoch": 1796403660,
-            "open": 3768.76,
-            "high": 3769.18,
-            "low": 3767.89,
-            "close": 3767.96
-          },
-          {
-            "epoch": 1796403720,
-            "open": 3767.89,
-            "high": 3768.54,
-            "low": 3766.25,
-            "close": 3767.19
-          },
-          {
-            "epoch": 1796403780,
-            "open": 3767.33,
-            "high": 3768.72,
-            "low": 3766.49,
-            "close": 3768.05
-          },
-          {
-            "epoch": 1796403840,
-            "open": 3767.77,
-            "high": 3769.38,
-            "low": 3765.56,
-            "close": 3766.32
-          },
-          {
-            "epoch": 1796403900,
-            "open": 3766.2,
-            "high": 3768.51,
-            "low": 3766.1,
-            "close": 3768.02
-          },
-          {
-            "epoch": 1796403960,
-            "open": 3768.12,
-            "high": 3769.1,
-            "low": 3767.11,
-            "close": 3767.67
-          },
-          {
-            "epoch": 1796404020,
-            "open": 3768.18,
-            "high": 3768.32,
-            "low": 3765.09,
-            "close": 3765.89
-          },
-          {
-            "epoch": 1796404080,
-            "open": 3765.56,
-            "high": 3766.38,
-            "low": 3764.77,
-            "close": 3765.62
-          },
-          {
-            "epoch": 1796404140,
-            "open": 3765.57,
-            "high": 3767.58,
-            "low": 3765,
-            "close": 3767.28
-          },
-          {
-            "epoch": 1796404200,
-            "open": 3767.19,
-            "high": 3767.19,
-            "low": 3765.6,
-            "close": 3766.28
-          },
-          {
-            "epoch": 1796404260,
-            "open": 3766.29,
-            "high": 3766.45,
-            "low": 3765.45,
-            "close": 3765.91
-          },
-          {
-            "epoch": 1796404320,
-            "open": 3765.75,
-            "high": 3766.65,
-            "low": 3765.06,
-            "close": 3765.16
-          },
-          {
-            "epoch": 1796404380,
-            "open": 3765.12,
-            "high": 3765.74,
-            "low": 3764.57,
-            "close": 3765.54
-          },
-          {
-            "epoch": 1796404440,
-            "open": 3765.56,
-            "high": 3765.56,
-            "low": 3762.91,
-            "close": 3763.83
-          },
-          {
-            "epoch": 1796404500,
-            "open": 3763.79,
-            "high": 3764.6,
-            "low": 3763.23,
-            "close": 3764.6
-          },
-          {
-            "epoch": 1796404560,
-            "open": 3764.55,
-            "high": 3765,
-            "low": 3763.62,
-            "close": 3764.59
-          },
-          {
-            "epoch": 1796404620,
-            "open": 3764.22,
-            "high": 3768.06,
-            "low": 3763.54,
-            "close": 3767.94
-          },
-          {
-            "epoch": 1796404680,
-            "open": 3767.84,
-            "high": 3769.21,
-            "low": 3767.72,
-            "close": 3768.39
-          },
-          {
-            "epoch": 1796404740,
-            "open": 3768.38,
-            "high": 3768.55,
-            "low": 3767.48,
-            "close": 3767.76
-          },
-          {
-            "epoch": 1796404800,
-            "open": 3767.73,
-            "high": 3769.65,
-            "low": 3767.73,
-            "close": 3769.24
-          },
-          {
-            "epoch": 1796404860,
-            "open": 3769.2,
-            "high": 3770.19,
-            "low": 3768.76,
-            "close": 3770.16
-          },
-          {
-            "epoch": 1796404920,
-            "open": 3770.05,
-            "high": 3770.78,
-            "low": 3769.42,
-            "close": 3770.52
-          },
-          {
-            "epoch": 1796404980,
-            "open": 3770.6,
-            "high": 3772.67,
-            "low": 3770.59,
-            "close": 3772.67
-          },
-          {
-            "epoch": 1796405040,
-            "open": 3772.87,
-            "high": 3773.31,
-            "low": 3771.67,
-            "close": 3772.57
-          },
-          {
-            "epoch": 1796405100,
-            "open": 3772.51,
-            "high": 3772.76,
-            "low": 3770.81,
-            "close": 3770.81
-          },
-          {
-            "epoch": 1796405160,
-            "open": 3770.8,
-            "high": 3770.8,
-            "low": 3767.23,
-            "close": 3767.25
-          },
-          {
-            "epoch": 1796405220,
-            "open": 3767.31,
-            "high": 3768.5,
-            "low": 3767.2,
-            "close": 3768.44
-          },
-          {
-            "epoch": 1796405280,
-            "open": 3768.42,
-            "high": 3769.7,
-            "low": 3768.42,
-            "close": 3769.13
-          },
-          {
-            "epoch": 1796405340,
-            "open": 3769.23,
-            "high": 3769.69,
-            "low": 3768.75,
-            "close": 3768.75
-          },
-          {
-            "epoch": 1796405400,
-            "open": 3768.59,
-            "high": 3769.99,
-            "low": 3768.59,
-            "close": 3769.38
-          },
-          {
-            "epoch": 1796405460,
-            "open": 3769.24,
-            "high": 3769.34,
-            "low": 3766.93,
-            "close": 3767.47
-          },
-          {
-            "epoch": 1796405520,
-            "open": 3767.46,
-            "high": 3768.81,
-            "low": 3766.9,
-            "close": 3768.81
-          },
-          {
-            "epoch": 1796405580,
-            "open": 3768.83,
-            "high": 3769.5,
-            "low": 3767.53,
-            "close": 3767.91
-          },
-          {
-            "epoch": 1796405640,
-            "open": 3767.92,
-            "high": 3768.27,
-            "low": 3767.26,
-            "close": 3767.87
-          },
-          {
-            "epoch": 1796405700,
-            "open": 3767.86,
-            "high": 3768.12,
-            "low": 3766.92,
-            "close": 3767.67
-          },
-          {
-            "epoch": 1796405760,
-            "open": 3767.41,
-            "high": 3768.16,
-            "low": 3764.94,
-            "close": 3765.14
-          },
-          {
-            "epoch": 1796405820,
-            "open": 3764.7,
-            "high": 3765.01,
-            "low": 3763.47,
-            "close": 3763.98
-          },
-          {
-            "epoch": 1796405880,
-            "open": 3763.92,
-            "high": 3763.93,
-            "low": 3760.38,
-            "close": 3760.85
-          },
-          {
-            "epoch": 1796405940,
-            "open": 3761.16,
-            "high": 3761.93,
-            "low": 3760.25,
-            "close": 3760.42
-          },
-          {
-            "epoch": 1796406000,
-            "open": 3760.51,
-            "high": 3762.97,
-            "low": 3760.26,
-            "close": 3762.81
-          },
-          {
-            "epoch": 1796406060,
-            "open": 3762.75,
-            "high": 3764.86,
-            "low": 3762.75,
-            "close": 3764.01
-          },
-          {
-            "epoch": 1796406120,
-            "open": 3764.04,
-            "high": 3765.33,
-            "low": 3763.62,
-            "close": 3764.39
-          },
-          {
-            "epoch": 1796406180,
-            "open": 3764.36,
-            "high": 3765.55,
-            "low": 3764.21,
-            "close": 3764.31
-          },
-          {
-            "epoch": 1796406240,
-            "open": 3764.34,
-            "high": 3766.23,
-            "low": 3764.21,
-            "close": 3764.45
-          },
-          {
-            "epoch": 1796406300,
-            "open": 3764.48,
-            "high": 3764.6,
-            "low": 3763.46,
-            "close": 3764.24
-          },
-          {
-            "epoch": 1796406360,
-            "open": 3764.43,
-            "high": 3764.74,
-            "low": 3762.49,
-            "close": 3762.91
-          },
-          {
-            "epoch": 1796406420,
-            "open": 3762.93,
-            "high": 3763.75,
-            "low": 3762.58,
-            "close": 3763.75
-          },
-          {
-            "epoch": 1796406480,
-            "open": 3763.91,
-            "high": 3764.28,
-            "low": 3763.34,
-            "close": 3763.36
-          },
-          {
-            "epoch": 1796406540,
-            "open": 3763.35,
-            "high": 3764.3,
-            "low": 3762.94,
-            "close": 3764.3
-          },
-          {
-            "epoch": 1796406600,
-            "open": 3764.46,
-            "high": 3765.73,
-            "low": 3764.44,
-            "close": 3764.9
-          },
-          {
-            "epoch": 1796406660,
-            "open": 3764.68,
-            "high": 3764.8,
-            "low": 3763.64,
-            "close": 3763.87
-          },
-          {
-            "epoch": 1796406720,
-            "open": 3763.89,
-            "high": 3764.81,
-            "low": 3763.89,
-            "close": 3763.98
-          },
-          {
-            "epoch": 1796406780,
-            "open": 3764.01,
-            "high": 3764.09,
-            "low": 3763.06,
-            "close": 3763.13
-          },
-          {
-            "epoch": 1796406840,
-            "open": 3762.87,
-            "high": 3763.02,
-            "low": 3762.23,
-            "close": 3762.27
-          },
-          {
-            "epoch": 1796406900,
-            "open": 3762.27,
-            "high": 3762.27,
-            "low": 3761.67,
-            "close": 3762.13
-          },
-          {
-            "epoch": 1796406960,
-            "open": 3762.17,
-            "high": 3763.04,
-            "low": 3762.17,
-            "close": 3762.52
-          },
-          {
-            "epoch": 1796407020,
-            "open": 3762.51,
-            "high": 3763.42,
-            "low": 3762.45,
-            "close": 3763.31
-          },
-          {
-            "epoch": 1796407080,
-            "open": 3763.44,
-            "high": 3764,
-            "low": 3763.37,
-            "close": 3763.37
-          },
-          {
-            "epoch": 1796407140,
-            "open": 3763.37,
-            "high": 3764.26,
-            "low": 3763.18,
-            "close": 3763.58
-          },
-          {
-            "epoch": 1796407200,
-            "open": 3763.49,
-            "high": 3764.72,
-            "low": 3761.5,
-            "close": 3762.44
-          },
-          {
-            "epoch": 1796407260,
-            "open": 3762.28,
-            "high": 3762.59,
-            "low": 3760.93,
-            "close": 3761.17
-          },
-          {
-            "epoch": 1796407320,
-            "open": 3761.11,
-            "high": 3762.02,
-            "low": 3759.72,
-            "close": 3762.02
-          },
-          {
-            "epoch": 1796407380,
-            "open": 3762.02,
-            "high": 3762.03,
-            "low": 3758.71,
-            "close": 3758.81
-          },
-          {
-            "epoch": 1796407440,
-            "open": 3758.8,
-            "high": 3759.78,
-            "low": 3757.75,
-            "close": 3759.69
-          },
-          {
-            "epoch": 1796407500,
-            "open": 3759.76,
-            "high": 3761.15,
-            "low": 3759.22,
-            "close": 3759.5
-          },
-          {
-            "epoch": 1796407560,
-            "open": 3759.45,
-            "high": 3759.88,
-            "low": 3758.18,
-            "close": 3759.61
-          },
-          {
-            "epoch": 1796407620,
-            "open": 3759.64,
-            "high": 3762.03,
-            "low": 3758.93,
-            "close": 3761.76
-          },
-          {
-            "epoch": 1796407680,
-            "open": 3761.7,
-            "high": 3762.03,
-            "low": 3761.08,
-            "close": 3761.74
-          },
-          {
-            "epoch": 1796407740,
-            "open": 3761.76,
-            "high": 3762.17,
-            "low": 3761.11,
-            "close": 3762.09
-          },
-          {
-            "epoch": 1796407800,
-            "open": 3762.14,
-            "high": 3762.14,
-            "low": 3758.96,
-            "close": 3759.37
-          },
-          {
-            "epoch": 1796407860,
-            "open": 3759.49,
-            "high": 3761.11,
-            "low": 3759.49,
-            "close": 3760.1
-          },
-          {
-            "epoch": 1796407920,
-            "open": 3760.06,
-            "high": 3760.5,
-            "low": 3758.73,
-            "close": 3759.19
-          },
-          {
-            "epoch": 1796407980,
-            "open": 3759.36,
-            "high": 3759.91,
-            "low": 3759.05,
-            "close": 3759.77
-          },
-          {
-            "epoch": 1796408040,
-            "open": 3759.75,
-            "high": 3760.57,
-            "low": 3759.24,
-            "close": 3759.44
-          },
-          {
-            "epoch": 1796408100,
-            "open": 3759.35,
-            "high": 3759.44,
-            "low": 3758.14,
-            "close": 3759.06
-          },
-          {
-            "epoch": 1796408160,
-            "open": 3759,
-            "high": 3759.62,
-            "low": 3758.24,
-            "close": 3759.4
-          },
-          {
-            "epoch": 1796408220,
-            "open": 3759.3,
-            "high": 3759.3,
-            "low": 3757.62,
-            "close": 3757.91
-          },
-          {
-            "epoch": 1796408280,
-            "open": 3757.92,
-            "high": 3758.91,
-            "low": 3757.31,
-            "close": 3758.81
-          },
-          {
-            "epoch": 1796408340,
-            "open": 3758.98,
-            "high": 3758.98,
-            "low": 3757.45,
-            "close": 3757.94
-          },
-          {
-            "epoch": 1796408400,
-            "open": 3757.96,
-            "high": 3758.31,
-            "low": 3756.67,
-            "close": 3757.2
-          },
-          {
-            "epoch": 1796408460,
-            "open": 3757.05,
-            "high": 3757.15,
-            "low": 3755.21,
-            "close": 3755.21
-          },
-          {
-            "epoch": 1796408520,
-            "open": 3755.22,
-            "high": 3757.74,
-            "low": 3755.22,
-            "close": 3757.14
-          },
-          {
-            "epoch": 1796408580,
-            "open": 3757.3,
-            "high": 3758.5,
-            "low": 3756.8,
-            "close": 3758.19
-          },
-          {
-            "epoch": 1796408640,
-            "open": 3758.15,
-            "high": 3758.28,
-            "low": 3755.99,
-            "close": 3757.02
-          },
-          {
-            "epoch": 1796408700,
-            "open": 3757.03,
-            "high": 3759.2,
-            "low": 3756.44,
-            "close": 3758.75
-          },
-          {
-            "epoch": 1796408760,
-            "open": 3758.69,
-            "high": 3758.8,
-            "low": 3757.53,
-            "close": 3758.21
-          },
-          {
-            "epoch": 1796408820,
-            "open": 3757.96,
-            "high": 3759.01,
-            "low": 3757.4,
-            "close": 3758.92
-          },
-          {
-            "epoch": 1796408880,
-            "open": 3758.95,
-            "high": 3760.21,
-            "low": 3757.95,
-            "close": 3759.2
-          },
-          {
-            "epoch": 1796408940,
-            "open": 3759.14,
-            "high": 3760.3,
-            "low": 3758.06,
-            "close": 3758.59
-          },
-          {
-            "epoch": 1796409000,
-            "open": 3758.68,
-            "high": 3762.96,
-            "low": 3757.94,
-            "close": 3762.24
-          },
-          {
-            "epoch": 1796409060,
-            "open": 3762.3,
-            "high": 3762.66,
-            "low": 3760.09,
-            "close": 3760.13
-          },
-          {
-            "epoch": 1796409120,
-            "open": 3760.18,
-            "high": 3762.59,
-            "low": 3759.97,
-            "close": 3760.99
-          },
-          {
-            "epoch": 1796409180,
-            "open": 3760.64,
-            "high": 3761.12,
-            "low": 3759.91,
-            "close": 3760.81
-          },
-          {
-            "epoch": 1796409240,
-            "open": 3760.81,
-            "high": 3761.55,
-            "low": 3760.25,
-            "close": 3760.25
-          },
-          {
-            "epoch": 1796409300,
-            "open": 3760.03,
-            "high": 3761.78,
-            "low": 3759.89,
-            "close": 3759.89
-          },
-          {
-            "epoch": 1796409360,
-            "open": 3759.57,
-            "high": 3760.45,
-            "low": 3759.06,
-            "close": 3759.92
-          },
-          {
-            "epoch": 1796409420,
-            "open": 3759.9,
-            "high": 3759.98,
-            "low": 3759.06,
-            "close": 3759.2
-          },
-          {
-            "epoch": 1796409480,
-            "open": 3759.19,
-            "high": 3759.7,
-            "low": 3758.61,
-            "close": 3759.24
-          },
-          {
-            "epoch": 1796409540,
-            "open": 3759.34,
-            "high": 3760.64,
-            "low": 3759.01,
-            "close": 3760.27
-          },
-          {
-            "epoch": 1796409600,
-            "open": 3760.34,
-            "high": 3762.1,
-            "low": 3759.97,
-            "close": 3761.77
-          },
-          {
-            "epoch": 1796409660,
-            "open": 3761.74,
-            "high": 3761.74,
-            "low": 3759.9,
-            "close": 3759.94
-          },
-          {
-            "epoch": 1796409720,
-            "open": 3759.95,
-            "high": 3759.95,
-            "low": 3758.69,
-            "close": 3758.72
-          },
-          {
-            "epoch": 1796409780,
-            "open": 3758.75,
-            "high": 3759.13,
-            "low": 3758.32,
-            "close": 3758.97
-          },
-          {
-            "epoch": 1796409840,
-            "open": 3758.92,
-            "high": 3758.92,
-            "low": 3757.03,
-            "close": 3757.59
-          },
-          {
-            "epoch": 1796409900,
-            "open": 3757.55,
-            "high": 3760.47,
-            "low": 3757.3,
-            "close": 3760.31
-          },
-          {
-            "epoch": 1796409960,
-            "open": 3760.39,
-            "high": 3761.45,
-            "low": 3760.38,
-            "close": 3760.65
-          },
-          {
-            "epoch": 1796410020,
-            "open": 3760.77,
-            "high": 3762.01,
-            "low": 3759.84,
-            "close": 3761.93
-          },
-          {
-            "epoch": 1796410080,
-            "open": 3761.98,
-            "high": 3762.27,
-            "low": 3761.06,
-            "close": 3762.27
-          },
-          {
-            "epoch": 1796410140,
-            "open": 3762.35,
-            "high": 3766.66,
-            "low": 3762.35,
-            "close": 3765.89
-          },
-          {
-            "epoch": 1796410200,
-            "open": 3765.84,
-            "high": 3765.96,
-            "low": 3765.3,
-            "close": 3765.48
-          },
-          {
-            "epoch": 1796410260,
-            "open": 3765.51,
-            "high": 3765.77,
-            "low": 3764.68,
-            "close": 3765.71
-          },
-          {
-            "epoch": 1796410320,
-            "open": 3765.76,
-            "high": 3768.52,
-            "low": 3764.59,
-            "close": 3768.09
-          },
-          {
-            "epoch": 1796410380,
-            "open": 3768.11,
-            "high": 3768.16,
-            "low": 3766.57,
-            "close": 3766.69
-          },
-          {
-            "epoch": 1796410440,
-            "open": 3766.57,
-            "high": 3766.67,
-            "low": 3765.91,
-            "close": 3766.27
-          },
-          {
-            "epoch": 1796410500,
-            "open": 3766.24,
-            "high": 3767.67,
-            "low": 3765.93,
-            "close": 3767.67
-          },
-          {
-            "epoch": 1796410560,
-            "open": 3767.65,
-            "high": 3768.78,
-            "low": 3767.24,
-            "close": 3767.24
-          },
-          {
-            "epoch": 1796410620,
-            "open": 3767.19,
-            "high": 3767.26,
-            "low": 3766.45,
-            "close": 3766.55
-          },
-          {
-            "epoch": 1796410680,
-            "open": 3766.82,
-            "high": 3767.14,
-            "low": 3766.44,
-            "close": 3766.57
-          },
-          {
-            "epoch": 1796410740,
-            "open": 3766.75,
-            "high": 3767.34,
-            "low": 3766.66,
-            "close": 3767.17
-          },
-          {
-            "epoch": 1796410800,
-            "open": 3767.15,
-            "high": 3768.85,
-            "low": 3767.01,
-            "close": 3767.25
-          },
-          {
-            "epoch": 1796410860,
-            "open": 3767.15,
-            "high": 3767.23,
-            "low": 3766.31,
-            "close": 3766.72
-          },
-          {
-            "epoch": 1796410920,
-            "open": 3766.64,
-            "high": 3769.39,
-            "low": 3766.64,
-            "close": 3768.91
-          },
-          {
-            "epoch": 1796410980,
-            "open": 3768.88,
-            "high": 3770.69,
-            "low": 3768.88,
-            "close": 3770.24
-          },
-          {
-            "epoch": 1796411040,
-            "open": 3770.33,
-            "high": 3771.45,
-            "low": 3769.83,
-            "close": 3771.07
-          },
-          {
-            "epoch": 1796411100,
-            "open": 3771.25,
-            "high": 3771.74,
-            "low": 3769.9,
-            "close": 3770.43
-          },
-          {
-            "epoch": 1796411160,
-            "open": 3770.5,
-            "high": 3771.71,
-            "low": 3770.48,
-            "close": 3771.02
-          },
-          {
-            "epoch": 1796411220,
-            "open": 3771.02,
-            "high": 3774.89,
-            "low": 3771.02,
-            "close": 3772.72
-          },
-          {
-            "epoch": 1796411280,
-            "open": 3772.72,
-            "high": 3774.69,
-            "low": 3772.48,
-            "close": 3773.91
-          },
-          {
-            "epoch": 1796411340,
-            "open": 3773.91,
-            "high": 3783.54,
-            "low": 3773.72,
-            "close": 3783.16
-          },
-          {
-            "epoch": 1796411400,
-            "open": 3782.7,
-            "high": 3784.48,
-            "low": 3781.57,
-            "close": 3783.28
-          },
-          {
-            "epoch": 1796411460,
-            "open": 3783.85,
-            "high": 3786.69,
-            "low": 3782.72,
-            "close": 3782.72
-          },
-          {
-            "epoch": 1796411520,
-            "open": 3782.75,
-            "high": 3785.62,
-            "low": 3782.6,
-            "close": 3783.66
-          },
-          {
-            "epoch": 1796411580,
-            "open": 3783.58,
-            "high": 3783.58,
-            "low": 3781.89,
-            "close": 3783.02
-          },
-          {
-            "epoch": 1796411640,
-            "open": 3783.08,
-            "high": 3785.23,
-            "low": 3783.07,
-            "close": 3783.58
-          },
-          {
-            "epoch": 1796411700,
-            "open": 3783.55,
-            "high": 3784.72,
-            "low": 3783.03,
-            "close": 3783.36
-          },
-          {
-            "epoch": 1796411760,
-            "open": 3783.37,
-            "high": 3783.8,
-            "low": 3782.54,
-            "close": 3782.84
-          },
-          {
-            "epoch": 1796411820,
-            "open": 3783.12,
-            "high": 3785.49,
-            "low": 3782.43,
-            "close": 3784.33
-          },
-          {
-            "epoch": 1796411880,
-            "open": 3784.7,
-            "high": 3785.63,
-            "low": 3783.94,
-            "close": 3784.62
-          },
-          {
-            "epoch": 1796411940,
-            "open": 3784.64,
-            "high": 3785.88,
-            "low": 3784.15,
-            "close": 3785.49
-          },
-          {
-            "epoch": 1796412000,
-            "open": 3785.49,
-            "high": 3787.18,
-            "low": 3785.49,
-            "close": 3787.06
-          },
-          {
-            "epoch": 1796412060,
-            "open": 3786.96,
-            "high": 3787.76,
-            "low": 3786.11,
-            "close": 3787.37
-          },
-          {
-            "epoch": 1796412120,
-            "open": 3787.32,
-            "high": 3787.33,
-            "low": 3786.33,
-            "close": 3786.97
-          },
-          {
-            "epoch": 1796412180,
-            "open": 3787.28,
-            "high": 3788.57,
-            "low": 3786.76,
-            "close": 3787.66
-          },
-          {
-            "epoch": 1796412240,
-            "open": 3787.81,
-            "high": 3789.15,
-            "low": 3787.61,
-            "close": 3788.73
-          },
-          {
-            "epoch": 1796412300,
-            "open": 3788.55,
-            "high": 3788.78,
-            "low": 3787.7,
-            "close": 3788.08
-          },
-          {
-            "epoch": 1796412360,
-            "open": 3787.99,
-            "high": 3789.2,
-            "low": 3787.78,
-            "close": 3788.7
-          },
-          {
-            "epoch": 1796412420,
-            "open": 3788.69,
-            "high": 3788.72,
-            "low": 3785.29,
-            "close": 3785.6
-          },
-          {
-            "epoch": 1796412480,
-            "open": 3785.6,
-            "high": 3785.85,
-            "low": 3784.32,
-            "close": 3784.4
-          },
-          {
-            "epoch": 1796412540,
-            "open": 3783.68,
-            "high": 3784.12,
-            "low": 3782.61,
-            "close": 3783.37
-          },
-          {
-            "epoch": 1796412600,
-            "open": 3783.35,
-            "high": 3784.23,
-            "low": 3783.09,
-            "close": 3784.06
-          },
-          {
-            "epoch": 1796412660,
-            "open": 3784.05,
-            "high": 3784.92,
-            "low": 3782.83,
-            "close": 3783.31
-          },
-          {
-            "epoch": 1796412720,
-            "open": 3782.98,
-            "high": 3783.42,
-            "low": 3780.39,
-            "close": 3780.82
-          },
-          {
-            "epoch": 1796412780,
-            "open": 3780.66,
-            "high": 3780.93,
-            "low": 3779.36,
-            "close": 3779.54
-          },
-          {
-            "epoch": 1796412840,
-            "open": 3779.65,
-            "high": 3780.01,
-            "low": 3776.56,
-            "close": 3777.2
-          },
-          {
-            "epoch": 1796412900,
-            "open": 3777.45,
-            "high": 3777.98,
-            "low": 3777.27,
-            "close": 3777.45
-          },
-          {
-            "epoch": 1796412960,
-            "open": 3777.46,
-            "high": 3778.07,
-            "low": 3777.15,
-            "close": 3777.99
-          },
-          {
-            "epoch": 1796413020,
-            "open": 3778.16,
-            "high": 3779.55,
-            "low": 3777.46,
-            "close": 3779.51
-          },
-          {
-            "epoch": 1796413080,
-            "open": 3779.14,
-            "high": 3779.79,
-            "low": 3778.63,
-            "close": 3779.73
-          },
-          {
-            "epoch": 1796413140,
-            "open": 3779.94,
-            "high": 3782.25,
-            "low": 3779.69,
-            "close": 3781.73
-          },
-          {
-            "epoch": 1796413200,
-            "open": 3781.17,
-            "high": 3782.56,
-            "low": 3780.46,
-            "close": 3781.76
-          },
-          {
-            "epoch": 1796413260,
-            "open": 3781.78,
-            "high": 3781.82,
-            "low": 3780.79,
-            "close": 3781.13
-          },
-          {
-            "epoch": 1796413320,
-            "open": 3781.54,
-            "high": 3782.48,
-            "low": 3781.44,
-            "close": 3781.44
-          },
-          {
-            "epoch": 1796413380,
-            "open": 3781.53,
-            "high": 3782.44,
-            "low": 3780.91,
-            "close": 3782.43
-          },
-          {
-            "epoch": 1796413440,
-            "open": 3782.44,
-            "high": 3784.05,
-            "low": 3781.87,
-            "close": 3783.71
-          },
-          {
-            "epoch": 1796413500,
-            "open": 3783.79,
-            "high": 3784.43,
-            "low": 3783.03,
-            "close": 3783.86
-          },
-          {
-            "epoch": 1796413560,
-            "open": 3783.8,
-            "high": 3784.26,
-            "low": 3783.23,
-            "close": 3783.55
-          },
-          {
-            "epoch": 1796413620,
-            "open": 3783.52,
-            "high": 3783.74,
-            "low": 3782.86,
-            "close": 3782.88
-          },
-          {
-            "epoch": 1796413680,
-            "open": 3782.88,
-            "high": 3782.91,
-            "low": 3781.57,
-            "close": 3782.25
-          },
-          {
-            "epoch": 1796413740,
-            "open": 3782.24,
-            "high": 3782.29,
-            "low": 3780.33,
-            "close": 3780.33
-          },
-          {
-            "epoch": 1796413800,
-            "open": 3780.41,
-            "high": 3781.57,
-            "low": 3779.58,
-            "close": 3781.48
-          },
-          {
-            "epoch": 1796413860,
-            "open": 3781.34,
-            "high": 3783.05,
-            "low": 3780.73,
-            "close": 3783.02
-          },
-          {
-            "epoch": 1796413920,
-            "open": 3782.78,
-            "high": 3784.34,
-            "low": 3782.43,
-            "close": 3783.9
-          },
-          {
-            "epoch": 1796413980,
-            "open": 3783.88,
-            "high": 3784.84,
-            "low": 3783.53,
-            "close": 3784.43
-          },
-          {
-            "epoch": 1796414040,
-            "open": 3784.41,
-            "high": 3785.75,
-            "low": 3784.41,
-            "close": 3784.64
-          },
-          {
-            "epoch": 1796414100,
-            "open": 3784.43,
-            "high": 3784.67,
-            "low": 3783.27,
-            "close": 3783.36
-          },
-          {
-            "epoch": 1796414160,
-            "open": 3782.8,
-            "high": 3782.81,
-            "low": 3779.96,
-            "close": 3781.11
-          },
-          {
-            "epoch": 1796414220,
-            "open": 3781.08,
-            "high": 3784.61,
-            "low": 3781.03,
-            "close": 3783.12
-          },
-          {
-            "epoch": 1796414280,
-            "open": 3783.11,
-            "high": 3784.54,
-            "low": 3782.65,
-            "close": 3783.93
-          },
-          {
-            "epoch": 1796414340,
-            "open": 3783.94,
-            "high": 3784.96,
-            "low": 3783.94,
-            "close": 3784.53
-          },
-          {
-            "epoch": 1796414400,
-            "open": 3784.53,
-            "high": 3786.31,
-            "low": 3784.23,
-            "close": 3784.29
-          },
-          {
-            "epoch": 1796414460,
-            "open": 3784.33,
-            "high": 3788.32,
-            "low": 3783.34,
-            "close": 3785.89
-          },
-          {
-            "epoch": 1796414520,
-            "open": 3785.94,
-            "high": 3786.73,
-            "low": 3785.49,
-            "close": 3785.5
-          },
-          {
-            "epoch": 1796414580,
-            "open": 3785.47,
-            "high": 3785.47,
-            "low": 3781.74,
-            "close": 3781.87
-          },
-          {
-            "epoch": 1796414640,
-            "open": 3781.89,
-            "high": 3787.26,
-            "low": 3781.55,
-            "close": 3787.26
-          },
-          {
-            "epoch": 1796414700,
-            "open": 3787.34,
-            "high": 3787.72,
-            "low": 3783.78,
-            "close": 3783.78
-          },
-          {
-            "epoch": 1796414760,
-            "open": 3783.71,
-            "high": 3786.76,
-            "low": 3783.05,
-            "close": 3785.55
-          },
-          {
-            "epoch": 1796414820,
-            "open": 3785.46,
-            "high": 3786.25,
-            "low": 3784.11,
-            "close": 3784.16
-          },
-          {
-            "epoch": 1796414880,
-            "open": 3784.18,
-            "high": 3786.92,
-            "low": 3783.93,
-            "close": 3786.92
-          },
-          {
-            "epoch": 1796414940,
-            "open": 3786.99,
-            "high": 3789.12,
-            "low": 3786.28,
-            "close": 3787.8
-          },
-          {
-            "epoch": 1796415000,
-            "open": 3787.83,
-            "high": 3787.83,
-            "low": 3784.38,
-            "close": 3784.38
-          },
-          {
-            "epoch": 1796415060,
-            "open": 3784.14,
-            "high": 3786.12,
-            "low": 3783.71,
-            "close": 3785.67
-          },
-          {
-            "epoch": 1796415120,
-            "open": 3785.7,
-            "high": 3786.23,
-            "low": 3784.37,
-            "close": 3784.42
-          },
-          {
-            "epoch": 1796415180,
-            "open": 3784.37,
-            "high": 3786.4,
-            "low": 3784.37,
-            "close": 3786.19
-          },
-          {
-            "epoch": 1796415240,
-            "open": 3786.19,
-            "high": 3786.33,
-            "low": 3785.08,
-            "close": 3785.4
-          },
-          {
-            "epoch": 1796415300,
-            "open": 3785.54,
-            "high": 3786.12,
-            "low": 3783.29,
-            "close": 3784.31
-          },
-          {
-            "epoch": 1796415360,
-            "open": 3784.33,
-            "high": 3787.54,
-            "low": 3783.8,
-            "close": 3786.03
-          },
-          {
-            "epoch": 1796415420,
-            "open": 3786.04,
-            "high": 3787.12,
-            "low": 3785.55,
-            "close": 3786.67
-          },
-          {
-            "epoch": 1796415480,
-            "open": 3786.64,
-            "high": 3786.87,
-            "low": 3785.62,
-            "close": 3786.06
-          },
-          {
-            "epoch": 1796415540,
-            "open": 3786.15,
-            "high": 3786.56,
-            "low": 3785.35,
-            "close": 3785.95
-          },
-          {
-            "epoch": 1796415600,
-            "open": 3785.99,
-            "high": 3787.43,
-            "low": 3785.99,
-            "close": 3787.01
-          },
-          {
-            "epoch": 1796415660,
-            "open": 3786.99,
-            "high": 3788.43,
-            "low": 3786.64,
-            "close": 3787.35
-          },
-          {
-            "epoch": 1796415720,
-            "open": 3787.48,
-            "high": 3787.83,
-            "low": 3782.73,
-            "close": 3782.84
-          },
-          {
-            "epoch": 1796415780,
-            "open": 3782.66,
-            "high": 3784.58,
-            "low": 3782.54,
-            "close": 3783.12
-          },
-          {
-            "epoch": 1796415840,
-            "open": 3783.34,
-            "high": 3785.72,
-            "low": 3782.67,
-            "close": 3784.15
-          },
-          {
-            "epoch": 1796415900,
-            "open": 3783.56,
-            "high": 3784,
-            "low": 3781.02,
-            "close": 3783
-          },
-          {
-            "epoch": 1796415960,
-            "open": 3783.22,
-            "high": 3785.05,
-            "low": 3782.43,
-            "close": 3784.59
-          },
-          {
-            "epoch": 1796416020,
-            "open": 3784.46,
-            "high": 3785.04,
-            "low": 3782.55,
-            "close": 3782.61
-          },
-          {
-            "epoch": 1796416080,
-            "open": 3782.77,
-            "high": 3783.13,
-            "low": 3781.09,
-            "close": 3781.82
-          },
-          {
-            "epoch": 1796416140,
-            "open": 3781.74,
-            "high": 3782.32,
-            "low": 3781.02,
-            "close": 3781.24
-          },
-          {
-            "epoch": 1796416200,
-            "open": 3781.41,
-            "high": 3784.58,
-            "low": 3780.41,
-            "close": 3783.54
-          },
-          {
-            "epoch": 1796416260,
-            "open": 3783.54,
-            "high": 3783.78,
-            "low": 3778.94,
-            "close": 3779.04
-          },
-          {
-            "epoch": 1796416320,
-            "open": 3778.93,
-            "high": 3781.78,
-            "low": 3778.74,
-            "close": 3781.06
-          },
-          {
-            "epoch": 1796416380,
-            "open": 3781.44,
-            "high": 3782.67,
-            "low": 3780.72,
-            "close": 3781.64
-          },
-          {
-            "epoch": 1796416440,
-            "open": 3781.85,
-            "high": 3783.07,
-            "low": 3781.69,
-            "close": 3782.39
-          },
-          {
-            "epoch": 1796416500,
-            "open": 3782.58,
-            "high": 3785.41,
-            "low": 3782.58,
-            "close": 3785.41
-          },
-          {
-            "epoch": 1796416560,
-            "open": 3785.51,
-            "high": 3787.07,
-            "low": 3785.1,
-            "close": 3785.1
-          },
-          {
-            "epoch": 1796416620,
-            "open": 3785.12,
-            "high": 3785.24,
-            "low": 3783.95,
-            "close": 3784.12
-          },
-          {
-            "epoch": 1796416680,
-            "open": 3784.1,
-            "high": 3787.05,
-            "low": 3783.7,
-            "close": 3787.05
-          },
-          {
-            "epoch": 1796416740,
-            "open": 3786.93,
-            "high": 3788.41,
-            "low": 3786.4,
-            "close": 3787.83
-          },
-          {
-            "epoch": 1796416800,
-            "open": 3787.58,
-            "high": 3788.53,
-            "low": 3785.5,
-            "close": 3785.61
-          },
-          {
-            "epoch": 1796416860,
-            "open": 3785.5,
-            "high": 3785.71,
-            "low": 3783.65,
-            "close": 3783.74
-          },
-          {
-            "epoch": 1796416920,
-            "open": 3783.66,
-            "high": 3787.25,
-            "low": 3783.66,
-            "close": 3787.13
-          },
-          {
-            "epoch": 1796416980,
-            "open": 3787.19,
-            "high": 3787.51,
-            "low": 3783.69,
-            "close": 3783.74
-          },
-          {
-            "epoch": 1796417040,
-            "open": 3783.72,
-            "high": 3784.96,
-            "low": 3783.72,
-            "close": 3783.82
-          },
-          {
-            "epoch": 1796417100,
-            "open": 3783.73,
-            "high": 3785.93,
-            "low": 3782.34,
-            "close": 3785.22
-          },
-          {
-            "epoch": 1796417160,
-            "open": 3785.07,
-            "high": 3785.38,
-            "low": 3784.14,
-            "close": 3784.91
-          },
-          {
-            "epoch": 1796417220,
-            "open": 3784.93,
-            "high": 3786.06,
-            "low": 3784.87,
-            "close": 3785.48
-          },
-          {
-            "epoch": 1796417280,
-            "open": 3785.56,
-            "high": 3785.95,
-            "low": 3784.78,
-            "close": 3785.93
-          },
-          {
-            "epoch": 1796417340,
-            "open": 3786.5,
-            "high": 3787.45,
-            "low": 3786.16,
-            "close": 3787.02
-          },
-          {
-            "epoch": 1796417400,
-            "open": 3786.86,
-            "high": 3787.73,
-            "low": 3786.62,
-            "close": 3787.32
-          },
-          {
-            "epoch": 1796417460,
-            "open": 3787.18,
-            "high": 3787.18,
-            "low": 3784.34,
-            "close": 3785.21
-          },
-          {
-            "epoch": 1796417520,
-            "open": 3784.92,
-            "high": 3785.79,
-            "low": 3784.23,
-            "close": 3784.26
-          },
-          {
-            "epoch": 1796417580,
-            "open": 3784.31,
-            "high": 3784.57,
-            "low": 3783.89,
-            "close": 3784.36
-          },
-          {
-            "epoch": 1796417640,
-            "open": 3784.19,
-            "high": 3785.07,
-            "low": 3783.63,
-            "close": 3783.81
-          },
-          {
-            "epoch": 1796417700,
-            "open": 3783.83,
-            "high": 3783.83,
-            "low": 3783.83,
-            "close": 3783.83
+            "epoch": 1796601600,
+            "open": 3809.8,
+            "high": 3812.45,
+            "low": 3807.83,
+            "close": 3809.36
+          },
+          {
+            "epoch": 1796601660,
+            "open": 3809.91,
+            "high": 3814.48,
+            "low": 3809.91,
+            "close": 3812.01
+          },
+          {
+            "epoch": 1796601720,
+            "open": 3811.93,
+            "high": 3816.81,
+            "low": 3810.55,
+            "close": 3816.81
+          },
+          {
+            "epoch": 1796601780,
+            "open": 3816.8,
+            "high": 3817.04,
+            "low": 3813.58,
+            "close": 3815.33
           }
         ],
         "M5": [
           {
-            "epoch": 1796382000,
-            "open": 3646.08,
-            "high": 3646.26,
-            "low": 3644.67,
-            "close": 3645.31
-          },
-          {
-            "epoch": 1796382300,
-            "open": 3645.31,
-            "high": 3648.9,
-            "low": 3645.31,
-            "close": 3648.76
-          },
-          {
-            "epoch": 1796382600,
-            "open": 3648.75,
-            "high": 3650.46,
-            "low": 3648.57,
-            "close": 3649.23
-          },
-          {
-            "epoch": 1796382900,
-            "open": 3649.2,
-            "high": 3651.29,
-            "low": 3648.83,
-            "close": 3650.63
-          },
-          {
-            "epoch": 1796383200,
-            "open": 3650.63,
-            "high": 3654.2,
-            "low": 3650.63,
-            "close": 3653.84
-          },
-          {
-            "epoch": 1796383500,
-            "open": 3653.84,
-            "high": 3654.33,
-            "low": 3651.06,
-            "close": 3653.3
-          },
-          {
-            "epoch": 1796383800,
-            "open": 3653.31,
-            "high": 3656.45,
-            "low": 3652.85,
-            "close": 3656.34
-          },
-          {
-            "epoch": 1796384100,
-            "open": 3656.36,
-            "high": 3656.7,
-            "low": 3653.41,
-            "close": 3656.03
-          },
-          {
-            "epoch": 1796384400,
-            "open": 3656.03,
-            "high": 3658.43,
-            "low": 3655.45,
-            "close": 3656.44
-          },
-          {
-            "epoch": 1796384700,
-            "open": 3656.44,
-            "high": 3657.33,
-            "low": 3654.09,
-            "close": 3655.57
-          },
-          {
-            "epoch": 1796385000,
-            "open": 3655.59,
-            "high": 3657.35,
-            "low": 3654.59,
-            "close": 3656.62
-          },
-          {
-            "epoch": 1796385300,
-            "open": 3656.63,
-            "high": 3657.45,
-            "low": 3654.86,
-            "close": 3655.81
-          },
-          {
-            "epoch": 1796385600,
-            "open": 3655.87,
-            "high": 3658.41,
-            "low": 3655.77,
-            "close": 3657.53
-          },
-          {
-            "epoch": 1796385900,
-            "open": 3657.53,
-            "high": 3658.11,
-            "low": 3654.02,
-            "close": 3654.41
-          },
-          {
-            "epoch": 1796386200,
-            "open": 3654.45,
-            "high": 3655.18,
-            "low": 3650.65,
-            "close": 3650.65
-          },
-          {
-            "epoch": 1796386500,
-            "open": 3650.56,
-            "high": 3652.73,
-            "low": 3649.24,
-            "close": 3649.89
-          },
-          {
-            "epoch": 1796386800,
-            "open": 3649.88,
-            "high": 3650.55,
-            "low": 3646.26,
-            "close": 3646.27
-          },
-          {
-            "epoch": 1796387100,
-            "open": 3646.22,
-            "high": 3646.83,
-            "low": 3643.86,
-            "close": 3646.04
-          },
-          {
-            "epoch": 1796387400,
-            "open": 3646.01,
-            "high": 3649.26,
-            "low": 3644.86,
-            "close": 3649.26
-          },
-          {
-            "epoch": 1796387700,
-            "open": 3648.98,
-            "high": 3650.69,
-            "low": 3646.73,
-            "close": 3648.99
-          },
-          {
-            "epoch": 1796388000,
-            "open": 3648.88,
-            "high": 3650.93,
-            "low": 3648.71,
-            "close": 3649.27
-          },
-          {
-            "epoch": 1796388300,
-            "open": 3649.23,
-            "high": 3651.36,
-            "low": 3647.6,
-            "close": 3650.97
-          },
-          {
-            "epoch": 1796388600,
-            "open": 3650.96,
-            "high": 3652.89,
-            "low": 3650.15,
-            "close": 3652.78
-          },
-          {
-            "epoch": 1796388900,
-            "open": 3653.21,
-            "high": 3653.21,
-            "low": 3648.29,
-            "close": 3649.14
-          },
-          {
-            "epoch": 1796389200,
-            "open": 3649.1,
-            "high": 3649.85,
-            "low": 3639.35,
-            "close": 3640.78
-          },
-          {
-            "epoch": 1796389500,
-            "open": 3640.8,
-            "high": 3642.93,
-            "low": 3634.41,
-            "close": 3635.46
-          },
-          {
-            "epoch": 1796389800,
-            "open": 3635.58,
-            "high": 3637.32,
-            "low": 3631.3,
-            "close": 3633.17
-          },
-          {
-            "epoch": 1796390100,
-            "open": 3633.16,
-            "high": 3639.32,
-            "low": 3632.68,
-            "close": 3639.26
-          },
-          {
-            "epoch": 1796390400,
-            "open": 3639.18,
-            "high": 3640.51,
-            "low": 3633.73,
-            "close": 3639.38
-          },
-          {
-            "epoch": 1796390700,
-            "open": 3639.27,
-            "high": 3640.14,
-            "low": 3634.39,
-            "close": 3639.03
-          },
-          {
-            "epoch": 1796391000,
-            "open": 3639.1,
-            "high": 3706.12,
-            "low": 3638.2,
-            "close": 3705.03
-          },
-          {
-            "epoch": 1796391300,
-            "open": 3705.52,
-            "high": 3710.36,
-            "low": 3690.94,
-            "close": 3704.58
-          },
-          {
-            "epoch": 1796391600,
-            "open": 3703.8,
-            "high": 3713.54,
-            "low": 3698.93,
-            "close": 3710.12
-          },
-          {
-            "epoch": 1796391900,
-            "open": 3710.3,
-            "high": 3711.52,
-            "low": 3699.34,
-            "close": 3705.62
-          },
-          {
-            "epoch": 1796392200,
-            "open": 3705.69,
-            "high": 3714.61,
-            "low": 3701.88,
-            "close": 3708.9
-          },
-          {
-            "epoch": 1796392500,
-            "open": 3709.11,
-            "high": 3715.05,
-            "low": 3706.54,
-            "close": 3709.03
-          },
-          {
-            "epoch": 1796392800,
-            "open": 3708.5,
-            "high": 3716.03,
-            "low": 3706.45,
+            "epoch": 1796393096,
+            "open": 3711.15,
+            "high": 3712.53,
+            "low": 3711.15,
             "close": 3712.53
           },
           {
@@ -29906,766 +27582,10 @@
         ],
         "M15": [
           {
-            "epoch": 1796306400,
-            "open": 3749.77,
-            "high": 3753.81,
-            "low": 3735.62,
-            "close": 3741.97
-          },
-          {
-            "epoch": 1796307300,
-            "open": 3741.76,
-            "high": 3751.69,
-            "low": 3738.55,
-            "close": 3751.68
-          },
-          {
-            "epoch": 1796308200,
-            "open": 3751.11,
-            "high": 3769.95,
-            "low": 3747.64,
-            "close": 3757.68
-          },
-          {
-            "epoch": 1796309100,
-            "open": 3757.81,
-            "high": 3766.76,
-            "low": 3753.19,
-            "close": 3762.35
-          },
-          {
-            "epoch": 1796310000,
-            "open": 3762.4,
-            "high": 3771.74,
-            "low": 3757.21,
-            "close": 3768.39
-          },
-          {
-            "epoch": 1796310900,
-            "open": 3768.14,
-            "high": 3770.45,
-            "low": 3756.21,
-            "close": 3762.45
-          },
-          {
-            "epoch": 1796311800,
-            "open": 3762.46,
-            "high": 3768.57,
-            "low": 3755.02,
-            "close": 3763.89
-          },
-          {
-            "epoch": 1796312700,
-            "open": 3763.72,
-            "high": 3764.6,
-            "low": 3749.9,
-            "close": 3750.35
-          },
-          {
-            "epoch": 1796313600,
-            "open": 3749.87,
-            "high": 3767.98,
-            "low": 3749.86,
-            "close": 3759.08
-          },
-          {
-            "epoch": 1796314500,
-            "open": 3758.85,
-            "high": 3762.2,
-            "low": 3748.98,
-            "close": 3751.52
-          },
-          {
-            "epoch": 1796315400,
-            "open": 3751.72,
-            "high": 3752.06,
-            "low": 3741.25,
-            "close": 3742.38
-          },
-          {
-            "epoch": 1796316300,
-            "open": 3742.23,
-            "high": 3746.67,
-            "low": 3737.62,
-            "close": 3738.79
-          },
-          {
-            "epoch": 1796317200,
-            "open": 3738.75,
-            "high": 3745.05,
-            "low": 3738.32,
-            "close": 3744.8
-          },
-          {
-            "epoch": 1796318100,
-            "open": 3744.78,
-            "high": 3745.09,
-            "low": 3741.5,
-            "close": 3742.57
-          },
-          {
-            "epoch": 1796319000,
-            "open": 3742.58,
-            "high": 3749.11,
-            "low": 3741.21,
-            "close": 3748.1
-          },
-          {
-            "epoch": 1796319900,
-            "open": 3748.47,
-            "high": 3752.07,
-            "low": 3745.39,
-            "close": 3751.36
-          },
-          {
-            "epoch": 1796320800,
-            "open": 3751.34,
-            "high": 3752.35,
-            "low": 3742.59,
-            "close": 3743.18
-          },
-          {
-            "epoch": 1796321700,
-            "open": 3743.48,
-            "high": 3748.57,
-            "low": 3739.08,
-            "close": 3746.33
-          },
-          {
-            "epoch": 1796322600,
-            "open": 3746.5,
-            "high": 3755.16,
-            "low": 3746.5,
-            "close": 3753.72
-          },
-          {
-            "epoch": 1796323500,
-            "open": 3753.93,
-            "high": 3757.28,
-            "low": 3751.19,
-            "close": 3756
-          },
-          {
-            "epoch": 1796324400,
-            "open": 3755.92,
-            "high": 3764.12,
-            "low": 3754.36,
-            "close": 3760.08
-          },
-          {
-            "epoch": 1796325300,
-            "open": 3760.45,
-            "high": 3761.57,
-            "low": 3754.93,
-            "close": 3755.68
-          },
-          {
-            "epoch": 1796326200,
-            "open": 3755.68,
-            "high": 3762.78,
-            "low": 3754.29,
-            "close": 3762.63
-          },
-          {
-            "epoch": 1796327100,
-            "open": 3762.59,
-            "high": 3766.27,
-            "low": 3755.93,
-            "close": 3756.95
-          },
-          {
-            "epoch": 1796328000,
-            "open": 3756.96,
-            "high": 3761.49,
-            "low": 3753.44,
-            "close": 3755.14
-          },
-          {
-            "epoch": 1796328900,
-            "open": 3754.99,
-            "high": 3758.65,
-            "low": 3748.11,
-            "close": 3748.88
-          },
-          {
-            "epoch": 1796329800,
-            "open": 3748.89,
-            "high": 3750.89,
-            "low": 3748.01,
-            "close": 3748.81
-          },
-          {
-            "epoch": 1796330700,
-            "open": 3748.91,
-            "high": 3749.44,
-            "low": 3740.06,
-            "close": 3743.08
-          },
-          {
-            "epoch": 1796331600,
-            "open": 3743.28,
-            "high": 3744.4,
-            "low": 3738.14,
-            "close": 3738.14
-          },
-          {
-            "epoch": 1796332500,
-            "open": 3738.13,
-            "high": 3739.94,
-            "low": 3737.35,
-            "close": 3739.5
-          },
-          {
-            "epoch": 1796333400,
-            "open": 3739.47,
-            "high": 3740.05,
-            "low": 3730.16,
-            "close": 3730.79
-          },
-          {
-            "epoch": 1796334300,
-            "open": 3730.79,
-            "high": 3734.33,
-            "low": 3730.79,
-            "close": 3733.65
-          },
-          {
-            "epoch": 1796338800,
-            "open": 3735.9,
-            "high": 3736.62,
-            "low": 3726.47,
-            "close": 3730.22
-          },
-          {
-            "epoch": 1796339700,
-            "open": 3730.23,
-            "high": 3733.01,
-            "low": 3727.97,
-            "close": 3732.84
-          },
-          {
-            "epoch": 1796340600,
-            "open": 3732.91,
-            "high": 3733,
-            "low": 3726.55,
-            "close": 3727.61
-          },
-          {
-            "epoch": 1796341500,
-            "open": 3727.61,
-            "high": 3734.8,
-            "low": 3727.58,
-            "close": 3728.4
-          },
-          {
-            "epoch": 1796342400,
-            "open": 3728.4,
-            "high": 3739.56,
-            "low": 3728.17,
-            "close": 3738.04
-          },
-          {
-            "epoch": 1796343300,
-            "open": 3738.05,
-            "high": 3741.34,
-            "low": 3731.16,
-            "close": 3734.95
-          },
-          {
-            "epoch": 1796344200,
-            "open": 3734.95,
-            "high": 3739.69,
-            "low": 3734.47,
-            "close": 3735.87
-          },
-          {
-            "epoch": 1796345100,
-            "open": 3735.84,
-            "high": 3743.66,
-            "low": 3735.02,
-            "close": 3741.99
-          },
-          {
-            "epoch": 1796346000,
-            "open": 3741.93,
-            "high": 3754.19,
-            "low": 3740.36,
-            "close": 3740.58
-          },
-          {
-            "epoch": 1796346900,
-            "open": 3740.48,
-            "high": 3746.84,
-            "low": 3732.44,
-            "close": 3744.52
-          },
-          {
-            "epoch": 1796347800,
-            "open": 3744.46,
-            "high": 3745.42,
-            "low": 3733.48,
-            "close": 3734.3
-          },
-          {
-            "epoch": 1796348700,
-            "open": 3734.71,
-            "high": 3734.71,
-            "low": 3727.67,
-            "close": 3733.81
-          },
-          {
-            "epoch": 1796349600,
-            "open": 3733.88,
-            "high": 3734.91,
-            "low": 3722.52,
-            "close": 3725.83
-          },
-          {
-            "epoch": 1796350500,
-            "open": 3726.75,
-            "high": 3729.16,
-            "low": 3720.8,
-            "close": 3721.72
-          },
-          {
-            "epoch": 1796351400,
-            "open": 3721.65,
-            "high": 3725.14,
-            "low": 3706.9,
-            "close": 3707.47
-          },
-          {
-            "epoch": 1796352300,
-            "open": 3707.35,
-            "high": 3710.95,
-            "low": 3697.9,
-            "close": 3698.24
-          },
-          {
-            "epoch": 1796353200,
-            "open": 3698.11,
-            "high": 3703.68,
-            "low": 3694.49,
-            "close": 3703.04
-          },
-          {
-            "epoch": 1796354100,
-            "open": 3703.11,
-            "high": 3703.14,
-            "low": 3689.65,
-            "close": 3695.19
-          },
-          {
-            "epoch": 1796355000,
-            "open": 3695.59,
-            "high": 3698.54,
-            "low": 3689.51,
-            "close": 3693.09
-          },
-          {
-            "epoch": 1796355900,
-            "open": 3693.04,
-            "high": 3693.06,
-            "low": 3688.26,
-            "close": 3690.45
-          },
-          {
-            "epoch": 1796356800,
-            "open": 3690.54,
-            "high": 3691.23,
-            "low": 3688.82,
-            "close": 3689.84
-          },
-          {
-            "epoch": 1796357700,
-            "open": 3689.9,
-            "high": 3691.47,
-            "low": 3685.29,
-            "close": 3691.14
-          },
-          {
-            "epoch": 1796358600,
-            "open": 3691.12,
-            "high": 3691.69,
-            "low": 3682.73,
-            "close": 3684.78
-          },
-          {
-            "epoch": 1796359500,
-            "open": 3684.88,
-            "high": 3684.88,
-            "low": 3673.41,
-            "close": 3673.71
-          },
-          {
-            "epoch": 1796360400,
-            "open": 3673.65,
-            "high": 3675.93,
-            "low": 3668.83,
-            "close": 3670.56
-          },
-          {
-            "epoch": 1796361300,
-            "open": 3670.53,
-            "high": 3671.08,
-            "low": 3665.66,
-            "close": 3665.73
-          },
-          {
-            "epoch": 1796362200,
-            "open": 3665.75,
-            "high": 3666.72,
-            "low": 3645.58,
-            "close": 3651.7
-          },
-          {
-            "epoch": 1796363100,
-            "open": 3651.9,
-            "high": 3654.8,
-            "low": 3644.12,
-            "close": 3645.77
-          },
-          {
-            "epoch": 1796364000,
-            "open": 3645.3,
-            "high": 3650.58,
-            "low": 3642.12,
-            "close": 3650.26
-          },
-          {
-            "epoch": 1796364900,
-            "open": 3650.29,
-            "high": 3652.6,
-            "low": 3643.85,
-            "close": 3645.05
-          },
-          {
-            "epoch": 1796365800,
-            "open": 3645.19,
-            "high": 3653.29,
-            "low": 3642.66,
-            "close": 3648.92
-          },
-          {
-            "epoch": 1796366700,
-            "open": 3648.88,
-            "high": 3650.3,
-            "low": 3645.61,
-            "close": 3646.24
-          },
-          {
-            "epoch": 1796367600,
-            "open": 3646.4,
-            "high": 3646.4,
-            "low": 3633.2,
-            "close": 3639.74
-          },
-          {
-            "epoch": 1796368500,
-            "open": 3639.74,
-            "high": 3643.01,
-            "low": 3637.41,
-            "close": 3640.61
-          },
-          {
-            "epoch": 1796369400,
-            "open": 3640.55,
-            "high": 3642.84,
-            "low": 3634.72,
-            "close": 3634.72
-          },
-          {
-            "epoch": 1796370300,
-            "open": 3634.85,
-            "high": 3635.94,
-            "low": 3630.94,
-            "close": 3631.24
-          },
-          {
-            "epoch": 1796371200,
-            "open": 3631.34,
-            "high": 3643.53,
-            "low": 3630.82,
-            "close": 3638.01
-          },
-          {
-            "epoch": 1796372100,
-            "open": 3638,
-            "high": 3646.77,
-            "low": 3638,
-            "close": 3643.38
-          },
-          {
-            "epoch": 1796373000,
-            "open": 3643.42,
-            "high": 3650.29,
-            "low": 3643.42,
-            "close": 3647.63
-          },
-          {
-            "epoch": 1796373900,
-            "open": 3647.59,
-            "high": 3647.93,
-            "low": 3634.91,
-            "close": 3641.8
-          },
-          {
-            "epoch": 1796374800,
-            "open": 3641.73,
-            "high": 3644.06,
-            "low": 3635.77,
-            "close": 3636.95
-          },
-          {
-            "epoch": 1796375700,
-            "open": 3636.76,
-            "high": 3638.83,
-            "low": 3634.19,
-            "close": 3634.31
-          },
-          {
-            "epoch": 1796376600,
-            "open": 3634.39,
-            "high": 3641.31,
-            "low": 3634.39,
-            "close": 3639.58
-          },
-          {
-            "epoch": 1796377500,
-            "open": 3639.59,
-            "high": 3641.93,
-            "low": 3637.4,
-            "close": 3640.78
-          },
-          {
-            "epoch": 1796378400,
-            "open": 3640.86,
-            "high": 3642.24,
-            "low": 3635.96,
-            "close": 3640.35
-          },
-          {
-            "epoch": 1796379300,
-            "open": 3640.2,
-            "high": 3645.15,
-            "low": 3639.19,
-            "close": 3644.24
-          },
-          {
-            "epoch": 1796380200,
-            "open": 3644.34,
-            "high": 3647.02,
-            "low": 3640.83,
-            "close": 3643.82
-          },
-          {
-            "epoch": 1796381100,
-            "open": 3643.81,
-            "high": 3646.61,
-            "low": 3642.4,
-            "close": 3646.05
-          },
-          {
-            "epoch": 1796382000,
-            "open": 3646.08,
-            "high": 3650.46,
-            "low": 3644.67,
-            "close": 3649.23
-          },
-          {
-            "epoch": 1796382900,
-            "open": 3649.2,
-            "high": 3654.33,
-            "low": 3648.83,
-            "close": 3653.3
-          },
-          {
-            "epoch": 1796383800,
-            "open": 3653.31,
-            "high": 3658.43,
-            "low": 3652.85,
-            "close": 3656.44
-          },
-          {
-            "epoch": 1796384700,
-            "open": 3656.44,
-            "high": 3657.45,
-            "low": 3654.09,
-            "close": 3655.81
-          },
-          {
-            "epoch": 1796385600,
-            "open": 3655.87,
-            "high": 3658.41,
-            "low": 3650.65,
-            "close": 3650.65
-          },
-          {
-            "epoch": 1796386500,
-            "open": 3650.56,
-            "high": 3652.73,
-            "low": 3643.86,
-            "close": 3646.04
-          },
-          {
-            "epoch": 1796387400,
-            "open": 3646.01,
-            "high": 3650.93,
-            "low": 3644.86,
-            "close": 3649.27
-          },
-          {
-            "epoch": 1796388300,
-            "open": 3649.23,
-            "high": 3653.21,
-            "low": 3647.6,
-            "close": 3649.14
-          },
-          {
-            "epoch": 1796389200,
-            "open": 3649.1,
-            "high": 3649.85,
-            "low": 3631.3,
-            "close": 3633.17
-          },
-          {
-            "epoch": 1796390100,
-            "open": 3633.16,
-            "high": 3640.51,
-            "low": 3632.68,
-            "close": 3639.03
-          },
-          {
-            "epoch": 1796391000,
-            "open": 3639.1,
-            "high": 3713.54,
-            "low": 3638.2,
-            "close": 3710.12
-          },
-          {
-            "epoch": 1796391900,
-            "open": 3710.3,
-            "high": 3715.05,
-            "low": 3699.34,
-            "close": 3709.03
-          },
-          {
-            "epoch": 1796392800,
-            "open": 3708.5,
-            "high": 3731.27,
-            "low": 3706.45,
-            "close": 3725.42
-          },
-          {
-            "epoch": 1796393700,
-            "open": 3725.5,
-            "high": 3725.98,
-            "low": 3706.92,
-            "close": 3716.37
-          },
-          {
-            "epoch": 1796394600,
-            "open": 3716.38,
-            "high": 3735.37,
-            "low": 3716.38,
-            "close": 3727.39
-          },
-          {
-            "epoch": 1796395500,
-            "open": 3727.01,
-            "high": 3734.78,
-            "low": 3722.18,
-            "close": 3725.71
-          },
-          {
-            "epoch": 1796396400,
-            "open": 3725.51,
-            "high": 3728.93,
-            "low": 3717.5,
-            "close": 3722.63
-          },
-          {
-            "epoch": 1796397300,
-            "open": 3722.55,
-            "high": 3727.95,
-            "low": 3712.3,
-            "close": 3717.89
-          },
-          {
-            "epoch": 1796398200,
-            "open": 3717.75,
-            "high": 3733.21,
-            "low": 3717.27,
-            "close": 3730.63
-          },
-          {
-            "epoch": 1796399100,
-            "open": 3730.64,
-            "high": 3741.18,
-            "low": 3730.09,
-            "close": 3732.94
-          },
-          {
-            "epoch": 1796400000,
-            "open": 3732.92,
-            "high": 3755.61,
-            "low": 3732.89,
-            "close": 3754.43
-          },
-          {
-            "epoch": 1796400900,
-            "open": 3754.95,
-            "high": 3760.44,
-            "low": 3751.67,
-            "close": 3752.92
-          },
-          {
-            "epoch": 1796401800,
-            "open": 3752.93,
-            "high": 3755.23,
-            "low": 3748.8,
-            "close": 3750.53
-          },
-          {
-            "epoch": 1796402700,
-            "open": 3750.29,
-            "high": 3769.47,
-            "low": 3750.21,
-            "close": 3766.64
-          },
-          {
-            "epoch": 1796403600,
-            "open": 3766.57,
-            "high": 3769.38,
-            "low": 3762.91,
-            "close": 3763.83
-          },
-          {
-            "epoch": 1796404500,
-            "open": 3763.79,
-            "high": 3773.31,
-            "low": 3763.23,
-            "close": 3768.75
-          },
-          {
-            "epoch": 1796405400,
-            "open": 3768.59,
-            "high": 3769.99,
-            "low": 3760.25,
-            "close": 3764.45
-          },
-          {
-            "epoch": 1796406300,
-            "open": 3764.48,
-            "high": 3765.73,
-            "low": 3761.67,
-            "close": 3763.58
-          },
-          {
-            "epoch": 1796407200,
-            "open": 3763.49,
-            "high": 3764.72,
-            "low": 3757.75,
+            "epoch": 1796407496,
+            "open": 3759.78,
+            "high": 3762.17,
+            "low": 3758.18,
             "close": 3759.44
           },
           {
@@ -30752,15 +27672,15 @@
         "scanStatus": "success",
         "timeframes": {
           "M1": {
-            "candles": 300,
+            "candles": 4,
             "status": "ok"
           },
           "M5": {
-            "candles": 120,
+            "candles": 84,
             "status": "ok"
           },
           "M15": {
-            "candles": 120,
+            "candles": 12,
             "status": "ok"
           }
         },
@@ -30825,41 +27745,6 @@
       "marketName": "Volatility 10 (1s) Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 9718.59,
-            "high": 9718.87,
-            "low": 9717.52,
-            "close": 9717.81
-          },
-          {
-            "epoch": 1796583660,
-            "open": 9717.76,
-            "high": 9718.4,
-            "low": 9716.02,
-            "close": 9716.02
-          },
-          {
-            "epoch": 1796583720,
-            "open": 9716.14,
-            "high": 9716.14,
-            "low": 9714.97,
-            "close": 9715.04
-          },
-          {
-            "epoch": 1796583780,
-            "open": 9715.02,
-            "high": 9716.22,
-            "low": 9714.37,
-            "close": 9715.37
-          },
-          {
-            "epoch": 1796583840,
-            "open": 9715.44,
-            "high": 9715.76,
-            "low": 9713.36,
-            "close": 9713.46
-          },
           {
             "epoch": 1796583900,
             "open": 9713.38,
@@ -32917,16 +29802,44 @@
             "high": 9755.09,
             "low": 9753.18,
             "close": 9754.31
+          },
+          {
+            "epoch": 1796601540,
+            "open": 9754.46,
+            "high": 9755.48,
+            "low": 9752.79,
+            "close": 9753.03
+          },
+          {
+            "epoch": 1796601600,
+            "open": 9753.26,
+            "high": 9754.77,
+            "low": 9753.26,
+            "close": 9753.79
+          },
+          {
+            "epoch": 1796601660,
+            "open": 9753.65,
+            "high": 9755.95,
+            "low": 9753.65,
+            "close": 9755.64
+          },
+          {
+            "epoch": 1796601720,
+            "open": 9755.95,
+            "high": 9756.78,
+            "low": 9755.17,
+            "close": 9756.19
+          },
+          {
+            "epoch": 1796601780,
+            "open": 9756.36,
+            "high": 9756.96,
+            "low": 9755.46,
+            "close": 9755.9
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 9709.51,
-            "high": 9710.72,
-            "low": 9708.52,
-            "close": 9708.94
-          },
           {
             "epoch": 1796565900,
             "open": 9708.84,
@@ -33752,16 +30665,16 @@
             "high": 9759.77,
             "low": 9754.03,
             "close": 9755.93
+          },
+          {
+            "epoch": 1796601300,
+            "open": 9755.89,
+            "high": 9756.87,
+            "low": 9752.79,
+            "close": 9753.03
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 9724.86,
-            "high": 9724.94,
-            "low": 9714.32,
-            "close": 9714.38
-          },
           {
             "epoch": 1796494500,
             "open": 9714.16,
@@ -34587,6 +31500,13 @@
             "high": 9769.73,
             "low": 9759.44,
             "close": 9761.82
+          },
+          {
+            "epoch": 1796600700,
+            "open": 9761.68,
+            "high": 9764,
+            "low": 9752.79,
+            "close": 9753.03
           }
         ]
       },
@@ -34668,41 +31588,6 @@
       "marketName": "Volatility 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 498.4,
-            "high": 499.14,
-            "low": 498.14,
-            "close": 498.6
-          },
-          {
-            "epoch": 1796583660,
-            "open": 498.47,
-            "high": 498.99,
-            "low": 498.45,
-            "close": 498.86
-          },
-          {
-            "epoch": 1796583720,
-            "open": 498.76,
-            "high": 498.82,
-            "low": 498.08,
-            "close": 498.37
-          },
-          {
-            "epoch": 1796583780,
-            "open": 498.26,
-            "high": 498.78,
-            "low": 498.02,
-            "close": 498.25
-          },
-          {
-            "epoch": 1796583840,
-            "open": 498.19,
-            "high": 499.22,
-            "low": 498.19,
-            "close": 498.89
-          },
           {
             "epoch": 1796583900,
             "open": 498.87,
@@ -36760,16 +33645,44 @@
             "high": 508,
             "low": 507.31,
             "close": 507.48
+          },
+          {
+            "epoch": 1796601540,
+            "open": 507.54,
+            "high": 508.92,
+            "low": 507.17,
+            "close": 508.31
+          },
+          {
+            "epoch": 1796601600,
+            "open": 508.4,
+            "high": 508.4,
+            "low": 507.78,
+            "close": 508.26
+          },
+          {
+            "epoch": 1796601660,
+            "open": 508.27,
+            "high": 508.27,
+            "low": 507.56,
+            "close": 507.96
+          },
+          {
+            "epoch": 1796601720,
+            "open": 507.91,
+            "high": 508.13,
+            "low": 507.28,
+            "close": 507.96
+          },
+          {
+            "epoch": 1796601780,
+            "open": 507.88,
+            "high": 508.33,
+            "low": 507.77,
+            "close": 508.18
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 508.35,
-            "high": 511.1,
-            "low": 508.15,
-            "close": 510.7
-          },
           {
             "epoch": 1796565900,
             "open": 510.65,
@@ -37595,16 +34508,16 @@
             "high": 508.04,
             "low": 505.28,
             "close": 508.04
+          },
+          {
+            "epoch": 1796601300,
+            "open": 507.88,
+            "high": 508.92,
+            "low": 507.17,
+            "close": 508.31
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 448.82,
-            "high": 449.74,
-            "low": 445.62,
-            "close": 446.49
-          },
           {
             "epoch": 1796494500,
             "open": 446.51,
@@ -38430,6 +35343,13 @@
             "high": 507.85,
             "low": 503.2,
             "close": 504.94
+          },
+          {
+            "epoch": 1796600700,
+            "open": 504.91,
+            "high": 508.92,
+            "low": 504.39,
+            "close": 508.31
           }
         ]
       },
@@ -38511,41 +35431,6 @@
       "marketName": "Jump 25 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 115669.44,
-            "high": 115669.44,
-            "low": 115609.76,
-            "close": 115630.19
-          },
-          {
-            "epoch": 1796583660,
-            "open": 115630.38,
-            "high": 115633.23,
-            "low": 115549.01,
-            "close": 115551.26
-          },
-          {
-            "epoch": 1796583720,
-            "open": 115559.33,
-            "high": 115610.07,
-            "low": 115557.84,
-            "close": 115564.74
-          },
-          {
-            "epoch": 1796583780,
-            "open": 115568.7,
-            "high": 115568.7,
-            "low": 115531.38,
-            "close": 115552.02
-          },
-          {
-            "epoch": 1796583840,
-            "open": 115546.76,
-            "high": 115645.62,
-            "low": 115539.33,
-            "close": 115645.62
-          },
           {
             "epoch": 1796583900,
             "open": 115647.92,
@@ -40603,16 +37488,44 @@
             "high": 116220.62,
             "low": 116162.6,
             "close": 116210.07
+          },
+          {
+            "epoch": 1796601540,
+            "open": 116213.33,
+            "high": 116215.15,
+            "low": 116161.18,
+            "close": 116167.09
+          },
+          {
+            "epoch": 1796601600,
+            "open": 116165.92,
+            "high": 116218.68,
+            "low": 116151.94,
+            "close": 116205.17
+          },
+          {
+            "epoch": 1796601660,
+            "open": 116203.19,
+            "high": 116211.41,
+            "low": 116158.53,
+            "close": 116170.16
+          },
+          {
+            "epoch": 1796601720,
+            "open": 116161.7,
+            "high": 116184.86,
+            "low": 116139.32,
+            "close": 116141.58
+          },
+          {
+            "epoch": 1796601780,
+            "open": 116133.19,
+            "high": 116149.97,
+            "low": 116116.65,
+            "close": 116146.79
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 116852.05,
-            "high": 116894.45,
-            "low": 116132.78,
-            "close": 116143.99
-          },
           {
             "epoch": 1796565900,
             "open": 116145.5,
@@ -41438,16 +38351,16 @@
             "high": 116490.38,
             "low": 116216.58,
             "close": 116225.39
+          },
+          {
+            "epoch": 1796601300,
+            "open": 116226.56,
+            "high": 116233.3,
+            "low": 116129.62,
+            "close": 116167.09
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 115058.92,
-            "high": 115244.89,
-            "low": 114976.55,
-            "close": 115226.47
-          },
           {
             "epoch": 1796494500,
             "open": 115216.07,
@@ -42273,6 +39186,13 @@
             "high": 116287.97,
             "low": 116128.31,
             "close": 116227.47
+          },
+          {
+            "epoch": 1796600700,
+            "open": 116225.64,
+            "high": 116490.38,
+            "low": 116129.62,
+            "close": 116167.09
           }
         ]
       },
@@ -42296,14 +39216,14 @@
         "strategies": {
           "M5_BREAKOUT_M1_RETEST": {
             "setupsDetected": 545,
-            "signalsGenerated": 129,
+            "signalsGenerated": 128,
             "riskRejected": 34,
             "overlapSuppressed": 39,
             "confirmationExpired": 295,
-            "targetBeforeStop": 40,
+            "targetBeforeStop": 39,
             "stopBeforeTarget": 87,
             "timeExit": 2,
-            "averageRealizedR": -0.053
+            "averageRealizedR": -0.07
           },
           "M15_M5_EMA_PULLBACK": {
             "setupsDetected": null,
@@ -42354,41 +39274,6 @@
       "marketName": "Jump 50 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583600,
-            "open": 68181.21,
-            "high": 68212.88,
-            "low": 68145.43,
-            "close": 68174.75
-          },
-          {
-            "epoch": 1796583660,
-            "open": 68182.84,
-            "high": 68263.76,
-            "low": 68182.84,
-            "close": 68228.37
-          },
-          {
-            "epoch": 1796583720,
-            "open": 68235.44,
-            "high": 68492.85,
-            "low": 68208.41,
-            "close": 68427.34
-          },
-          {
-            "epoch": 1796583780,
-            "open": 68433.06,
-            "high": 68436.34,
-            "low": 68388.11,
-            "close": 68431.68
-          },
-          {
-            "epoch": 1796583840,
-            "open": 68440.52,
-            "high": 68457.05,
-            "low": 68410.04,
-            "close": 68435.42
-          },
           {
             "epoch": 1796583900,
             "open": 68425.25,
@@ -44446,16 +41331,44 @@
             "high": 68702.55,
             "low": 68635,
             "close": 68648.52
+          },
+          {
+            "epoch": 1796601540,
+            "open": 68654.78,
+            "high": 68729.73,
+            "low": 68602.27,
+            "close": 68612.1
+          },
+          {
+            "epoch": 1796601600,
+            "open": 68609.33,
+            "high": 68621.41,
+            "low": 68524.65,
+            "close": 68524.69
+          },
+          {
+            "epoch": 1796601660,
+            "open": 68522.69,
+            "high": 68525.53,
+            "low": 68490.42,
+            "close": 68500.05
+          },
+          {
+            "epoch": 1796601720,
+            "open": 68495.82,
+            "high": 68567.52,
+            "low": 68487.36,
+            "close": 68559.66
+          },
+          {
+            "epoch": 1796601780,
+            "open": 68564.68,
+            "high": 68626.93,
+            "low": 68547.74,
+            "close": 68616.26
           }
         ],
         "M5": [
-          {
-            "epoch": 1796565600,
-            "open": 69184.77,
-            "high": 69251.58,
-            "low": 69131.52,
-            "close": 69175.64
-          },
           {
             "epoch": 1796565900,
             "open": 69167.5,
@@ -45281,16 +42194,16 @@
             "high": 68750.29,
             "low": 68589.53,
             "close": 68718.68
+          },
+          {
+            "epoch": 1796601300,
+            "open": 68712.82,
+            "high": 68761.53,
+            "low": 68602.27,
+            "close": 68612.1
           }
         ],
         "M15": [
-          {
-            "epoch": 1796493600,
-            "open": 70535.4,
-            "high": 70686.46,
-            "low": 70465.98,
-            "close": 70507.3
-          },
           {
             "epoch": 1796494500,
             "open": 70513.4,
@@ -46116,6 +43029,13 @@
             "high": 68909.12,
             "low": 68518.45,
             "close": 68522.16
+          },
+          {
+            "epoch": 1796600700,
+            "open": 68527.93,
+            "high": 68761.53,
+            "low": 68508.2,
+            "close": 68612.1
           }
         ]
       },
@@ -46197,34 +43117,6 @@
       "marketName": "Crash 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583660,
-            "open": 93649.168,
-            "high": 93653.333,
-            "low": 93649.168,
-            "close": 93653.333
-          },
-          {
-            "epoch": 1796583720,
-            "open": 93653.379,
-            "high": 93657.603,
-            "low": 93653.379,
-            "close": 93657.603
-          },
-          {
-            "epoch": 1796583780,
-            "open": 93657.671,
-            "high": 93662.097,
-            "low": 93657.671,
-            "close": 93662.097
-          },
-          {
-            "epoch": 1796583840,
-            "open": 93662.237,
-            "high": 93666.308,
-            "low": 93655.141,
-            "close": 93655.277
-          },
           {
             "epoch": 1796583900,
             "open": 93655.323,
@@ -48282,6 +45174,41 @@
             "high": 93799.325,
             "low": 93795.646,
             "close": 93799.325
+          },
+          {
+            "epoch": 1796601540,
+            "open": 93799.381,
+            "high": 93802.583,
+            "low": 93793.767,
+            "close": 93794.802
+          },
+          {
+            "epoch": 1796601600,
+            "open": 93794.856,
+            "high": 93798.332,
+            "low": 93794.856,
+            "close": 93798.332
+          },
+          {
+            "epoch": 1796601660,
+            "open": 93798.382,
+            "high": 93801.278,
+            "low": 93789.477,
+            "close": 93789.681
+          },
+          {
+            "epoch": 1796601720,
+            "open": 93789.735,
+            "high": 93794.23,
+            "low": 93789.735,
+            "close": 93794.23
+          },
+          {
+            "epoch": 1796601780,
+            "open": 93794.312,
+            "high": 93797.617,
+            "low": 93794.312,
+            "close": 93797.617
           }
         ],
         "M5": [
@@ -49110,6 +46037,13 @@
             "high": 93802.133,
             "low": 93790.201,
             "close": 93796.412
+          },
+          {
+            "epoch": 1796601300,
+            "open": 93796.47,
+            "high": 93802.583,
+            "low": 93786.694,
+            "close": 93794.802
           }
         ],
         "M15": [
@@ -49938,6 +46872,13 @@
             "high": 93849.141,
             "low": 93786.84,
             "close": 93787.46
+          },
+          {
+            "epoch": 1796600700,
+            "open": 93787.582,
+            "high": 93802.583,
+            "low": 93784.042,
+            "close": 93794.802
           }
         ]
       },
@@ -49946,15 +46887,15 @@
         "scanStatus": "success",
         "timeframes": {
           "M1": {
-            "candles": 298,
+            "candles": 299,
             "status": "ok"
           },
           "M5": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           },
           "M15": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           }
         },
@@ -50019,34 +46960,6 @@
       "marketName": "Boom 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583660,
-            "open": 96809.27,
-            "high": 96809.27,
-            "low": 96805.2,
-            "close": 96805.2
-          },
-          {
-            "epoch": 1796583720,
-            "open": 96805.127,
-            "high": 96805.127,
-            "low": 96801.16,
-            "close": 96801.16
-          },
-          {
-            "epoch": 1796583780,
-            "open": 96800.994,
-            "high": 96800.994,
-            "low": 96796.162,
-            "close": 96796.162
-          },
-          {
-            "epoch": 1796583840,
-            "open": 96796.061,
-            "high": 96796.061,
-            "low": 96792.301,
-            "close": 96792.301
-          },
           {
             "epoch": 1796583900,
             "open": 96792.118,
@@ -52104,6 +49017,41 @@
             "high": 96800.496,
             "low": 96796.287,
             "close": 96796.287
+          },
+          {
+            "epoch": 1796601540,
+            "open": 96796.189,
+            "high": 96809.219,
+            "low": 96794.947,
+            "close": 96806.398
+          },
+          {
+            "epoch": 1796601600,
+            "open": 96806.213,
+            "high": 96830.038,
+            "low": 96804.314,
+            "close": 96828.868
+          },
+          {
+            "epoch": 1796601660,
+            "open": 96828.832,
+            "high": 96828.832,
+            "low": 96824.703,
+            "close": 96824.703
+          },
+          {
+            "epoch": 1796601720,
+            "open": 96824.701,
+            "high": 96824.701,
+            "low": 96820.537,
+            "close": 96821.848
+          },
+          {
+            "epoch": 1796601780,
+            "open": 96821.812,
+            "high": 96821.812,
+            "low": 96816.962,
+            "close": 96816.962
           }
         ],
         "M5": [
@@ -52932,6 +49880,13 @@
             "high": 96806.472,
             "low": 96793.793,
             "close": 96793.962
+          },
+          {
+            "epoch": 1796601300,
+            "open": 96793.931,
+            "high": 96809.219,
+            "low": 96788.281,
+            "close": 96806.398
           }
         ],
         "M15": [
@@ -53760,6 +50715,13 @@
             "high": 96818.883,
             "low": 96745.095,
             "close": 96805.644
+          },
+          {
+            "epoch": 1796600700,
+            "open": 96805.568,
+            "high": 96817.273,
+            "low": 96788.281,
+            "close": 96806.398
           }
         ]
       },
@@ -53768,15 +50730,15 @@
         "scanStatus": "success",
         "timeframes": {
           "M1": {
-            "candles": 298,
+            "candles": 299,
             "status": "ok"
           },
           "M5": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           },
           "M15": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           }
         },
@@ -53841,34 +50803,6 @@
       "marketName": "Range Break 100 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583660,
-            "open": 49257,
-            "high": 49258,
-            "low": 49249,
-            "close": 49250
-          },
-          {
-            "epoch": 1796583720,
-            "open": 49249,
-            "high": 49252,
-            "low": 49239,
-            "close": 49244
-          },
-          {
-            "epoch": 1796583780,
-            "open": 49243,
-            "high": 49250,
-            "low": 49242,
-            "close": 49246
-          },
-          {
-            "epoch": 1796583840,
-            "open": 49245,
-            "high": 49252,
-            "low": 49245,
-            "close": 49252
-          },
           {
             "epoch": 1796583900,
             "open": 49251,
@@ -55926,6 +52860,41 @@
             "high": 49079,
             "low": 49065,
             "close": 49078
+          },
+          {
+            "epoch": 1796601540,
+            "open": 49079,
+            "high": 49081,
+            "low": 49070,
+            "close": 49070
+          },
+          {
+            "epoch": 1796601600,
+            "open": 49071,
+            "high": 49078,
+            "low": 49068,
+            "close": 49076
+          },
+          {
+            "epoch": 1796601660,
+            "open": 49077,
+            "high": 49080,
+            "low": 49067,
+            "close": 49068
+          },
+          {
+            "epoch": 1796601720,
+            "open": 49069,
+            "high": 49072,
+            "low": 49066,
+            "close": 49066
+          },
+          {
+            "epoch": 1796601780,
+            "open": 49067,
+            "high": 49069,
+            "low": 49062,
+            "close": 49066
           }
         ],
         "M5": [
@@ -56754,6 +53723,13 @@
             "high": 49071,
             "low": 49049,
             "close": 49052
+          },
+          {
+            "epoch": 1796601300,
+            "open": 49051,
+            "high": 49081,
+            "low": 49049,
+            "close": 49070
           }
         ],
         "M15": [
@@ -57582,23 +54558,75 @@
             "high": 49081,
             "low": 49049,
             "close": 49062
+          },
+          {
+            "epoch": 1796600700,
+            "open": 49063,
+            "high": 49081,
+            "low": 49049,
+            "close": 49070
           }
         ]
       },
       "errors": [],
+      "newStrategyObservations": 1,
+      "regimeFilterDecisions": [
+        {
+          "signalId": "RB100-M15_M5_PULLBACK-1796601000",
+          "strategyId": "M15_M5_EMA_PULLBACK",
+          "direction": "SELL",
+          "entryTimeframe": "M5",
+          "decision": "passed",
+          "reason": "market_regime_pass",
+          "passed": true,
+          "adx": 32.112206679011315,
+          "emaSeparationAtr": 0.6929607596389808,
+          "marketDirection": "SELL",
+          "checks": [
+            {
+              "name": "data_quality",
+              "passed": true
+            },
+            {
+              "name": "adx_trend_strength",
+              "passed": true,
+              "threshold": 22
+            },
+            {
+              "name": "sideways_market",
+              "passed": true,
+              "adxFloor": 18,
+              "minEmaAtr": 0.1
+            },
+            {
+              "name": "m15_direction",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "candidateDecisions": [
+        {
+          "signalId": "RB100-M15_M5_PULLBACK-1796601000",
+          "strategyId": "M15_M5_EMA_PULLBACK",
+          "decision": "accepted",
+          "reason": null,
+          "regimeFilterApplied": true
+        }
+      ],
       "diagnostics": {
         "scanStatus": "success",
         "timeframes": {
           "M1": {
-            "candles": 298,
+            "candles": 299,
             "status": "ok"
           },
           "M5": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           },
           "M15": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           }
         },
@@ -57616,7 +54644,7 @@
           },
           "M15_M5_EMA_PULLBACK": {
             "setupsDetected": null,
-            "signalsGenerated": 9,
+            "signalsGenerated": 10,
             "riskRejected": 0,
             "overlapSuppressed": 0,
             "confirmationExpired": 0,
@@ -57638,23 +54666,23 @@
           }
         },
         "signalPipeline": {
-          "newStrategyObservations": 0,
-          "eligibleCandidates": 0,
-          "deliveryCandidates": 0,
-          "telegramSentThisCycle": 0,
+          "newStrategyObservations": 1,
+          "eligibleCandidates": 1,
+          "deliveryCandidates": 1,
+          "telegramSentThisCycle": 1,
           "telegramFailedThisCycle": 0
         },
         "candidateDecisions": {
-          "accepted": 0,
+          "accepted": 1,
           "rejected": 0,
           "rejectionReasons": {}
         },
         "telegram": {
-          "tracked": 5,
-          "sent": 5,
+          "tracked": 6,
+          "sent": 6,
           "failed": 0,
           "pending": 0,
-          "lastSentAt": "2026-12-05T21:14:58.370Z"
+          "lastSentAt": "2026-12-07T00:05:01.304Z"
         }
       }
     },
@@ -57663,34 +54691,6 @@
       "marketName": "Range Break 200 Index",
       "timeframes": {
         "M1": [
-          {
-            "epoch": 1796583660,
-            "open": 74258,
-            "high": 74281,
-            "low": 74257,
-            "close": 74281
-          },
-          {
-            "epoch": 1796583720,
-            "open": 74280,
-            "high": 74288,
-            "low": 74278,
-            "close": 74281
-          },
-          {
-            "epoch": 1796583780,
-            "open": 74280,
-            "high": 74280,
-            "low": 74265,
-            "close": 74273
-          },
-          {
-            "epoch": 1796583840,
-            "open": 74272,
-            "high": 74281,
-            "low": 74272,
-            "close": 74281
-          },
           {
             "epoch": 1796583900,
             "open": 74282,
@@ -59748,6 +56748,41 @@
             "high": 73922,
             "low": 73913,
             "close": 73921
+          },
+          {
+            "epoch": 1796601540,
+            "open": 73920,
+            "high": 73924,
+            "low": 73918,
+            "close": 73919
+          },
+          {
+            "epoch": 1796601600,
+            "open": 73920,
+            "high": 73921,
+            "low": 73909,
+            "close": 73913
+          },
+          {
+            "epoch": 1796601660,
+            "open": 73914,
+            "high": 73927,
+            "low": 73914,
+            "close": 73919
+          },
+          {
+            "epoch": 1796601720,
+            "open": 73918,
+            "high": 73919,
+            "low": 73906,
+            "close": 73907
+          },
+          {
+            "epoch": 1796601780,
+            "open": 73908,
+            "high": 73915,
+            "low": 73906,
+            "close": 73909
           }
         ],
         "M5": [
@@ -60576,6 +57611,13 @@
             "high": 73949,
             "low": 73922,
             "close": 73931
+          },
+          {
+            "epoch": 1796601300,
+            "open": 73932,
+            "high": 73935,
+            "low": 73913,
+            "close": 73919
           }
         ],
         "M15": [
@@ -61404,6 +58446,13 @@
             "high": 74206,
             "low": 73906,
             "close": 73939
+          },
+          {
+            "epoch": 1796600700,
+            "open": 73940,
+            "high": 73949,
+            "low": 73913,
+            "close": 73919
           }
         ]
       },
@@ -61412,15 +58461,15 @@
         "scanStatus": "success",
         "timeframes": {
           "M1": {
-            "candles": 298,
+            "candles": 299,
             "status": "ok"
           },
           "M5": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           },
           "M15": {
-            "candles": 118,
+            "candles": 119,
             "status": "ok"
           }
         },
@@ -61487,11 +58536,11 @@
     "strategyId": "R75_M15_COUNTERTREND_EXPANSION_V1",
     "candles": 119,
     "formingCandleAvailable": true,
-    "signalsRecorded": 242,
-    "newPrecursors": 0,
-    "confirmedCandidates": 0,
+    "signalsRecorded": 243,
+    "newPrecursors": 1,
+    "confirmedCandidates": 1,
     "telegramSentThisCycle": 0,
-    "telegramFailedThisCycle": 0,
+    "telegramFailedThisCycle": 1,
     "outcomesComplete": 14,
     "mt5ExecutionEnabled": false
   },
@@ -61514,10 +58563,10 @@
   },
   "summary": {
     "markets": 16,
-    "newStrategyObservations": 1,
-    "eligibleNewCandidates": 0,
-    "newCandidates": 44,
-    "telegramSent": 0,
+    "newStrategyObservations": 2,
+    "eligibleNewCandidates": 1,
+    "newCandidates": 45,
+    "telegramSent": 1,
     "telegramFailed": 44,
     "strategies": {
       "breakoutM1": {
@@ -61527,12 +58576,12 @@
         "signalsGenerated": 2000,
         "resolvedSignals": 1996,
         "pendingSignals": 4,
-        "targetBeforeStop": 681,
-        "stopBeforeTarget": 1274,
+        "targetBeforeStop": 680,
+        "stopBeforeTarget": 1275,
         "timeExit": 30,
         "ambiguous": 11,
         "targetRatePct": 34.8,
-        "averageRealizedR": 0.053,
+        "averageRealizedR": 0.051,
         "markets": {
           "R_10": {
             "dataQuality": "insufficient_or_discontinuous_candles",
@@ -61553,17 +58602,17 @@
           },
           "R_25": {
             "dataQuality": "ok",
-            "signals": 159,
+            "signals": 160,
             "resolved": 159,
-            "pending": 0,
+            "pending": 1,
             "targetBeforeStop": 49,
             "stopBeforeTarget": 108,
             "ambiguous": 0,
             "timeExit": 2,
             "targetRatePct": 31.2,
             "averageRealizedR": -0.056,
-            "setupsDetected": 908,
-            "signalsGenerated": 313,
+            "setupsDetected": 909,
+            "signalsGenerated": 314,
             "riskRejected": 27,
             "overlapSuppressed": 114,
             "confirmationExpired": 454
@@ -61588,14 +58637,14 @@
           "R_75": {
             "dataQuality": "ok",
             "signals": 156,
-            "resolved": 155,
-            "pending": 1,
+            "resolved": 156,
+            "pending": 0,
             "targetBeforeStop": 53,
-            "stopBeforeTarget": 97,
+            "stopBeforeTarget": 98,
             "ambiguous": 0,
             "timeExit": 5,
-            "targetRatePct": 35.3,
-            "averageRealizedR": 0.063,
+            "targetRatePct": 35.1,
+            "averageRealizedR": 0.056,
             "setupsDetected": 908,
             "signalsGenerated": 319,
             "riskRejected": 27,
@@ -61613,7 +58662,7 @@
             "timeExit": 2,
             "targetRatePct": 28.5,
             "averageRealizedR": -0.131,
-            "setupsDetected": 953,
+            "setupsDetected": 954,
             "signalsGenerated": 299,
             "riskRejected": 50,
             "overlapSuppressed": 105,
@@ -61634,7 +58683,7 @@
             "signalsGenerated": 273,
             "riskRejected": 35,
             "overlapSuppressed": 97,
-            "confirmationExpired": 503
+            "confirmationExpired": 504
           },
           "CRASH500": {
             "dataQuality": "ok",
@@ -61705,7 +58754,7 @@
             "confirmationExpired": 232
           },
           "frxXAUUSD": {
-            "dataQuality": "ok",
+            "dataQuality": "insufficient_or_discontinuous_candles",
             "signals": 32,
             "resolved": 32,
             "pending": 0,
@@ -61740,15 +58789,15 @@
           },
           "JD25": {
             "dataQuality": "ok",
-            "signals": 129,
-            "resolved": 129,
+            "signals": 128,
+            "resolved": 128,
             "pending": 0,
-            "targetBeforeStop": 40,
+            "targetBeforeStop": 39,
             "stopBeforeTarget": 87,
             "ambiguous": 0,
             "timeExit": 2,
-            "targetRatePct": 31.5,
-            "averageRealizedR": -0.053,
+            "targetRatePct": 31,
+            "averageRealizedR": -0.07,
             "setupsDetected": 545,
             "signalsGenerated": 177,
             "riskRejected": 34,
@@ -61846,9 +58895,9 @@
       "emaPullback": {
         "mode": "forward_shadow_observation_only",
         "strategy": "M15 EMA20/50 signal; M5 EMA9/21 alignment and EMA9 pullback/reclaim; next-M5-open entry; 2R target; 1-hour horizon",
-        "signalsGenerated": 751,
+        "signalsGenerated": 752,
         "resolvedSignals": 751,
-        "pendingSignals": 0,
+        "pendingSignals": 1,
         "targetBeforeStop": 120,
         "stopBeforeTarget": 386,
         "targetRatePct": 23.7,
@@ -61999,9 +59048,9 @@
             "averageRealizedR": -0.151
           },
           "RB100": {
-            "signals": 9,
+            "signals": 10,
             "resolved": 9,
-            "pending": 0,
+            "pending": 1,
             "targetBeforeStop": 1,
             "stopBeforeTarget": 2,
             "targetRatePct": 33.3,
@@ -62022,8 +59071,8 @@
         "mode": "forward_shadow_observation_only",
         "strategy": "M5 breakout beyond prior 12 M5 candles; only aligned, fully closed M15 EMA20/50 trend; M5 retest confirmation; next-M5-open entry",
         "marketsMonitored": 18,
-        "m15ConfirmedSetups": 5802,
-        "m15RejectedSetups": 6192,
+        "m15ConfirmedSetups": 5803,
+        "m15RejectedSetups": 6193,
         "m15ReconfirmRejected": 1,
         "signalsGenerated": 1066,
         "resolvedSignals": 1065,
@@ -62062,9 +59111,9 @@
           },
           "R_25": {
             "dataQuality": "ok",
-            "setupsDetected": 905,
+            "setupsDetected": 906,
             "m15Confirmed": 471,
-            "m15Rejected": 434,
+            "m15Rejected": 435,
             "m15ReconfirmRejected": 0,
             "signals": 92,
             "resolved": 92,
@@ -62137,8 +59186,8 @@
           },
           "JD75": {
             "dataQuality": "ok",
-            "setupsDetected": 953,
-            "m15Confirmed": 460,
+            "setupsDetected": 954,
+            "m15Confirmed": 461,
             "m15Rejected": 493,
             "m15ReconfirmRejected": 0,
             "signals": 82,
@@ -62286,7 +59335,7 @@
             "productionAverageRealizedR": 0.073
           },
           "frxXAUUSD": {
-            "dataQuality": "ok",
+            "dataQuality": "insufficient_or_discontinuous_candles",
             "setupsDetected": 252,
             "m15Confirmed": 58,
             "m15Rejected": 194,
@@ -62547,8 +59596,8 @@
     "mtfEnabled": false,
     "mt5ExecutionEnabled": false,
     "marketRegime": {
-      "candidatesEvaluated": 1,
-      "passed": 0,
+      "candidatesEvaluated": 2,
+      "passed": 1,
       "rejected": 1,
       "rejectionReasons": {
         "market_regime_rejected": 1
@@ -62556,13 +59605,13 @@
       "productionSignalsChanged": false
     },
     "candidateDiagnostics": {
-      "accepted": 0,
+      "accepted": 1,
       "rejected": 1,
       "rejectionReasons": {
         "market_regime_filter_rejected": 1
       },
-      "deliveryRecords": 326,
-      "confirmedTelegramSends": 282,
+      "deliveryRecords": 327,
+      "confirmedTelegramSends": 283,
       "failedTelegramDeliveries": 44,
       "pendingTelegramDeliveries": 0
     }
