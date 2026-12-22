@@ -4,7 +4,6 @@ const pending = new Map();
 let nextId = 10;
 let active = [];
 const wanted = [
-  { label: "Volatility 10 (1s)", test: s => /volatility\s*10.*1s|1hz10v/i.test(s.name + " " + s.code) },
   { label: "Volatility 75 (1s)", test: s => /volatility\s*75.*1s|1hz75v/i.test(s.name + " " + s.code) },
   { label: "VolSwitch Low", test: s => /vol.?switch.*low/i.test(s.name + " " + s.code) },
   { label: "VolSwitch Medium", test: s => /vol.?switch.*medium/i.test(s.name + " " + s.code) },
