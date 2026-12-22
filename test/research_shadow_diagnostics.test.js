@@ -25,7 +25,7 @@ test("research alert validation records an explicit rejection reason", () => {
   }, "TEST_STRATEGY", market, false);
   assert.equal(result, null);
   assert.deepEqual(market.candidateDecisions, [{
-    signalId: "1HZ10V-test-invalid",
+    signalId: "R_25-test-invalid",
     strategyId: "TEST_STRATEGY",
     decision: "rejected",
     reason: "invalid_signal_levels_or_direction"
