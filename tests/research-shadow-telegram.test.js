@@ -82,22 +82,12 @@ test("all seven added markets are configured in the original scanner and all thr
   }
 });
 
-test("the active 1-second volatility product can produce research-only Telegram alerts", () => {
-  for (const [marketId, market] of [
-    ["1HZ10V", "Volatility 10 (1s) Index"]
-  ]) {
-    const alert = collector.toAlert({
-      signalId: marketId + "-example-123", marketId, market,
-      direction: "BUY", entry: 100, stopLoss: 95, tp2: 110
-    }, "M5_BREAKOUT_M1_RETEST", undefined, false);
-    assert.equal(alert.marketId, marketId);
-    assert.equal(alert.source, "RESEARCH_SHADOW");
-    assert.equal(alert.paper, true);
-    assert.equal(alert.live, false);
-    assert.equal(alert.marketMode, "LIVE_MARKET");
-    assert.equal(alert.executionMode, "DEMO_MANUAL");
-    assert.equal(alert.status, "SHADOW");
-  }
+test("retired 1HZ10V cannot be produced by the shared shadow alert builder", () => {
+  const alert = collector.toAlert({
+    signalId: "retired-example-123", marketId: "1HZ10V", market: "Volatility 10 (1s) Index",
+    direction: "BUY", entry: 100, stopLoss: 95, tp2: 110
+  }, "M5_BREAKOUT_M1_RETEST", undefined, false);
+  assert.equal(alert, null);
 });
 
 test("shadow alerts contain demo-only routing fields and calculated TP1", () => {
