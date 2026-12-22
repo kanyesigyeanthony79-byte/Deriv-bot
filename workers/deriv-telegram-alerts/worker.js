@@ -352,14 +352,13 @@ export default {
     if (url.pathname === "/shadow/research" && request.method === "POST") {
       let d;
       try { d = await request.json(); } catch { return reply({ error: "Invalid JSON" }, 400); }
-      const allowedMarkets = new Set(["R_25", "R_50", "R_75", "JD75", "JD100", "CRASH500", "BOOM500", "frxXAUUSD", "1HZ10V", "1HZ75V", "R_100", "JD25", "JD50", "CRASH100", "BOOM100", "RB100", "RB200", "stpRNG3", "STPIDX300"]);
+      const allowedMarkets = new Set(["R_25", "R_50", "R_75", "JD75", "JD100", "CRASH500", "BOOM500", "frxXAUUSD", "1HZ75V", "R_100", "JD25", "JD50", "CRASH100", "BOOM100", "RB100", "RB200", "stpRNG3", "STPIDX300"]);
       const allowedStrategies = new Set([
         "M15_M5_EMA_PULLBACK",
         "M5_BREAKOUT_M1_RETEST",
         "M5_BREAKOUT_M5_RETEST_M15_CONFIRM",
         "STEP300_0P50_THRESHOLD",
         "R75_M15_COUNTERTREND_EXPANSION_V1",
-        "1HZ10V_M15_COUNTERTREND_EXPANSION_V1",
         "JD75_M15_COUNTERTREND_EXPANSION_V1",
         "1HZ75V_M15_COUNTERTREND_EXPANSION_V1",
         "R_100_M15_COUNTERTREND_EXPANSION_V1"
@@ -373,17 +372,6 @@ export default {
         d.paper === true && d.live === false && d.status === "SHADOW" &&
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
         String(d.marketId || "").trim().toUpperCase() !== "R_75";
-      const oneHz10vForwardAlert = d.source === "RESEARCH_SHADOW" &&
-        d.event === "new_signal" && d.strategyId === "1HZ10V_M15_COUNTERTREND_EXPANSION_V1" &&
-        d.marketId === "1HZ10V" && d.timeframe === "M15" &&
-        d.paper === true && d.live === false && d.status === "SHADOW" &&
-        d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
-        d.forwardTest === true && d.brokerExecutionAllowed === false &&
-        Number.isFinite(Number(d.entry)) && Number(d.entry) > 0 &&
-        Number.isFinite(Number(d.stopLoss)) && Number(d.stopLoss) > 0 &&
-        Number.isFinite(Number(d.tp1)) && Number(d.tp1) > 0 &&
-        Number(d.holdingCandles) === 3 &&
-        Number.isFinite(Number(d.ema20ExtensionAtr)) && Number(d.ema20ExtensionAtr) > 1.25;
       const r75CountertrendAlert = d.source === "RESEARCH_SHADOW" &&
         d.event === "new_signal" && d.strategyId === "R75_M15_COUNTERTREND_EXPANSION_V1" &&
         d.marketId === "R_75" && d.timeframe === "M15" &&
@@ -400,10 +388,10 @@ export default {
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
         d.timeframe === "M5" && d.entryTimeframe === "M5" &&
         d.forwardTest === true && d.brokerExecutionAllowed === false;
-      if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert && !oneHz10vForwardAlert) {
+      if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert) {
         return reply({ error: "Research route accepts approved shadow alerts, Step Index 300 forward-test events, or RB100/BOOM100 live-alert pilot events" }, 403);
       }
-      if (!allowedMarkets.has(String(d.marketId || "")) || (isVolatility10Alert(d) && !oneHz10vForwardAlert)) {
+      if (!allowedMarkets.has(String(d.marketId || "")) || isVolatility10Alert(d)) {
         return reply({ error: "Market is not allowed on the research route" }, 403);
       }
       if (liveAlertPilot && !pilotMarket) {
@@ -416,32 +404,6 @@ export default {
         return reply({ error: "Invalid signalId" }, 400);
       }
       if (!["BUY", "SELL"].includes(String(d.direction || ""))) return reply({ error: "Invalid direction" }, 400);
-      if (oneHz10vForwardAlert) {
-        if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return reply({ error: "Telegram secrets are not configured" }, 500);
-        const message = [
-          "📊 DERIV SIGNAL ASSISTANT — VOLATILITY 10 (1s)",
-          "M15 • COUNTERTREND EXPANSION • FORWARD TEST",
-          "━━━━━━━━━━━━━━━━",
-          "Strategy: " + String(d.strategyLabel || d.strategyId).slice(0, 100),
-          "Direction: " + d.direction,
-          "Entry: " + Number(d.entry),
-          "Stop Loss: " + Number(d.stopLoss),
-          "Take Profit 1: " + Number(d.tp1),
-          "EMA20 extension: " + Number(d.ema20ExtensionAtr).toFixed(2) + " ATR",
-          "Research holding window: 3 M15 candles (45 minutes)",
-          "Signal ID: " + String(d.signalId).slice(0, 100),
-          "━━━━━━━━━━━━━━━━",
-          "FORWARD TEST • DEMO ONLY. Verify entry against live market before manual demo trading. No MT5, broker queue, or automatic execution."
-        ].join("\n");
-        const telegramResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: message })
-        });
-        let telegramResult = {};
-        try { telegramResult = await telegramResponse.json(); } catch {}
-        if (!telegramResponse.ok || !telegramResult.ok) return reply({ error: "Telegram delivery failed" }, 502);
-        return reply({ success: true, message: "1HZ10V M15 forward-test alert delivered" });
-      }
       if (r75CountertrendAlert) {
         if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return reply({ error: "Telegram secrets are not configured" }, 500);
         const extension = Number(d.ema20ExtensionAtr);
