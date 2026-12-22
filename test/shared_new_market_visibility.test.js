@@ -33,4 +33,5 @@ test("100-signal collection includes the current 13 eligible markets", () => {
   }
   assert.match(script, /const COLLECTION_TARGET=MARKETS\.length\*100/);
   assert.match(html, /13 eligible markets/);
+  assert.match(html, /id="targetTotal">1,300</);
 });
