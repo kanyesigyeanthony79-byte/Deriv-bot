@@ -77,11 +77,21 @@ jobs:
                     continue;
                   }
                   core.warning(`${workflow.name}: run #${latest.run_number} has been ${latest.status} for ${Math.round(runAgeMs / 60000)} minutes; cancelling the stuck run and dispatching one recovery.`);
-                  await github.rest.actions.cancelWorkflowRun({
-                    owner: context.repo.owner,
-                    repo: context.repo.repo,
-                    run_id: latest.id
-                  });
+                  try {
+                    await github.rest.actions.cancelWorkflowRun({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      run_id: latest.id
+                    });
+                  } catch (error) {
+                    if (error.status !== 409) throw error;
+                    core.warning(`${workflow.name}: normal cancellation returned HTTP 409; attempting force-cancel for stale run #${latest.run_number}.`);
+                    await github.rest.actions.forceCancelWorkflowRun({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      run_id: latest.id
+                    });
+                  }
                   await github.rest.actions.createWorkflowDispatch({
                     owner: context.repo.owner,
                     repo: context.repo.repo,
