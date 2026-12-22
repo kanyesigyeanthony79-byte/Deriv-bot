@@ -1,7 +1,9 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
 const ENDPOINT="wss://api.derivws.com/trading/v1/options/ws/public";
-const MARKET=process.env.RESEARCH_MARKET||"1HZ10V";
+const MARKET=process.env.RESEARCH_MARKET||"";
+const ALLOWED_MARKETS=new Set(["JD75","R_100"]);
+if(!ALLOWED_MARKETS.has(MARKET))throw new Error("RESEARCH_MARKET must be JD75 or R_100; 1HZ10V has been retired.");
 const CFG={filterExtensionAtr:1.25,slAtr:1,tpAtr:1,maxBars:3,signalCooldownBars:24};
 const DIR=path.join(__dirname,"..","research","multi-market-countertrend-forward",MARKET);
 const STATE=path.join(DIR,"state.json"),REPORT=path.join(DIR,"latest-report.json");
