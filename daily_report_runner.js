@@ -120,7 +120,6 @@ async function main() {
   }).format(new Date(Number(epoch) * 1000));
   const readResearch = file => readJson(path.join(ROOT, file), null);
   const r10Forward = readResearch("volatility10_transition_forward_journal.json");
-  const oneHz10 = readResearch("research/one-market-forward/state.json");
   const jd75 = readResearch("research/multi-market-countertrend-forward/JD75/state.json");
   const r100 = readResearch("research/multi-market-countertrend-forward/R_100/state.json");
   const oneHz75 = readResearch("research/multi-market-countertrend-forward/1HZ75V/state.json");
