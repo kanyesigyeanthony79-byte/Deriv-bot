@@ -1,10 +1,10 @@
 function isVolatility10Alert(data = {}) {
   const marketId = String(data.marketId || "").trim().toUpperCase();
-  const normalized = [data.marketId, data.market, data.instrument].map(value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "")).join("|");
-  // Keep the distinct Volatility 10 (1s) product out of the exclusive R_10 route.
-  if (marketId === "R_10_1S" || normalized.includes("1hz10v") || normalized.includes("volatility101s")) return false;
+  const labels = [data.marketId, data.market, data.instrument]
+    .map(value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, ""));
+  // Match exact Volatility 10 identifiers only; substring matching misclassifies Volatility 100.
   return ["R_10", "R10"].includes(marketId) ||
-    ["volatility10", "volatility10index", "volatility10indexm1"].some(alias => normalized.includes(alias));
+    labels.some(label => ["r10", "volatility10", "volatility10index", "volatility10indexm1"].includes(label));
 }
 
 const ACTIVE_PAIR_DIRECTION_BLOCKS = new Set([
