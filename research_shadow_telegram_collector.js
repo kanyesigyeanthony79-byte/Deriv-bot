@@ -495,7 +495,7 @@ async function main(env = process.env, options = {}) {
         telegramFailedThisCycle: step300Failed,
         mt5ExecutionEnabled: false
       },
-      activeExpansionMarkets: ["1HZ10V", "R_100", "JD75", "JD25", "JD50", "CRASH100", "BOOM100"],
+      activeExpansionMarkets: ["R_100", "JD75", "JD25", "JD50", "CRASH100", "BOOM100"],
       r10Excluded: true, mtfEnabled: false, mt5ExecutionEnabled: false
     };
     const regimeJournal = { version: 1, generatedAt: output.generatedAt, mode: "shadow_only", productionGateEnabled: false, markets: Object.fromEntries(Object.entries(output.markets).map(([id, market]) => [id, { decisions: market.regimeFilterDecisions || [] }])) };
