@@ -1,6 +1,6 @@
 "use strict";
 // Gold research uses the latest aligned continuous session; session gaps are not bridged.
-// Research/forward-shadow cycle shared by the hosted scanner. Standard Volatility 10 and retired MTF are excluded; 1-second products are separate markets.
+// Research/forward-shadow cycle shared by the hosted scanner. Underperforming 1HZ10V and retired MTF are excluded.
 // Observation/Telegram only; never imports production routing or MT5 execution modules.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -13,13 +13,11 @@ const { evaluateStep300 } = require("./step300");
 const r75Countertrend = require("./r75_m15_countertrend_expansion");
 
 const DATA_DIR = getDataDir();
-// The 1-second products are part of this shared collector and use their canonical Deriv API symbol codes (not standard R_* aliases).
 const MARKETS = Object.freeze([
   ["R_25", "Volatility 25 Index"], ["R_50", "Volatility 50 Index"],
   ["R_75", "Volatility 75 Index"], ["JD75", "Jump 75 Index"],
   ["JD100", "Jump 100 Index"], ["CRASH500", "Crash 500 Index"],
   ["BOOM500", "Boom 500 Index"], ["frxXAUUSD", "Gold (XAUUSD)"],
-  ["1HZ10V", "Volatility 10 (1s) Index"],
   ["R_100", "Volatility 100 Index"],
   ["JD25", "Jump 25 Index"],
   ["JD50", "Jump 50 Index"],
