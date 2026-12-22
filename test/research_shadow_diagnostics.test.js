@@ -3,9 +3,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { MARKETS, toAlert, createDeliveryPayload } = require("../research_shadow_telegram_collector");
 
-test("research diagnostics cover the 16 active shadow markets and exclude retired 1HZ75V", () => {
-  assert.equal(MARKETS.length, 16);
-  assert.ok(MARKETS.some(([id]) => id === "1HZ10V"));
+test("research diagnostics cover the 15 active shadow markets and exclude retired 1HZ75V and 1HZ10V", () => {
+  assert.equal(MARKETS.length, 15);
+  assert.equal(MARKETS.some(([id]) => id === "1HZ10V"), false);
   assert.equal(MARKETS.some(([id]) => id === "1HZ75V"), false);
   assert.ok(MARKETS.some(([id]) => id === "RB100"));
   assert.ok(MARKETS.some(([id]) => id === "RB200"));
@@ -14,9 +14,9 @@ test("research diagnostics cover the 16 active shadow markets and exclude retire
 test("research alert validation records an explicit rejection reason", () => {
   const market = { timeframes: {} };
   const result = toAlert({
-    signalId: "1HZ10V-test-invalid",
-    marketId: "1HZ10V",
-    market: "Volatility 10 (1s) Index",
+    signalId: "R_25-test-invalid",
+    marketId: "R_25",
+    market: "Volatility 25 Index",
     direction: "BUY",
     entry: 100,
     stopLoss: 99,
@@ -35,9 +35,9 @@ test("research alert validation records an explicit rejection reason", () => {
 test("valid research alerts remain explicitly shadow-only", () => {
   const market = { timeframes: {} };
   const alert = toAlert({
-    signalId: "1HZ10V-test-valid",
-    marketId: "1HZ10V",
-    market: "Volatility 10 (1s) Index",
+    signalId: "R_25-test-valid",
+    marketId: "R_25",
+    market: "Volatility 25 Index",
     direction: "SELL",
     entry: 100,
     stopLoss: 101,
@@ -49,7 +49,7 @@ test("valid research alerts remain explicitly shadow-only", () => {
   assert.equal(alert.status, "SHADOW");
   assert.equal(alert.paper, true);
   assert.equal(alert.live, false);
-  assert.equal(alert.marketId, "1HZ10V");
+  assert.equal(alert.marketId, "R_25");
   assert.equal(alert.tp1, 98.5);
   assert.deepEqual({ decision: market.candidateDecisions[0].decision, regimeFilterApplied: market.candidateDecisions[0].regimeFilterApplied }, {
     decision: "accepted", regimeFilterApplied: false
