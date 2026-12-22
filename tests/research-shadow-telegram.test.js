@@ -9,13 +9,55 @@ const breakoutM5M15 = require("../breakout_retest_m5_m15_shadow");
 const collector = require("../research_shadow_telegram_collector");
 const { evaluateStep300 } = require("../step300");
 
-test("shadow collector excludes standard Volatility 10 and retired 1HZ75V while retaining 1HZ10V", () => {
+test("shadow collector excludes standard Volatility 10, retired 1HZ75V and underperforming 1HZ10V", () => {
   assert.equal(collector.MARKETS.some(([id]) => id === "R_10"), false);
   assert.deepEqual(collector.MARKETS.map(([id]) => id), [
     "R_25", "R_50", "R_75", "JD75", "JD100", "CRASH500", "BOOM500", "frxXAUUSD",
-    "1HZ10V", "R_100", "JD25", "JD50", "CRASH100", "BOOM100", "RB100", "RB200"
+    "R_100", "JD25", "JD50", "CRASH100", "BOOM100", "RB100", "RB200"
   ]);
-  assert.equal(collector.MARKETS.find(([id]) => id === "1HZ10V")[1], "Volatility 10 (1s) Index");
+  assert.equal(collector.MARKETS.some(([id]) => id === "1HZ10V"), false);
+  for (const id of ["R_100", "JD25", "JD50", "CRASH100", "BOOM100"]) {
+    assert.ok(collector.MARKETS.some(([marketId]) => marketId === id), id + " must be in research scanning");
+  }
+  assert.equal(collector.MARKETS.some(([id]) => id === "RB100"), true);
+  assert.equal(collector.MARKETS.some(([id]) => id === "RB200"), true);
+});
+
+
+test("all seven added markets are configured in the original scanner and all three shadow strategies", () => {
+  const scanner = fs.readFileSync(path.join(__dirname, "..", "hosted_scanner.js"), "utf8");
+  const marketStart = scanner.indexOf("const MARKETS = [");
+  const marketEnd = scanner.indexOf("\n];", marketStart);
+  assert.ok(marketStart >= 0 && marketEnd > marketStart, "original scanner market list must be discoverable");
+  const marketBlock = scanner.slice(marketStart, marketEnd);
+  const added = ["R_100", "JD25", "JD50", "RB100", "RB200", "BOOM100", "CRASH100"];
+  for (const id of added) {
+    assert.ok(marketBlock.includes('"'+id+'"'), id + " must be scanned by original 15-minute system");
+    assert.ok(collector.MARKETS.some(([marketId]) => marketId === id), id + " must be scanned by shadow collector");
+    assert.ok(breakoutM1.RESEARCH_MARKETS.includes(id), id + " must be enabled in M1 retest strategy");
+    assert.ok(emaPullback.MARKETS.includes(id), id + " must be enabled in EMA pullback strategy");
+    assert.ok(breakoutM5M15.RESEARCH_MARKETS.includes(id), id + " must be enabled in M5/M15 strategy");
+  }
+});
+
+test("retired 1HZ10V cannot be produced by the shared shadow alert builder", () => {\n  const alert = collector.toAlert({\n    signalId: "retired-example-123", marketId: "1HZ10V", market: "Volatility 10 (1s) Index",\n    direction: "BUY", entry: 100, stopLoss: 95, tp2: 110\n  }, "M5_BREAKOUT_M1_RETEST", undefined, false);\n  assert.equal(alert, null);\n});e strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const breakoutM1 = require("../breakout_retest_shadow");
+const emaPullback = require("../m5_ema_pullback_shadow");
+const breakoutM5M15 = require("../breakout_retest_m5_m15_shadow");
+const collector = require("../research_shadow_telegram_collector");
+const { evaluateStep300 } = require("../step300");
+
+test("shadow collector excludes standard Volatility 10, retired 1HZ75V and underperforming 1HZ10V", () => {
+  assert.equal(collector.MARKETS.some(([id]) => id === "R_10"), false);
+  assert.deepEqual(collector.MARKETS.map(([id]) => id), [
+    "R_25", "R_50", "R_75", "JD75", "JD100", "CRASH500", "BOOM500", "frxXAUUSD",
+    "R_100", "JD25", "JD50", "CRASH100", "BOOM100", "RB100", "RB200"
+  ]);
+  assert.equal(collector.MARKETS.some(([id]) => id === "1HZ10V"), false);
   for (const id of ["R_100", "JD25", "JD50", "CRASH100", "BOOM100"]) {
     assert.ok(collector.MARKETS.some(([marketId]) => marketId === id), id + " must be in research scanning");
   }
