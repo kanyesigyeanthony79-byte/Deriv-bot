@@ -5,11 +5,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "signal-collection.html"), "utf8");
 
-test("100-signal collection covers the current 14 eligible markets including the 1-second indices", () => {
-  const eligible = ["R_25", "R_50", "JD75", "JD100", "CRASH500", "BOOM500", "frxXAUUSD", "1HZ10V", "1HZ75V", "R_100", "JD25", "JD50", "BOOM100", "CRASH100"];
+test("100-signal collection covers the current 13 eligible markets after retiring 1HZ10V", () => {
+  const eligible = ["R_25", "R_50", "JD75", "JD100", "CRASH500", "BOOM500", "frxXAUUSD", "1HZ75V", "R_100", "JD25", "JD50", "BOOM100", "CRASH100"];
   for (const id of eligible) assert.ok(html.includes('["' + id + '"'), "missing market " + id);
   assert.ok(html.includes("const COLLECTION_TARGET=MARKETS.length*100"));
-  assert.ok(html.includes("14 eligible markets"));
+  assert.ok(html.includes("13 eligible markets"));
   for (const isolated of ["R_10", "R_75", "RB100", "RB200"]) {
     assert.ok(!html.includes('["' + isolated + '"'), "isolated market must not enter shared collection: " + isolated);
   }
