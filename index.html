@@ -618,7 +618,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
   $("r10Refresh").addEventListener("click",refreshR10);
   refreshR10(); setInterval(refreshR10,60000);
 
-  const RESEARCH_SCAN_MARKETS=[["R_25","Volatility 25 Index"],["R_50","Volatility 50 Index"],["R_75","Volatility 75 Index"],["JD75","Jump 75 Index"],["JD100","Jump 100 Index"],["CRASH500","Crash 500 Index"],["BOOM500","Boom 500 Index"],["frxXAUUSD","Gold (XAUUSD)"],["1HZ10V","Volatility 10 (1s) Index"],["1HZ75V","Volatility 75 (1s) Index"],["R_100","Volatility 100 Index"],["JD25","Jump 25 Index"],["JD50","Jump 50 Index"],["CRASH100","Crash 100 Index"],["BOOM100","Boom 100 Index"]];
+  const RESEARCH_SCAN_MARKETS=[["R_25","Volatility 25 Index"],["R_50","Volatility 50 Index"],["R_75","Volatility 75 Index"],["JD75","Jump 75 Index"],["JD100","Jump 100 Index"],["CRASH500","Crash 500 Index"],["BOOM500","Boom 500 Index"],["frxXAUUSD","Gold (XAUUSD)"],["1HZ75V","Volatility 75 (1s) Index"],["R_100","Volatility 100 Index"],["JD25","Jump 25 Index"],["JD50","Jump 50 Index"],["CRASH100","Crash 100 Index"],["BOOM100","Boom 100 Index"]];
   async function refreshResearchScan(){
     const status=$("researchScanUpdated"), body=$("researchScanMarkets");
     status.textContent="Checking latest hosted research scan…";
@@ -792,7 +792,6 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 
   (() => {
     const ids=[
-      ["1HZ10V","Volatility 10 (1s) Index"],
       ["1HZ75V","Volatility 75 (1s) Index"],
       ["R_100","Volatility 100 Index"],
       ["JD75","Jump 75 Index"],
@@ -916,7 +915,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
         ["ACTIVE PAPER POSITION",r10Health?.activePosition?"YES":"NO / NOT REPORTED"]
       ].map(([label,value])=>'<div class="card"><div class="detail">'+esc(label)+'</div><div class="signal">'+esc(value)+'</div></div>').join("");
       const rm=research&&research.markets?research.markets:{},rStamp=research?dt(research.generatedAt):"—";
-      const names={"1HZ10V":"Volatility 10 (1s)","1HZ75V":"Volatility 75 (1s)","R_100":"Volatility 100","JD75":"Jump 75","JD25":"Jump 25","JD50":"Jump 50","CRASH100":"Crash 100","BOOM100":"Boom 100","R_25":"Volatility 25","R_50":"Volatility 50","R_75":"Volatility 75","JD100":"Jump 100","CRASH500":"Crash 500","BOOM500":"Boom 500","frxXAUUSD":"Gold (XAUUSD)"};
+      const names={"1HZ75V":"Volatility 75 (1s)","R_100":"Volatility 100","JD75":"Jump 75","JD25":"Jump 25","JD50":"Jump 50","CRASH100":"Crash 100","BOOM100":"Boom 100","R_25":"Volatility 25","R_50":"Volatility 50","R_75":"Volatility 75","JD100":"Jump 100","CRASH500":"Crash 500","BOOM500":"Boom 500","frxXAUUSD":"Gold (XAUUSD)"};
       $("liveMonitorResearchMarkets").innerHTML=research?Object.keys(names).map(id=>{
         const m=rm[id],frames=m?.timeframes||{},errs=Array.isArray(m?.errors)?m.errors.length:0;
         const state=!m?"NOT IN SNAPSHOT":research.cycleStatus==="failed"?"LAST CYCLE FAILED":errs?"PARTIAL / ERROR":"COLLECTED";
