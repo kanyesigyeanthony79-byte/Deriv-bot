@@ -10,7 +10,7 @@ const source = fs.readFileSync(sourcePath, "utf8");
 const executable = source
   .replace("export class ExecutionQueue", "class ExecutionQueue")
   .replace("export default {", "const worker = {")
-  + "\nglobalThis.__telegramTest = { ExecutionQueue, worker };";
+  + "\nglobalThis.__telegramTest = { ExecutionQueue, worker, validateMt5Signal, validateMt5TradeEvent, shouldDeliverTelegramAlert, isVolatility10Alert };";
 const sandbox = { Response, Request, URL, Headers, fetch, console, Date, Math, JSON, String, Number, Object, Array, Map, Set, RegExp };
 vm.runInNewContext(executable, sandbox, { filename: "deriv-telegram-alerts.live.js" });
 const { ExecutionQueue } = sandbox.__telegramTest;
@@ -92,4 +92,53 @@ test("runtime health reports queue depth and invalid client identifiers are reje
   assert.equal(health.body.queueDepth, 1);
   const invalid = await call(queue, "/next", "GET", undefined, "?clientId=bad%20client");
   assert.equal(invalid.status, 400);
+});
+
+
+const { validateMt5Signal, validateMt5TradeEvent, shouldDeliverTelegramAlert, isVolatility10Alert } = sandbox.__telegramTest;
+
+test("MT5 signal validator accepts only correctly formed observation/demo candidates", () => {
+  const valid = {
+    event: "new_signal", signalId: "r25-valid-01", marketId: "R_25", market: "Volatility 25 Index",
+    direction: "BUY", entry: 100, livePrice: 100, stopLoss: 98, tp1: 102, tp2: 104,
+    quality: "STRONG", priceValidation: "PASS", entryDeviationR: 0.1,
+    category: "SCALP", signalAgeSeconds: 30
+  };
+  assert.equal(validateMt5Signal(valid), null);
+  assert.match(validateMt5Signal({ ...valid, marketId: "R_75" }), /R_75 is reserved/);
+  assert.match(validateMt5Signal({ ...valid, marketId: "R_10" }), /allow-list/);
+  assert.match(validateMt5Signal({ ...valid, marketId: "R_999" }), /Market is not on the synthetic allow-list/);
+  assert.match(validateMt5Signal({ ...valid, direction: "BUY", stopLoss: 101 }), /BUY levels are inconsistent/);
+});
+
+test("MT5 trade-event validator rejects live-account reports and malformed baskets", () => {
+  const basket = {
+    event: "basket_opened", signalId: "r25-basket-01", clientId: "DEMO-01",
+    marketId: "R_25", direction: "BUY", entryPrice: 100, stopLoss: 98, tp1: 102, tp2: 104,
+    accountCurrency: "USD", accountMode: "DEMO",
+    positions: [
+      { positionId: "1001", targetLeg: "TP1", entryPrice: 100, volume: 0.1 },
+      { positionId: "1002", targetLeg: "TP1", entryPrice: 100, volume: 0.1 },
+      { positionId: "1003", targetLeg: "TP2", entryPrice: 100, volume: 0.1 }
+    ]
+  };
+  assert.equal(validateMt5TradeEvent(basket), null);
+  assert.match(validateMt5TradeEvent({ ...basket, accountMode: "LIVE" }), /Only demo-account/);
+  assert.match(validateMt5TradeEvent({ ...basket, positions: basket.positions.slice(0, 2) }), /exactly three positions/);
+  assert.match(validateMt5TradeEvent({ ...basket, positions: [basket.positions[0], basket.positions[0], basket.positions[2]] }), /Duplicate opened positionId/);
+});
+
+test("Telegram alert policy keeps R10 paper-only and blocks disallowed R75 ordinary alerts", () => {
+  const env = { R10_PAPER_ROUTE_ENABLED: "true", R10_EMERGENCY_KILL_SWITCH: "false", R10_LEGACY_ROLLBACK_ENABLED: "false" };
+  const validR10 = {
+    event: "new_signal", marketId: "R_10", providerId: "volatility10_transition_lowvol_1r_forward_v1",
+    strategyVersion: "volatility10_transition_lowvol_1r_forward_v1", timeframe: "M5",
+    forwardTest: true, status: "PAPER", paper: true, live: false, brokerExecutionAllowed: false
+  };
+  assert.equal(isVolatility10Alert({ marketId: "Volatility 10 Index" }), true);
+  assert.equal(isVolatility10Alert({ marketId: "Volatility 100 Index" }), false);
+  assert.equal(shouldDeliverTelegramAlert(validR10, env), true);
+  assert.equal(shouldDeliverTelegramAlert({ ...validR10, live: true }, env), false);
+  assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "R_75", direction: "BUY" }, env), false);
+  assert.equal(shouldDeliverTelegramAlert({ event: "daily_summary" }, env), true);
 });
