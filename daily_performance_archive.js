@@ -98,6 +98,10 @@ function buildDailyPerformanceArchive(legacyJournal, mtfJournal, generatedAt = n
       date: d.date, recordStatus: confirmed ? "verified_daily_report" : "reconstructed_from_journals",
       reportDelivery: confirmed ? "telegram_confirmed" : d.saved ? "delivery_not_confirmed" : "no_saved_delivery_record",
       generatedAt: d.saved?.attemptedAt || null, legacy: l, multiTimeframe: m,
+      // Preserve the upgraded-market snapshot captured in the confirmed daily report.
+      // Legacy/MTF journals do not contain these separate research populations.
+      upgradedResearch: Array.isArray(d.saved?.stats?.upgradedResearch) ? d.saved.stats.upgradedResearch : [],
+      r75Countertrend: d.saved?.stats?.r75Countertrend || null,
       totals: {
         legacyGenerated: l.generated, legacyDelivered: l.delivered, legacyMissed: l.missed,
         legacyTp1: l.tp1, legacyTp2: l.wins, legacyLosses: l.losses,
@@ -122,7 +126,8 @@ function buildDailyPerformanceArchive(legacyJournal, mtfJournal, generatedAt = n
       days: days.length, firstDate: days.length ? days[days.length - 1].date : null,
       lastDate: days.length ? days[0].date : null, legacySignals: legacy.length, multiTimeframeSignals: mtf.length,
       verifiedDailyReports: days.filter(d => d.recordStatus === "verified_daily_report").length,
-      reconstructedDays: days.filter(d => d.recordStatus === "reconstructed_from_journals").length
+      reconstructedDays: days.filter(d => d.recordStatus === "reconstructed_from_journals").length,
+      daysWithUpgradedResearch: days.filter(d => d.upgradedResearch.length > 0).length
     }, days
   };
 }
