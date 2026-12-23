@@ -3,7 +3,7 @@ const test = require("node:test");
 // The module validates its market at load time; use a supported research market for unit tests.
 process.env.RESEARCH_MARKET = process.env.RESEARCH_MARKET || "JD75";
 const assert = require("node:assert/strict");
-const { atr, outcome, counts, isOutsideCooldown } = require("../scripts/multi_market_countertrend_forward");
+const { atr, outcome, counts, isOutsideCooldown, isFreshForTelegram } = require("../scripts/multi_market_countertrend_forward");
 
 const candle = (epoch, open, high, low, close) => ({ epoch, open, high, low, close });
 
@@ -49,4 +49,12 @@ test("cooldown accepts the first candidate and blocks candidates inside 24 M15 b
   assert.equal(isOutsideCooldown(100000, null), true);
   assert.equal(isOutsideCooldown(100000 + 24 * 900, 100000), false);
   assert.equal(isOutsideCooldown(100000 + 24 * 900 + 1, 100000), true);
+});
+
+test("Telegram delivery skips stale research signals and accepts only fresh entry timestamps", () => {
+  const now = 1_800_000_000;
+  assert.equal(isFreshForTelegram(now - 900, now), true);
+  assert.equal(isFreshForTelegram(now - 901, now), false);
+  assert.equal(isFreshForTelegram(now + 1, now), false);
+  assert.equal(isFreshForTelegram(null, now), false);
 });
