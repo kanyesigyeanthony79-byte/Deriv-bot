@@ -1,0 +1,47 @@
+name: Five Market Historical Backtest
+
+on:
+  push:
+    branches:
+      - research/five-pair-historical-only
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical backtest window (minimum 365 days)"
+        required: true
+        type: number
+        default: 365
+
+permissions:
+  contents: read
+
+concurrency:
+  group: five-market-historical-only
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    name: Historical-only five-market replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run historical backtest
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
+          OUTPUT: artifacts/five_market_historical_report.json
+        run: |
+          mkdir -p artifacts
+          node five_market_historical_backtest.js
+      - name: Archive historical report
+        uses: actions/upload-artifact@v4
+        with:
+          name: five-market-historical-report-${{ github.run_id }}
+          path: artifacts/five_market_historical_report.json
+          if-no-files-found: error
+          retention-days: 90
