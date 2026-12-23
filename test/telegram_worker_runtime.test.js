@@ -215,3 +215,24 @@ test("MT5 routes remain closed unless server-side observation or execution gates
   });
   assert.equal(observeWithoutQueue.status, 503);
 });
+
+
+test("daily summaries remain permitted while ordinary blocked-pair alerts stay blocked", () => {
+  assert.equal(shouldDeliverTelegramAlert({ event: "daily_summary" }, {}), true);
+  assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "R_75", direction: "BUY" }, {}), false);
+});
+
+test("MT5 outcome events accept valid demo closures and reject malformed or live reports", () => {
+  const closed = {
+    event: "position_closed", signalId: "r25-outcome-01", clientId: "DEMO-01",
+    marketId: "R_25", direction: "BUY", entryPrice: 100, stopLoss: 98, tp1: 102, tp2: 104,
+    accountCurrency: "USD", accountMode: "DEMO", dealTicket: "2001", positionId: "1001",
+    targetLeg: "TP1", closeReason: "TP", closePrice: 102, volume: 0.1,
+    realizedProfit: 0.2, closeTime: 1766470000
+  };
+  assert.equal(validateMt5TradeEvent(closed), null);
+  assert.match(validateMt5TradeEvent({ ...closed, accountMode: "LIVE" }), /Only demo-account/);
+  assert.match(validateMt5TradeEvent({ ...closed, closeReason: "UNKNOWN" }), /Invalid closeReason/);
+  assert.match(validateMt5TradeEvent({ ...closed, positionId: "not-numeric" }), /Invalid positionId/);
+  assert.match(validateMt5TradeEvent({ ...closed, realizedProfit: "NaN" }), /Invalid numeric field/);
+});
