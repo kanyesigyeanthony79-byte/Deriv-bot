@@ -213,6 +213,13 @@ function resolveTrade(trade, candles, entryIndex) {
   return { ...trade, outcome: "UNRESOLVED", outcomeEpoch: null, r: null };
 }
 
+function summarizeTradesByDirection(trades) {
+  return {
+    BUY: summarizeTrades(trades.filter(t => t.direction === "BUY")),
+    SELL: summarizeTrades(trades.filter(t => t.direction === "SELL"))
+  };
+}
+
 function summarizeTrades(trades) {
   const resolved = trades.filter(t => ["TP2", "SL", "SL_AFTER_TP1"].includes(t.outcome));
   const wins = resolved.filter(t => t.outcome === "TP2").length;
@@ -337,7 +344,7 @@ async function runBacktest(options = {}) {
       const candles = await fetchCandles(client, symbol, { startEpoch: config.startEpoch, endEpoch: config.endEpoch });
       const dataQuality = summarizeCoverage(candles, config.startEpoch, config.endEpoch);
       const replay = backtestMarket({ marketId, marketName: available.get(symbol) || configuredName, candles, horizonCandles: config.horizonCandles, cooldownCandles: config.cooldownCandles });
-      reportMarkets[marketId] = { status: "replayed", dataQuality, ...replay };
+      reportMarkets[marketId] = { status: "replayed", dataQuality, ...replay, directionSummary: summarizeTradesByDirection(replay.trades) };
     }
     const combinedTrades = Object.values(reportMarkets).filter(m => m.status === "replayed").flatMap(m => m.trades);
     const enginePath = require.resolve("./engine");
@@ -354,6 +361,7 @@ async function runBacktest(options = {}) {
       safety: { telegram: false, orderExecution: false, productionJournalMutation: false },
       markets: reportMarkets,
       combined: summarizeTrades(combinedTrades),
+      combinedByDirection: summarizeTradesByDirection(combinedTrades),
       note: "Historical outcomes are counterfactual research evidence, not actual account P/L. TP1 is a milestone only; it does not book partial profit or move the stop. Ambiguous and unresolved outcomes are excluded from resolved win rate and expectancy. Check per-market dataQuality coverage before interpreting results."
     };
     if (config.output) {
