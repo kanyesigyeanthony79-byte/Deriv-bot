@@ -1,0 +1,47 @@
+name: M15 Market-Specific Optimisation
+
+on:
+  push:
+    branches:
+      - research/m15-risk-filter-optimization
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical replay window in days"
+        required: true
+        type: number
+        default: 180
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m15-market-specific-optimisation
+  cancel-in-progress: false
+
+jobs:
+  optimise:
+    name: Historical market-specific risk/filter replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated historical optimisation
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 180 }}
+          OUTPUT: artifacts/m15_market_specific_optimisation.json
+        run: |
+          mkdir -p artifacts
+          node m15_market_optimization.js
+      - name: Archive optimisation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: m15-market-specific-optimisation-${{ github.run_id }}
+          path: artifacts/m15_market_specific_optimisation.json
+          if-no-files-found: error
+          retention-days: 90
