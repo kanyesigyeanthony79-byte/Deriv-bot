@@ -52,7 +52,60 @@ jobs:
                 branch,
                 per_page: 30
               });
-              const runs = response.data.workflow_runs || [];
+              let runs = response.data.workflow_runs || [];
+
+              // A stale queued run can be older than the newest completed run.
+              // Inspect every active queue entry, not just runs[0], otherwise an
+              // orphaned queued scanner can block the concurrency group forever.
+              if (workflow.autoRecover !== false) {
+                const staleQueuedRuns = runs.filter(run =>
+                  run.status === "queued" &&
+                  Number.isFinite(Date.parse(run.created_at)) &&
+                  now - Date.parse(run.created_at) > staleAfterMs
+                );
+                let cancellationFailed = false;
+                for (const staleRun of staleQueuedRuns) {
+                  core.warning(`${workflow.name}: cancelling stale queued run #${staleRun.run_number} (${Math.round((now - Date.parse(staleRun.created_at)) / 60000)} minutes old).`);
+                  try {
+                    await github.rest.actions.cancelWorkflowRun({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      run_id: staleRun.id
+                    });
+                  } catch (error) {
+                    if (error.status === 409) {
+                      try {
+                        await github.rest.actions.forceCancelWorkflowRun({
+                          owner: context.repo.owner,
+                          repo: context.repo.repo,
+                          run_id: staleRun.id
+                        });
+                      } catch (forceError) {
+                        cancellationFailed = true;
+                        core.warning(`${workflow.name}: could not cancel stale queued run #${staleRun.run_number}: ${forceError.message}`);
+                      }
+                    } else {
+                      cancellationFailed = true;
+                      core.warning(`${workflow.name}: could not cancel stale queued run #${staleRun.run_number}: ${error.message}`);
+                    }
+                  }
+                }
+                if (cancellationFailed) {
+                  core.warning(`${workflow.name}: stale queue cancellation was not confirmed; suppressing another dispatch.`);
+                  continue;
+                }
+                if (staleQueuedRuns.length) {
+                  const refreshed = await github.rest.actions.listWorkflowRuns({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    workflow_id: workflow.id,
+                    branch,
+                    per_page: 30
+                  });
+                  runs = refreshed.data.workflow_runs || [];
+                }
+              }
+
               const latest = runs[0];
 
               if (!latest) {
