@@ -100,7 +100,18 @@ function buildDailyPerformanceArchive(legacyJournal, mtfJournal, generatedAt = n
       generatedAt: d.saved?.attemptedAt || null, legacy: l, multiTimeframe: m,
       // Preserve the upgraded-market snapshot captured in the confirmed daily report.
       // Legacy/MTF journals do not contain these separate research populations.
+      // A missing research snapshot means the report did not preserve that population;
+      // it must never be rendered as a measured zero-signal day.
       upgradedResearch: Array.isArray(d.saved?.stats?.upgradedResearch) ? d.saved.stats.upgradedResearch : [],
+      researchSnapshot: {
+        status: Array.isArray(d.saved?.stats?.upgradedResearch) ? "captured" : "not_preserved",
+        capturedAt: d.saved?.attemptedAt || null,
+        markets: Array.isArray(d.saved?.stats?.upgradedResearch)
+          ? d.saved.stats.upgradedResearch.map(row => row.market).filter(Boolean) : [],
+        note: Array.isArray(d.saved?.stats?.upgradedResearch)
+          ? "Daily snapshot preserved in the saved report; counts describe that report's research population."
+          : "No upgraded-research snapshot survived for this date. This is unknown, not zero activity."
+      },
       r75Countertrend: d.saved?.stats?.r75Countertrend || null,
       totals: {
         legacyGenerated: l.generated, legacyDelivered: l.delivered, legacyMissed: l.missed,
@@ -127,7 +138,8 @@ function buildDailyPerformanceArchive(legacyJournal, mtfJournal, generatedAt = n
       lastDate: days.length ? days[0].date : null, legacySignals: legacy.length, multiTimeframeSignals: mtf.length,
       verifiedDailyReports: days.filter(d => d.recordStatus === "verified_daily_report").length,
       reconstructedDays: days.filter(d => d.recordStatus === "reconstructed_from_journals").length,
-      daysWithUpgradedResearch: days.filter(d => d.upgradedResearch.length > 0).length
+      daysWithUpgradedResearch: days.filter(d => d.researchSnapshot.status === "captured").length,
+      daysWithoutUpgradedResearchSnapshot: days.filter(d => d.researchSnapshot.status === "not_preserved").length
     }, days
   };
 }
