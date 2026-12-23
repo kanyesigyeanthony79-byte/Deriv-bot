@@ -16,6 +16,8 @@ button,select{background:#1b3026;color:var(--txt);border:1px solid var(--line);b
 <section id="report" hidden><h2 id="reportTitle">Daily report</h2><div class="muted" id="reportMeta"></div><div class="grid" id="metrics"></div>
 <h2>Legacy 15-minute signals</h2><div class="muted" id="legacyMeta"></div><div class="wrap"><table><thead><tr><th>Time</th><th>Market</th><th>Direction</th><th>Entry</th><th>Outcome</th><th>Telegram</th><th>Reason</th></tr></thead><tbody id="legacyRows"></tbody></table></div>
 <h2>Multi-timeframe observations</h2><div class="muted" id="mtfMeta"></div><div class="wrap"><table><thead><tr><th>Time</th><th>Market</th><th>Category</th><th>Direction</th><th>Entry</th><th>Outcome</th><th>Telegram</th><th>Version</th></tr></thead><tbody id="mtfRows"></tbody></table></div>
+<h2>Upgraded research markets</h2><div class="muted" id="upgradedMeta"></div><div class="wrap"><table><thead><tr><th>Market</th><th>Status</th><th>Candidates</th><th>Signals</th><th>Sent</th><th>Failed</th><th>TP wins</th><th>SL losses</th><th>Timeouts</th><th>Pending</th><th>Filtered</th><th>Win rate</th><th>Sample</th></tr></thead><tbody id="upgradedRows"></tbody></table></div>
+<h2>R75 countertrend research</h2><div class="muted" id="r75Meta"></div>
 </section>
 <div class="notice">Verified means the saved daily journal record confirms Telegram delivery. Reconstructed means daily totals were rebuilt from surviving signal journals; it does not mean a daily Telegram report was sent. Missing dates are not fabricated. Signal outcomes are not actual account profit/loss or proof of executed trades.</div>
 </main><script>
@@ -38,11 +40,18 @@ function showDay(day){
   for(const r of items){const tr=document.createElement("tr");const vals=legacy?[r.createdAt,r.market,r.direction,r.entry,r.outcome,r.telegramStatus,r.reason]:[r.createdAt,r.market,r.category,r.direction,r.entry,r.outcome,r.telegramStatus,r.strategyVersion];for(const val of vals){const td=document.createElement("td");td.textContent=fmt(val);tr.append(td)}body.append(tr)}
  }
  rows("legacyRows",day.legacy.signals,true);rows("mtfRows",day.multiTimeframe.signals,false);
+ const upgraded=Array.isArray(day.upgradedResearch)?day.upgradedResearch:[];
+ const ub=$("upgradedRows");ub.replaceChildren();
+ $("upgradedMeta").textContent=upgraded.length+" upgraded-market snapshots preserved from the daily report record.";
+ if(!upgraded.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=13;td.textContent="No saved upgraded-research snapshot for this date; this is not proof that no research signals existed.";tr.append(td);ub.append(tr)}
+ for(const r of upgraded){const tr=document.createElement("tr");const vals=[r.market,r.status,r.candidates,r.generated,r.sent,r.deliveryFailed,r.wins,r.losses,r.timeouts,r.pending,r.filteredOut,r.winRate==null?"N/A":r.winRate+"%",r.sampleCount];for(const val of vals){const td=document.createElement("td");td.textContent=fmt(val);tr.append(td)}ub.append(tr)}
+ const ct=day.r75Countertrend;
+ $("r75Meta").textContent=ct?("Generated "+fmt(ct.generated)+" · TP1 "+fmt(ct.tp1)+" · TP2 "+fmt(ct.tp2)+" · SL "+fmt(ct.sl)+" · SL after TP1 "+fmt(ct.slAfterTp1)+" · Time exits "+fmt(ct.timeExit)+" · Ambiguous "+fmt(ct.ambiguous)+" · Pending "+fmt(ct.pending)+" · 4 ATR macro moves "+fmt(ct.macro4Atr)):"No saved R75 countertrend snapshot for this date.";
  document.querySelectorAll(".day").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.date===day.date)));$("dateSelect").value=day.date;
 }
 function init(data){
  archive=data;$("status").textContent="Archive generated "+data.generatedAt+" · "+data.coverage.days+" available dates · "+data.coverage.firstDate+" to "+data.coverage.lastDate;
- $("coverage").replaceChildren(...[["Available dates",data.coverage.days],["Legacy signals",data.coverage.legacySignals],["MTF observations",data.coverage.multiTimeframeSignals],["Verified daily reports",data.coverage.verifiedDailyReports],["Reconstructed days",data.coverage.reconstructedDays]].map(([k,v])=>metric(k,v)));
+ $("coverage").replaceChildren(...[["Available dates",data.coverage.days],["Legacy signals",data.coverage.legacySignals],["MTF observations",data.coverage.multiTimeframeSignals],["Verified daily reports",data.coverage.verifiedDailyReports],["Reconstructed days",data.coverage.reconstructedDays],["Days with upgraded research",data.coverage.daysWithUpgradedResearch||0]].map(([k,v])=>metric(k,v)));
  const select=$("dateSelect"),days=$("days");
  for(const d of data.days){
   const option=document.createElement("option");option.value=d.date;option.textContent=d.date;select.append(option);
