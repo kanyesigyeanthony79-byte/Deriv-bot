@@ -137,7 +137,7 @@ async function main(){
   stopsATR:[1,1.5,2],targetsR:[2,2.5,3],split:"first 60% of signals for research; final 40% chronological holdout",
   intrabarConflict:"if stop and target both touched in one candle, classify ambiguous and exclude",forwardTesting:false,telegram:false,execution:false,productionMutation:false},markets:{}};
  try{
-  const active=await client.ask({active_symbols:"brief"});
+  const active=await client.ask({active_symbols:"full"});
   if(active.error)throw new Error(active.error.message);
   const symbols=active.active_symbols||[];
   const normalizeName=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
