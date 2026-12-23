@@ -135,6 +135,7 @@ async function main(){
  const report={generatedAt:new Date().toISOString(),mode:"historical_only_five_market_d1_h4_h1_swing",
   window:{startEpoch:start,endEpoch:end,days},rules:{D1:"EMA20/EMA50 trend and EMA50 five-candle slope",H4:"EMA20/50 pullback touch, EMA20 reclaim and prior-candle breakout",H1:"completed directional confirmation; entry next H1 open",holdingH1Candles:HORIZON,
   stopsATR:[1,1.5,2],targetsR:[2,2.5,3],split:"first 60% of signals for research; final 40% chronological holdout",
+  regimeSlices:"three equal chronological calendar-time periods; each slice reports all fixed stop/target combinations",
   intrabarConflict:"if stop and target both touched in one candle, classify ambiguous and exclude",forwardTesting:false,telegram:false,execution:false,productionMutation:false},markets:{}};
  try{
   const active=await client.ask({active_symbols:"full"});
@@ -159,9 +160,19 @@ async function main(){
     // cannot leave a direction with zero holdout observations.
     const split=all.length?all[Math.floor(all.length*.6)].epoch:0;
     const train=all.filter(s=>s.epoch<split),hold=all.filter(s=>s.epoch>=split);
-    byDirection[dir]={splitEpoch:split,trainingSignals:train.length,holdoutSignals:hold.length,grid:[]};
-    for(const stop of [1,1.5,2])for(const target of [2,2.5,3])
-     byDirection[dir].grid.push({stopAtr:stop,targetR:target,training:stats(train,stop,target),holdout:stats(hold,stop,target)});
+    const periodBounds=[start,start+(end-start)/3,start+2*(end-start)/3,end];
+    const periods=[0,1,2].map(n=>({
+     label:`period_${n+1}`,
+     startEpoch:Math.floor(periodBounds[n]),
+     endEpoch:Math.floor(periodBounds[n+1]),
+     signals:all.filter(s=>s.epoch>=periodBounds[n]&&s.epoch<periodBounds[n+1])
+    }));
+    byDirection[dir]={splitEpoch:split,trainingSignals:train.length,holdoutSignals:hold.length,periods:periods.map(p=>({label:p.label,startEpoch:p.startEpoch,endEpoch:p.endEpoch,signalCount:p.signals.length,grid:[]})),grid:[]};
+    for(const stop of [1,1.5,2])for(const target of [2,2.5,3]){
+     const row={stopAtr:stop,targetR:target,training:stats(train,stop,target),holdout:stats(hold,stop,target)};
+     row.periods=periods.map(p=>({label:p.label,...stats(p.signals,stop,target)}));
+     byDirection[dir].grid.push(row);
+    }
    }
    report.markets[key]={status:"complete",displayName:name,symbol,
     candleCoverage:{D1:coverage(d1,start,end,TF.D1),H4:coverage(h4,start,end,TF.H4),H1:coverage(h1,start,end,TF.H1)},
