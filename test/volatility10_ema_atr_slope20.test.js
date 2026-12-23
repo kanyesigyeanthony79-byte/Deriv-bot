@@ -301,6 +301,11 @@ test("paper scanner records signal evaluation reasons without changing strategy 
   assert.equal(state.activePosition,null);
 });
 
+test("R10 production scheduler dispatch skips the full test suite", () => {
+  const workflow = fs.readFileSync(path.join(__dirname,"../.github/workflows/volatility10-paper.yml"),"utf8");
+  assert.ok(workflow.includes("if: github.event_name == 'workflow_dispatch' && inputs.trigger_source != 'cloudflare_r10_scheduler'"));
+});
+
 test("R10 scheduler passes paper safety gates to the workflow", () => {
   const workflow = fs.readFileSync(path.join(__dirname,"../.github/workflows/volatility10-paper.yml"),"utf8");
   const scheduler = fs.readFileSync(path.join(__dirname,"../cloudflare/deriv-mtf-watchdog.js"),"utf8");
