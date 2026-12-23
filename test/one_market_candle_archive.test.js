@@ -7,7 +7,7 @@ test("normalizer retains only valid completed aligned M15 candles and deduplicat
  const now=900*10+300;
  const rows=[candle(0),candle(900),candle(900,100,103,98,102),candle(1800),candle(2700),candle(3600,100,99,101,100),candle(4500)];
  const out=normalizeCandles(rows,now);
- assert.deepEqual(out.map(x=>x.epoch),[0,900,1800,2700]);
+ assert.deepEqual(out.map(x=>x.epoch),[0,900,1800,2700,4500]);
  assert.equal(out[1].close,102);
 });
 test("merge deduplicates by epoch, sorts, and caps the archive",()=>{
