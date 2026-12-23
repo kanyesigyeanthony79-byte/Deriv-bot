@@ -9,6 +9,7 @@ const { journalOutcome: recordJournalOutcome, reconcileJournalState, markExpired
 const { dailySummary, deliverDailyReport, previousUgandaDay } = require("./daily_summary");
 const { createDerivDemoReadOnlySnapshot } = require("./scripts/demo_readonly_account_snapshot");
 const { priorityForMarket } = require("./priority_pairs");
+const { isAllowedPairDirection, POLICY_VERSION: PAIR_FILTER_VERSION } = require("./pair_performance_filter");
 const { createHeartbeat } = require("./scanner_heartbeat");
 const { evaluateMarketShadow, candidateGateDecision } = require("./market_shadow_profiles");
 const { main: runResearchShadowCycle, MARKETS: RESEARCH_MARKETS } = require("./research_shadow_telegram_collector");
@@ -484,6 +485,14 @@ async function main() {
           ...(shadowEvaluation ? { shadowEvaluation } : {}),
           status:"detected", tp1Hit:false, tp2Hit:false, finalOutcome:null, events:[]
         });
+        if (!isAllowedPairDirection(id, result.signal)) {
+          journalStatus(signalId, "suppressed", PAIR_FILTER_VERSION);
+          log("signal_suppressed", {
+            market: name, direction: result.signal,
+            reason: PAIR_FILTER_VERSION, candle_epoch: candleEpoch
+          });
+          continue;
+        }
         if (candidateGateActive && !candidateAccepted) {
           journalStatus(signalId, "candidate_suppressed", "r75_jd100_candidate_gate");
           log("signal_suppressed", {
