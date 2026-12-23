@@ -16,9 +16,9 @@ const WARMUP_CANDLES = 65;
 const DEFAULT_DAYS = 180;
 const DEFAULT_HORIZON_CANDLES = 96; // 24 hours on M15
 const DEFAULT_COOLDOWN_CANDLES = DEF.cooldown;
-const REQUEST_GAP_MS = 1200;
+const REQUEST_GAP_MS = 5000;
 const PAGE_SIZE = 1000;
-const RATE_LIMIT_RETRIES = 3;
+const RATE_LIMIT_RETRIES = 5;
 const STOP_ATR = 1.5;
 const TP1_R = 2;
 const TP2_R = 3;
@@ -286,7 +286,7 @@ async function fetchCandles(client, symbol, { startEpoch, endEpoch, requestGapMs
       if (attempt === RATE_LIMIT_RETRIES) {
         throw new Error("Deriv historical-candle rate limit persisted after bounded retries: " + lastError.message);
       }
-      await sleep(5000 * (attempt + 1));
+      await sleep(15000 * (attempt + 1));
     }
     if (reply.error) throw new Error(reply.error.message || "ticks_history failed");
     const batch = normalizeCandles(reply.candles || []).filter(c =>
