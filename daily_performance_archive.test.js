@@ -76,6 +76,30 @@ test("missing timestamps do not create a false 1970 archive date", () => {
   assert.equal(a.coverage.days,0);
 });
 
+test("archive preserves upgraded research snapshots from saved daily reports", () => {
+  const saved = { signals: [], dailyReports: {
+    "2026-12-08": {
+      delivered: true, telegramConfirmed: true,
+      attemptedAt: "2026-12-09T05:48:39.000Z",
+      stats: {
+        upgradedResearch: [
+          { market: "1HZ10V", generated: 1, sent: 1, wins: 0, losses: 1, resolved: 1, winRate: 0, sampleCount: 1 },
+          { market: "JD75", generated: 0, sent: 0, wins: 0, losses: 0, resolved: 0, winRate: null, sampleCount: 3 }
+        ],
+        r75Countertrend: { generated: 2, tp1: 1, tp2: 1, sl: 0 }
+      }
+    }
+  }};
+  const a = buildDailyPerformanceArchive(saved, { signals: [] });
+  const day = a.days.find(d => d.date === "2026-12-08");
+  assert.equal(day.recordStatus, "verified_daily_report");
+  assert.equal(day.upgradedResearch.length, 2);
+  assert.equal(day.upgradedResearch[0].market, "1HZ10V");
+  assert.equal(day.upgradedResearch[0].losses, 1);
+  assert.equal(day.r75Countertrend.tp2, 1);
+  assert.equal(a.coverage.daysWithUpgradedResearch, 1);
+});
+
 test("legacy delivered marker is accepted because the daily runner writes it only after delivery succeeds", () => {
   const a = buildDailyPerformanceArchive({signals:[],dailyReports:{
     "2026-11-18":{delivered:true,attemptedAt:"2026-11-19T00:15:00Z",stats:{generated:9}}
