@@ -1,5 +1,5 @@
 name: Deriv Market Monitor
-run-name: "[${{ inputs.trigger_source || 'manual' }}] Deriv Market Monitor"
+run-name: "[${{ github.event_name == 'schedule' && 'github_schedule' || inputs.trigger_source || 'manual' }}] Deriv Market Monitor"
 
 on:
   push:
@@ -22,6 +22,8 @@ on:
       - "daily_summary.js"
       - "multi_timeframe_journal.json"
       - ".github/workflows/deriv-scanner.yml"
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       trigger_source:
