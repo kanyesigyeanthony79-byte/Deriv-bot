@@ -226,6 +226,11 @@ function toAlert(signal, strategy, marketData, applyRegime = true, recordDecisio
     status: "SHADOW"
   };
 }
+function isGenericResearchDeliveryEligible(signal) {
+  return Boolean(signal && signal.marketId !== "R_10" && signal.marketId !== "R_75" &&
+    MARKETS.some(([id]) => id === signal.marketId));
+}
+
 function createDeliveryPayload(alert) {
   const pilotMarket = ["RB100", "BOOM100"].includes(String(alert?.marketId || ""));
   return pilotMarket ? {
@@ -435,8 +440,10 @@ async function main(env = process.env, options = {}) {
     const retryIds = new Set(Object.entries(delivery.signals)
       .filter(([, record]) => record && ["failed", "pending"].includes(record.status))
       .map(([id]) => id));
+    // R_75 is delivered only by the dedicated M15 countertrend path above.
+    // Never retry generic R_75 alerts: the Worker intentionally rejects that route.
     const byId = new Map([...fresh, ...allCurrent.filter(s => retryIds.has(s.signalId))]
-      .filter(s => s.marketId !== "R_10" && MARKETS.some(([id]) => id === s.marketId))
+      .filter(isGenericResearchDeliveryEligible)
       .map(s => [s.signalId, s]));
     const candidates = [...byId.values()];
     for (const alert of candidates) {
@@ -594,4 +601,4 @@ async function main(env = process.env, options = {}) {
   }
 }
 if (require.main === module) main().catch(error => { console.error(JSON.stringify({ event: "research_shadow_collector_failed", message: error.message })); process.exitCode = 1; });
-module.exports = { MARKETS, FRAMES, normalizeCandles, snapshotSignals, newSignals, toAlert, createDeliveryPayload, resolveStep300Symbol, createStep300Alert, main };
+module.exports = { MARKETS, FRAMES, normalizeCandles, snapshotSignals, newSignals, toAlert, createDeliveryPayload, isGenericResearchDeliveryEligible, resolveStep300Symbol, createStep300Alert, main };
