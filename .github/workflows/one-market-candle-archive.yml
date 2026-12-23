@@ -1,0 +1,42 @@
+name: 1HZ10V M15 Research Candle Archive
+run-name: "[research-only] 1HZ10V M15 candle archive"
+on:
+  schedule:
+    - cron: "11,26,41,56 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: one-market-candle-archive
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate isolated collector
+        run: node --check scripts/one_market_candle_archive.js && node --test test/one_market_candle_archive.test.js
+      - name: Collect completed 1HZ10V M15 candles (no alerts or execution)
+        run: node scripts/one_market_candle_archive.js
+      - name: Persist research-only candle archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/one-market-forward/candles.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive completed 1HZ10V M15 research candles"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
