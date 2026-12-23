@@ -1,5 +1,7 @@
 "use strict";
 const test = require("node:test");
+// The module validates its market at load time; use a supported research market for unit tests.
+process.env.RESEARCH_MARKET = process.env.RESEARCH_MARKET || "JD75";
 const assert = require("node:assert/strict");
 const { atr, outcome, counts, isOutsideCooldown } = require("../scripts/multi_market_countertrend_forward");
 
