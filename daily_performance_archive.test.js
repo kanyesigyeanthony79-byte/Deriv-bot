@@ -97,7 +97,21 @@ test("archive preserves upgraded research snapshots from saved daily reports", (
   assert.equal(day.upgradedResearch[0].market, "1HZ10V");
   assert.equal(day.upgradedResearch[0].losses, 1);
   assert.equal(day.r75Countertrend.tp2, 1);
+  assert.equal(day.researchSnapshot.status, "captured");
+  assert.deepEqual(day.researchSnapshot.markets, ["1HZ10V", "JD75"]);
   assert.equal(a.coverage.daysWithUpgradedResearch, 1);
+  assert.equal(a.coverage.daysWithoutUpgradedResearchSnapshot, 0);
+});
+
+test("missing upgraded research snapshots are explicitly unknown, not zero activity", () => {
+  const a = buildDailyPerformanceArchive({ signals: [], dailyReports: {
+    "2026-12-08": { delivered: true, telegramConfirmed: true, stats: { generated: 0 } }
+  } }, { signals: [] });
+  const day = a.days[0];
+  assert.equal(day.researchSnapshot.status, "not_preserved");
+  assert.deepEqual(day.upgradedResearch, []);
+  assert.match(day.researchSnapshot.note, /unknown, not zero activity/);
+  assert.equal(a.coverage.daysWithoutUpgradedResearchSnapshot, 1);
 });
 
 test("legacy delivered marker is accepted because the daily runner writes it only after delivery succeeds", () => {
