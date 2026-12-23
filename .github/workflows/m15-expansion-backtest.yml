@@ -23,7 +23,7 @@ jobs:
   replay:
     name: Run paper-only M15 expansion replay
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
 
       - name: Run isolated backtest
         env:
-          BACKTEST_DAYS: ${{ inputs.days }}
+          BACKTEST_DAYS: ${{ inputs.days || 180 }}
         run: |
           mkdir -p artifacts
           npm run backtest:m15-expansion -- --days="$BACKTEST_DAYS" --output=artifacts/m15_expansion_backtest_report.json
