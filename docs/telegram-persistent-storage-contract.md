@@ -79,3 +79,10 @@ Preserve method restrictions, API-key authentication, validation, response statu
 Before provisioning, document the provider, monthly cost, region, data retention, backup/restore guarantees, service availability, secret management and exit/export path. Do not create paid infrastructure without explicit provider and cost approval.
 
 Keep the Cloudflare Worker, Durable Object namespace, bindings and secrets active until all acceptance criteria pass and a controlled cutover is explicitly approved. Never run two production Telegram senders in parallel. Keep broker execution disabled throughout this migration.
+
+
+## Initial PostgreSQL-compatible schema artifact
+
+The first versioned schema is at `telegram_storage/migrations/0001_initial.sql`. It defines the logical tables and uniqueness/validation constraints for signals, delivery reservations, clients, demo trade baskets/positions, notification outbox and migration checkpoints.
+
+This SQL file is not a deployed database, does not select a hosting provider, and must first be applied to a disposable test database. Runtime transaction code, concurrency tests, backup/restore and provider-specific deployment remain separate gates.
