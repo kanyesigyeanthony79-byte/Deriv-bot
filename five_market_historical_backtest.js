@@ -1,6 +1,6 @@
 "use strict";
 
-// Five-market historical-only D1/H4/H1 swing replay.
+// Five-market historical-only D1/H4/H1 swing replay. Historical candles only; never forward test.
 // Symbol IDs are resolved from Deriv active_symbols by exact display name.
 // No subscriptions, forward testing, Telegram, orders, or production writes.
 const fs=require("node:fs"),path=require("node:path");
