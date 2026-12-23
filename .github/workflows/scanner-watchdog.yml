@@ -75,7 +75,7 @@ jobs:
                   } catch (error) {
                     if (error.status === 409) {
                       try {
-                        await github.rest.actions.forceCancelWorkflowRun({
+                        await github.request("POST /repos/{owner}/{repo}/actions/runs/{run_id}/force-cancel", {
                           owner: context.repo.owner,
                           repo: context.repo.repo,
                           run_id: staleRun.id
@@ -140,7 +140,7 @@ jobs:
                   } catch (error) {
                     if (error.status !== 409) throw error;
                     core.warning(`${workflow.name}: normal cancellation returned HTTP 409; attempting force-cancel for stale run #${latest.run_number}.`);
-                    await github.rest.actions.forceCancelWorkflowRun({
+                    await github.request("POST /repos/{owner}/{repo}/actions/runs/{run_id}/force-cancel", {
                       owner: context.repo.owner,
                       repo: context.repo.repo,
                       run_id: latest.id
