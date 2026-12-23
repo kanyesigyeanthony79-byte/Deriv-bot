@@ -193,3 +193,25 @@ test("research route rejects malformed JSON, Volatility 10 and unapproved strate
   }));
   assert.equal(unapproved.status, 403);
 });
+
+
+test("MT5 routes remain closed unless server-side observation or execution gates are enabled", async () => {
+  const { worker } = sandbox.__telegramTest;
+  const callWorker = (path, method, env) => worker.fetch(new Request("https://worker.test" + path, {
+    method,
+    headers: { "X-API-Key": "test-secret", "Content-Type": "application/json" },
+    body: method === "POST" ? JSON.stringify({}) : undefined
+  }), { SIGNAL_API_KEY: "test-secret", ...env });
+  const ingestClosed = await callWorker("/mt5/ingest", "POST", {});
+  assert.equal(ingestClosed.status, 403);
+  const nextClosed = await callWorker("/mt5/next?mode=observe&clientId=demo-client", "GET", {});
+  assert.equal(nextClosed.status, 403);
+  const executeClosed = await callWorker("/mt5/next?mode=execute&clientId=demo-client", "GET", {
+    MT5_OBSERVATION_ENABLED: "true", MT5_EXECUTION_ENABLED: "false"
+  });
+  assert.equal(executeClosed.status, 403);
+  const observeWithoutQueue = await callWorker("/mt5/ingest", "POST", {
+    MT5_OBSERVATION_ENABLED: "true", MT5_EXECUTION_ENABLED: "false"
+  });
+  assert.equal(observeWithoutQueue.status, 503);
+});
