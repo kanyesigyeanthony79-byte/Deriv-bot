@@ -142,3 +142,29 @@ test("Telegram alert policy keeps R10 paper-only and blocks disallowed R75 ordin
   assert.equal(shouldDeliverTelegramAlert({ event: "new_signal", marketId: "R_75", direction: "BUY" }, env), false);
   assert.equal(shouldDeliverTelegramAlert({ event: "daily_summary" }, env), true);
 });
+
+
+test("Telegram Worker outer route enforces methods and API-key authentication", async () => {
+  const { worker } = sandbox.__telegramTest;
+  const env = { SIGNAL_API_KEY: "test-secret" };
+  const callWorker = (method, key, path = "/") => worker.fetch(new Request("https://worker.test" + path, {
+    method,
+    headers: key === undefined ? {} : { "X-API-Key": key },
+    body: method === "POST" ? JSON.stringify({ event: "unknown" }) : undefined
+  }), env);
+  assert.equal((await callWorker("PATCH", "test-secret")).status, 405);
+  assert.equal((await callWorker("POST", undefined)).status, 401);
+  assert.equal((await callWorker("POST", "wrong-secret")).status, 401);
+  assert.equal((await callWorker("GET", "wrong-secret")).status, 401);
+  assert.equal((await callWorker("OPTIONS", undefined)).status, 200);
+});
+
+test("Telegram Worker rejects unapproved research events before delivery", async () => {
+  const { worker } = sandbox.__telegramTest;
+  const response = await worker.fetch(new Request("https://worker.test/shadow/research", {
+    method: "POST",
+    headers: { "X-API-Key": "test-secret", "Content-Type": "application/json" },
+    body: JSON.stringify({ event: "unknown", marketId: "R_25" })
+  }), { SIGNAL_API_KEY: "test-secret" });
+  assert.equal(response.status, 403);
+});
