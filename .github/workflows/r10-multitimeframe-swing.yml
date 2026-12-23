@@ -1,0 +1,47 @@
+name: R10 Multi-Timeframe Swing Research
+
+on:
+  push:
+    branches:
+      - research/r10-multitimeframe-swing
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical window in days"
+        required: true
+        type: number
+        default: 365
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r10-multitimeframe-swing
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    name: Historical R10 D1 H4 H1 swing replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run historical swing replay
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
+          OUTPUT: artifacts/r10_multitimeframe_swing_report.json
+        run: |
+          mkdir -p artifacts
+          node r10_multitimeframe_swing_backtest.js
+      - name: Archive research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: r10-multitimeframe-swing-${{ github.run_id }}
+          path: artifacts/r10_multitimeframe_swing_report.json
+          if-no-files-found: error
+          retention-days: 90
