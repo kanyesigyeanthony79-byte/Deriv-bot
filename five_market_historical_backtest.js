@@ -108,11 +108,21 @@ function resolve(s,stop,target){
  return "TIMEOUT";
 }
 function stats(rows,stop,target){
- const o=rows.map(s=>resolve(s,stop,target)),r=o.filter(x=>x==="TP"||x==="SL"),w=r.filter(x=>x==="TP").length;
- const net=w*target-(r.length-w);
- return {signals:rows.length,resolved:r.length,wins:w,losses:r.length-w,winRatePct:r.length?+(100*w/r.length).toFixed(2):null,
-  expectancyR:r.length?+(net/r.length).toFixed(4):null,totalR:+net.toFixed(3),
-  ambiguous:o.filter(x=>x==="AMBIGUOUS").length,timeouts:o.filter(x=>x==="TIMEOUT").length};
+ const outcomes=rows.map(s=>resolve(s,stop,target));
+ const resolved=outcomes.map((outcome,i)=>({outcome,epoch:rows[i].epoch}))
+  .filter(x=>x.outcome==="TP"||x.outcome==="SL").sort((a,b)=>a.epoch-b.epoch);
+ const wins=resolved.filter(x=>x.outcome==="TP").length,losses=resolved.length-wins;
+ const returns=resolved.map(x=>x.outcome==="TP"?target:-1);
+ let equity=0,peak=0,maxDrawdown=0,lossStreak=0,longestLosingStreak=0;
+ for(const r of returns){
+  equity+=r;peak=Math.max(peak,equity);maxDrawdown=Math.max(maxDrawdown,peak-equity);
+  if(r<0){lossStreak++;longestLosingStreak=Math.max(longestLosingStreak,lossStreak);}else lossStreak=0;
+ }
+ const net=wins*target-losses;
+ return {signals:rows.length,resolved:resolved.length,wins,losses,winRatePct:resolved.length?+(100*wins/resolved.length).toFixed(2):null,
+  expectancyR:resolved.length?+(net/resolved.length).toFixed(4):null,totalR:+net.toFixed(3),
+  maxDrawdownR:+maxDrawdown.toFixed(3),longestLosingStreak,
+  ambiguous:outcomes.filter(x=>x==="AMBIGUOUS").length,timeouts:outcomes.filter(x=>x==="TIMEOUT").length};
 }
 function coverage(rows,start,end,tf){
  const expected=Math.max(0,Math.floor((end-start)/tf));
@@ -130,9 +140,13 @@ async function main(){
   const active=await client.ask({active_symbols:"brief"});
   if(active.error)throw new Error(active.error.message);
   const symbols=active.active_symbols||[];
+  const normalizeName=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const symbolAudit=symbols.map(x=>({symbol:x.underlying_symbol||x.symbol||null,name:x.underlying_symbol_name||x.display_name||null}));
+  report.symbolDiscovery={responseCount:symbols.length,fieldExamples:symbols.slice(0,3).map(x=>Object.keys(x)),volSwitchCandidates:symbolAudit.filter(x=>/volswitch|switch.*vol/i.test(x.name||""))};
   for(const [key,name] of TARGETS){
-   const sym=symbols.find(x=>(x.underlying_symbol_name||x.display_name||"").trim()===name);
-   if(!sym){report.markets[key]={status:"symbol_not_found",requestedName:name};continue;}
+   const wanted=normalizeName(name);
+   const sym=symbols.find(x=>normalizeName(x.underlying_symbol_name||x.display_name)===wanted);
+   if(!sym){report.markets[key]={status:"symbol_not_found",requestedName:name,diagnosticCandidates:symbolAudit.filter(x=>key==="VOLSWITCH_HIGH"?/volswitch|switch.*vol/i.test(x.name||""):/jump|volatility/i.test(x.name||"")).slice(0,20)};continue;}
    const symbol=sym.underlying_symbol||sym.symbol;
    const d1=await history(client,symbol,TF.D1,start,end,clock);
    const h4=await history(client,symbol,TF.H4,start,end,clock);
