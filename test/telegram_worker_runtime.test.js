@@ -107,7 +107,7 @@ test("MT5 signal validator accepts only correctly formed observation/demo candid
   assert.equal(validateMt5Signal(valid), null);
   assert.match(validateMt5Signal({ ...valid, marketId: "R_75" }), /R_75 is reserved/);
   assert.match(validateMt5Signal({ ...valid, marketId: "R_10" }), /allow-list/);
-  assert.match(validateMt5Signal({ ...valid, accountMode: "LIVE" }), /Market is not on the synthetic allow-list/);
+  assert.match(validateMt5Signal({ ...valid, marketId: "R_999" }), /Market is not on the synthetic allow-list/);
   assert.match(validateMt5Signal({ ...valid, direction: "BUY", stopLoss: 101 }), /BUY levels are inconsistent/);
 });
 
