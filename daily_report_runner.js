@@ -122,6 +122,7 @@ async function main() {
   const r10Forward = readResearch("volatility10_transition_forward_journal.json");
   const jd75 = readResearch("research/multi-market-countertrend-forward/JD75/state.json");
   const r100 = readResearch("research/multi-market-countertrend-forward/R_100/state.json");
+  const oneHz10 = readResearch("research/one-market-forward/state.json");
   const oneHz75 = readResearch("research/multi-market-countertrend-forward/1HZ75V/state.json");
   const researchRows = (state, market, dateField) => (Array.isArray(state?.trades) ? state.trades : [])
     .filter(t => Number.isFinite(Number(t[dateField])) && researchDate(t[dateField]) === reportDay);
@@ -187,6 +188,7 @@ async function main() {
   };
   summary.upgradedResearch = [
     r75Research,
+    summarizeExpansion("1HZ10V", oneHz10, "confirmationEpoch"),
     summarizeExpansion("JD75", jd75, "confirmationEpoch", "FORWARD_RESEARCH_SCHEDULED"),
     summarizeExpansion("1HZ75V", oneHz75, "confirmationEpoch", "EXCLUDED_BELOW_50_HISTORICAL_GATE"),
     summarizeExpansion("R_100", r100, "confirmationEpoch", "FORWARD_RESEARCH_SCHEDULED"),
