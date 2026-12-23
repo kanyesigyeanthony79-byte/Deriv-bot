@@ -168,3 +168,28 @@ test("Telegram Worker rejects unapproved research events before delivery", async
   }), { SIGNAL_API_KEY: "test-secret" });
   assert.equal(response.status, 403);
 });
+
+
+test("research route rejects malformed JSON, Volatility 10 and unapproved strategies", async () => {
+  const { worker } = sandbox.__telegramTest;
+  const env = { SIGNAL_API_KEY: "test-secret" };
+  const send = body => worker.fetch(new Request("https://worker.test/shadow/research", {
+    method: "POST",
+    headers: { "X-API-Key": "test-secret", "Content-Type": "application/json" },
+    body
+  }), env);
+  const malformed = await send("{");
+  assert.equal(malformed.status, 400);
+  const volatility10 = await send(JSON.stringify({
+    source: "RESEARCH_SHADOW", event: "new_signal", marketId: "R_10",
+    strategyId: "M15_M5_EMA_PULLBACK", signalId: "r10-shadow-01", direction: "BUY",
+    paper: true, live: false, status: "SHADOW", marketMode: "LIVE_MARKET", executionMode: "DEMO_MANUAL"
+  }));
+  assert.equal(volatility10.status, 403);
+  const unapproved = await send(JSON.stringify({
+    source: "RESEARCH_SHADOW", event: "new_signal", marketId: "R_25",
+    strategyId: "UNAPPROVED_STRATEGY", signalId: "r25-shadow-01", direction: "BUY",
+    paper: true, live: false, status: "SHADOW", marketMode: "LIVE_MARKET", executionMode: "DEMO_MANUAL"
+  }));
+  assert.equal(unapproved.status, 403);
+});
