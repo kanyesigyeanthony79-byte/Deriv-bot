@@ -1,0 +1,50 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { atr, outcome, counts, isOutsideCooldown } = require("../scripts/multi_market_countertrend_forward");
+
+const candle = (epoch, open, high, low, close) => ({ epoch, open, high, low, close });
+
+test("ATR includes true range and previous-close gaps", () => {
+  const rows = Array.from({ length: 15 }, (_, i) => candle(i * 900, 100, 101, 99, 100));
+  rows[14] = candle(14 * 900, 100, 105, 100, 104);
+  assert.equal(atr(rows, 14, 14), 31 / 14);
+});
+
+test("open BUY trade resolves at TP1 when target is reached", () => {
+  const trade = { status: "open", direction: "BUY", entry: 100, atr: 2, barsHeld: 0 };
+  outcome(trade, candle(900, 100, 103, 99, 102));
+  assert.equal(trade.status, "TP1");
+  assert.equal(trade.exitPrice, 102);
+  assert.equal(trade.R, 1);
+});
+
+test("open SELL trade resolves at SL when stop is reached", () => {
+  const trade = { status: "open", direction: "SELL", entry: 100, atr: 2, barsHeld: 0 };
+  outcome(trade, candle(900, 100, 103, 99, 102));
+  assert.equal(trade.status, "SL");
+  assert.equal(trade.exitPrice, 102);
+  assert.equal(trade.R, -1);
+});
+
+test("counts report TP1 and SL separately and calculate resolved win rate", () => {
+  const result = counts([
+    { status: "TP1", R: 1 },
+    { status: "SL", R: -1 },
+    { status: "open" },
+    { status: "FILTERED_OUT" }
+  ]);
+  assert.equal(result.candidates, 4);
+  assert.equal(result.tp1, 1);
+  assert.equal(result.sl, 1);
+  assert.equal(result.open, 1);
+  assert.equal(result.filteredOut, 1);
+  assert.equal(result.resolved, 2);
+  assert.equal(result.winRatePct, 50);
+});
+
+test("cooldown accepts the first candidate and blocks candidates inside 24 M15 bars", () => {
+  assert.equal(isOutsideCooldown(100000, null), true);
+  assert.equal(isOutsideCooldown(100000 + 24 * 900, 100000), false);
+  assert.equal(isOutsideCooldown(100000 + 24 * 900 + 1, 100000), true);
+});
