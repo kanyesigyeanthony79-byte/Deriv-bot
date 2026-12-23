@@ -169,11 +169,8 @@ export default {
       tick.legacy = { status: "error", reason: String(error) };
       console.error("LEGACY_EXTERNAL_SCHEDULER_ERROR", String(error));
     }
-    try {
-      await env.STATE.put("scheduler_last_tick", JSON.stringify(tick), { expirationTtl: 86400 });
-    } catch (error) {
-      console.error("SCHEDULER_DIAGNOSTIC_PERSIST_ERROR", String(error));
-    }
+    // Per-minute diagnostics are emitted to Worker logs. Do not write a KV
+    // record on every cron tick; GitHub Actions owns durable health reporting.
   },
   async fetch(request, env) {
     const url = new URL(request.url);
