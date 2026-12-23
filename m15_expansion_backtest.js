@@ -385,7 +385,7 @@ if (require.main === module) {
 
 module.exports = {
   MARKETS, TIMEFRAME_SECONDS, WARMUP_CANDLES, STOP_ATR, TP1_R, TP2_R,
-  normalizeCandles, filterClosedCandles, splitContinuousSegments, summarizeCoverage,
+  connect, normalizeCandles, filterClosedCandles, splitContinuousSegments, summarizeCoverage,
   makeTrade, resolveTrade, summarizeTrades, backtestMarket, fetchCandles,
   parseArgs, runBacktest
 };
