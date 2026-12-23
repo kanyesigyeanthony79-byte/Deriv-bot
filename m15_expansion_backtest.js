@@ -23,6 +23,15 @@ const STOP_ATR = 1.5;
 const TP1_R = 2;
 const TP2_R = 3;
 const MARKETS = Object.freeze([
+  // Full production-market coverage for isolated historical research.
+  ["R_10", "Volatility 10 Index"],
+  ["R_25", "Volatility 25 Index"],
+  ["R_50", "Volatility 50 Index"],
+  ["R_75", "Volatility 75 Index"],
+  ["JD100", "Jump 100 Index"],
+  ["CRASH500", "Crash 500 Index"],
+  ["BOOM500", "Boom 500 Index"],
+  ["frxXAUUSD", "Gold (XAUUSD)"],
   ["R_100", "Volatility 100 Index"],
   ["JD25", "Jump 25 Index"],
   ["JD50", "Jump 50 Index"],
