@@ -319,10 +319,12 @@ test("R10 scheduler passes paper safety gates to the workflow", () => {
   assert.ok(!workflow.includes('cron: "*/5 * * * *"'), "R10 must not have a second native schedule while Cloudflare dispatch remains active");
 });
 
-test("R10 scheduler persists its last tick and dispatch result for health diagnosis", () => {
+test("R10 scheduler logs its tick and dispatch result without a per-minute diagnostic KV write", () => {
   const scheduler = fs.readFileSync(path.join(__dirname,"../cloudflare/deriv-mtf-watchdog.js"),"utf8");
   assert.ok(scheduler.includes('const tick = { at: now.toISOString(), cron: controller.cron || null, r10: null, legacy: null }'));
-  assert.ok(scheduler.includes('env.STATE.put("scheduler_last_tick"'));
+  assert.ok(!scheduler.includes('env.STATE.put("scheduler_last_tick"')));
+  assert.ok(scheduler.includes('console.log("R10_PAPER_SCHEDULER_TICK"'));
+  assert.ok(scheduler.includes('console.log("LEGACY_EXTERNAL_SCHEDULER_TICK"'));
   assert.ok(scheduler.includes('tick.r10 = { status: "error", reason: String(error) }'));
 });
 
