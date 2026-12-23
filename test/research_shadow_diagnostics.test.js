@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { MARKETS, toAlert, createDeliveryPayload } = require("../research_shadow_telegram_collector");
+const { MARKETS, toAlert, createDeliveryPayload, isGenericResearchDeliveryEligible } = require("../research_shadow_telegram_collector");
 
 test("research diagnostics cover the 15 active shadow markets and exclude retired 1HZ75V and 1HZ10V", () => {
   assert.equal(MARKETS.length, 15);
@@ -82,4 +82,12 @@ test("other markets remain on the existing shadow-only delivery path", () => {
   assert.equal(payload.status, "SHADOW");
   assert.equal(payload.paper, true);
   assert.equal(payload.live, false);
+});
+
+test("generic Telegram delivery excludes R75 because its dedicated M15 route owns delivery", () => {
+  assert.equal(isGenericResearchDeliveryEligible({ marketId: "R_75" }), false);
+  assert.equal(isGenericResearchDeliveryEligible({ marketId: "R_100" }), true);
+  assert.equal(isGenericResearchDeliveryEligible({ marketId: "R_25" }), true);
+  assert.equal(isGenericResearchDeliveryEligible({ marketId: "R_10" }), false);
+  assert.equal(isGenericResearchDeliveryEligible(null), false);
 });
