@@ -137,17 +137,21 @@ async function main(){
    const d1=await history(client,symbol,TF.D1,start,end,clock);
    const h4=await history(client,symbol,TF.H4,start,end,clock);
    const h1=await history(client,symbol,TF.H1,start,end,clock);
-   const signals=buildSignals(d1,h4,h1),split=signals.length?signals[Math.floor(signals.length*.6)].epoch:0;
+   const signals=buildSignals(d1,h4,h1);
    const byDirection={};
    for(const dir of ["BUY","SELL"]){
-    const all=signals.filter(s=>s.direction===dir),train=all.filter(s=>s.epoch<split),hold=all.filter(s=>s.epoch>=split);
-    byDirection[dir]={trainingSignals:train.length,holdoutSignals:hold.length,grid:[]};
+    const all=signals.filter(s=>s.direction===dir);
+    // Split each direction independently so one-sided early/late distributions
+    // cannot leave a direction with zero holdout observations.
+    const split=all.length?all[Math.floor(all.length*.6)].epoch:0;
+    const train=all.filter(s=>s.epoch<split),hold=all.filter(s=>s.epoch>=split);
+    byDirection[dir]={splitEpoch:split,trainingSignals:train.length,holdoutSignals:hold.length,grid:[]};
     for(const stop of [1,1.5,2])for(const target of [2,2.5,3])
      byDirection[dir].grid.push({stopAtr:stop,targetR:target,training:stats(train,stop,target),holdout:stats(hold,stop,target)});
    }
    report.markets[key]={status:"complete",displayName:name,symbol,
     candleCoverage:{D1:coverage(d1,start,end,TF.D1),H4:coverage(h4,start,end,TF.H4),H1:coverage(h1,start,end,TF.H1)},
-    signalCount:signals.length,splitEpoch:split,byDirection};
+    signalCount:signals.length,byDirection};
    console.log(JSON.stringify({event:"historical_market_complete",market:key,symbol,signals:signals.length}));
   }
  }finally{client.close();}
