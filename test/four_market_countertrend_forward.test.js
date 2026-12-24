@@ -3,7 +3,7 @@ const test = require("node:test");
 // The module validates its market at load time; use a supported research market for unit tests.
 process.env.RESEARCH_MARKET = process.env.RESEARCH_MARKET || "JD75";
 const assert = require("node:assert/strict");
-const { atr, outcome, counts, isOutsideCooldown, isFreshForTelegram } = require("../scripts/multi_market_countertrend_forward");
+const { atr, outcome, counts, isOutsideCooldown, isFreshForTelegram, enterAndDeliver } = require("../scripts/multi_market_countertrend_forward");
 
 const candle = (epoch, open, high, low, close) => ({ epoch, open, high, low, close });
 
@@ -70,4 +70,23 @@ test("Telegram delivery counts include every journal record and separate stale, 
     { status: "FILTERED_OUT" }
   ]);
   assert.deepEqual(result, { sent: 2, stale_skipped: 1, failed: 1, not_configured: 1, pending: 0, not_applicable: 1 });
+});
+
+test("live entry handler evaluates the forming candle open and preserves the freshness gate", async () => {
+  const t = { market: "JD75", direction: "BUY", confirmationEpoch: 1000, atr: 10, ema20AtConfirmation: 100, status: "awaiting_entry" };
+  await enterAndDeliver(t, candle(1900, 120, 121, 119, 120), 2200);
+  assert.equal(t.status, "open");
+  assert.equal(t.entryEpoch, 1900);
+  assert.equal(t.entry, 120);
+  assert.equal(t.extensionAtr, 2);
+  assert.equal(t.telegramDelivery, "not_configured");
+  assert.equal(t.brokerExecutionAllowed, undefined);
+});
+
+test("live entry handler filters an entry that fails the frozen extension threshold", async () => {
+  const t = { market: "JD75", direction: "SELL", confirmationEpoch: 1000, atr: 10, ema20AtConfirmation: 100, status: "awaiting_entry" };
+  await enterAndDeliver(t, candle(1900, 105, 106, 104, 105), 2200);
+  assert.equal(t.status, "FILTERED_OUT");
+  assert.equal(t.extensionAtr, 0.5);
+  assert.equal(t.telegramDelivery, undefined);
 });
