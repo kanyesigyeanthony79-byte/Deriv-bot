@@ -45,6 +45,7 @@ async function main() {
   const report={generatedAt:new Date().toISOString(),mode:"six_market_historical_m15_data_audit",timeframe:"M15",
     requestedDays:days,window:{startEpoch,endEpoch},strategyBacktestStarted:false,
     safety:{historicalOnly:true,forwardTesting:false,telegram:false,orderExecution:false,productionMutation:false},markets:{}};
+  const output=process.env.OUTPUT||path.join(getDataDir(),"six_market_smc_ict_data_audit.json");
   const client=await connect();
   try {
     const response=await client.ask({active_symbols:"full"});
@@ -70,8 +71,6 @@ async function main() {
         report.stopReason=error.message;
         persistReport(report,output);
         console.error(JSON.stringify({event:"market_fetch_failed",market:t.id,error:error.message}));
-        timedOut=true;
-        client.close();
         break;
       }
       const coverage=summarizeCoverage(candles,startEpoch,endEpoch,900);
@@ -87,7 +86,6 @@ async function main() {
       console.log(JSON.stringify({event:"market_audit_checkpoint_saved",market:t.id,output}));
     }
   } finally { client.close(); }
-  const output=process.env.OUTPUT||path.join(getDataDir(),"six_market_smc_ict_data_audit.json");
   persistReport(report,output);
   console.log(JSON.stringify({event:report.collectionStopped?"six_market_m15_data_audit_partial":"six_market_m15_data_audit_complete",output,markets:Object.fromEntries(
     Object.entries(report.markets).map(([k,v])=>[k,{status:v.status,symbol:v.symbol||null,coveragePct:v.coverage?.coveragePct??null,actualSpanDays:v.quality?.actualSpanDays??null,missingM15Slots:v.quality?.missingM15Slots??null}]))},null,2));
