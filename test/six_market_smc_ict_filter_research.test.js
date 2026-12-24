@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const {features,passes,resolve,stats}=require("../six_market_smc_ict_filter_research");
 function candles(n=180){
  const out=[];let p=100;
- for(let i=0;i<n;i++){const o=p,close=p+.3,high=close+.1,low=o-.1;out.push({epoch:i*900,open:o,high,low,close});p=close;}
+ for(let i=0;i<n;i++){const o=p,close=p+.1,high=close+.1,low=o-.1;out.push({epoch:i*900,open:o,high,low,close});p=close;}
  return out;
 }
 test("EMA trend filter follows direction without future candles",()=>{
