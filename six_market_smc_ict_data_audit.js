@@ -63,7 +63,7 @@ async function main() {
       console.log(JSON.stringify({event:"market_fetch_started",market:t.id,symbol,days}));
       let candles;
       try {
-        candles=await withTimeout(fetchCandles(client,symbol,{startEpoch,endEpoch,onProgress:progress=>console.log(JSON.stringify({event:"market_fetch_progress",market:t.id,...progress}))}),180000,`${t.id} candle collection`);
+        candles=await withTimeout(fetchCandles(client,symbol,{startEpoch,endEpoch,onProgress:progress=>console.log(JSON.stringify({event:"market_fetch_progress",market:t.id,...progress}))}),360000,`${t.id} candle collection`);
       } catch (error) {
         report.markets[t.id]={status:"collection_failed",symbol,error:error.message};
         report.lastCompletedMarket=Object.keys(report.markets).filter(k=>report.markets[k].status==="data_ready_for_strategy_tests"||report.markets[k].status==="coverage_or_quality_review").at(-1)||null;
