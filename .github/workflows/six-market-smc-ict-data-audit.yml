@@ -8,6 +8,9 @@ on:
       - "six_market_smc_ict_data_audit.js"
       - ".github/workflows/six-market-smc-ict-data-audit.yml"
       - "m15_expansion_backtest.js"
+      - "six_market_price_action_detectors.js"
+      - "six_market_smc_ict_replay.js"
+      - "six_market_smc_ict_replay_runner.js"
   workflow_dispatch:
     inputs:
       days:
@@ -39,7 +42,9 @@ jobs:
         run: |
           mkdir -p artifacts
           node six_market_smc_ict_data_audit.js
-      - name: Archive audit report
+      - name: Replay strategy families on archived historical candles
+        run: node six_market_smc_ict_replay_runner.js
+      - name: Archive audit and strategy reports
         uses: actions/upload-artifact@v4
         with:
           name: six-market-smc-ict-data-audit-${{ github.run_id }}
