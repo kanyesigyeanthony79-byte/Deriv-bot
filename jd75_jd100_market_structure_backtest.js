@@ -1,5 +1,6 @@
 "use strict";
 // Historical-only market-structure research for JD75/JD100 BUY.
+// Accept only aligned, complete H1 candles; reject API boundary fragments.
 // Confirmed pivots only: a pivot is usable after RIGHT bars have closed.
 // No forward testing, alerts, orders, broker execution, or production writes.
 const {connect}=require("./m15_expansion_backtest");
