@@ -1,0 +1,63 @@
+name: JD75 Telegram Delivery Test
+
+on:
+  push:
+    branches:
+      - test/jd75-telegram-delivery
+    paths:
+      - ".github/workflows/jd75-telegram-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send clearly labelled Telegram test message
+        env:
+          TELEGRAM_WORKER_URL: ${{ secrets.TELEGRAM_WORKER_URL }}
+          SIGNAL_API_KEY: ${{ secrets.SIGNAL_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$TELEGRAM_WORKER_URL"
+          test -n "$SIGNAL_API_KEY"
+          node <<'NODE'
+          const payload = {
+            source: "RESEARCH_SHADOW",
+            event: "new_signal",
+            paper: true,
+            live: false,
+            status: "SHADOW",
+            marketMode: "LIVE_MARKET",
+            executionMode: "DEMO_MANUAL",
+            signalId: "JD75-TELEGRAM-TEST-" + Date.now(),
+            strategyId: "JD75_M15_COUNTERTREND_EXPANSION_V1",
+            strategyLabel: "TEST ONLY — TELEGRAM DELIVERY CHECK (NOT A TRADE)",
+            marketId: "JD75",
+            market: "Jump 75 Index",
+            timeframe: "M15",
+            direction: "BUY",
+            entry: 1000,
+            stopLoss: 990,
+            tp1: 1010,
+            tp2: 1010,
+            entryTimeframe: "M15",
+            setupTimeframe: "M15",
+            confirmationTimeframe: "M15",
+            forwardTest: true,
+            brokerExecutionAllowed: false,
+            testOnly: true
+          };
+          const base = process.env.TELEGRAM_WORKER_URL.replace(/\/$/, "");
+          fetch(base + "/shadow/research", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-API-Key": process.env.SIGNAL_API_KEY },
+            body: JSON.stringify(payload)
+          }).then(async r => {
+            const body = await r.text();
+            console.log("HTTP", r.status, body);
+            if (!r.ok) process.exit(1);
+          }).catch(e => { console.error(e); process.exit(1); });
+          NODE
