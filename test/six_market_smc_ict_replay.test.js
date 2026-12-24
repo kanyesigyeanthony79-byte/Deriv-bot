@@ -19,10 +19,26 @@ test("replay remains research-only and partitions chronologically",()=>{
   assert.ok(row.train.trades>=0&&row.validation.trades>=0&&row.holdout.trades>=0);
  }
 });
-test("trade statistics include costs in expectancy",()=>{
- const s=stats([{outcome:"TP2",grossR:2,netR:1.95},{outcome:"SL",grossR:-1,netR:-1.05}]);
- assert.equal(s.trades,2);assert.equal(s.wins,1);assert.equal(s.losses,1);
- assert.equal(s.netR,0.9);assert.equal(s.expectancyR,0.45);
+test("trade statistics separate TP2 hits, stop-outs and profitable timeouts",()=>{
+ const s=stats([
+  {outcome:"TP2",grossR:2,netR:1.95},
+  {outcome:"SL",grossR:-1,netR:-1.05},
+  {outcome:"AMBIGUOUS_SL_FIRST",grossR:-1,netR:-1.05},
+  {outcome:"TIMEOUT",grossR:0.8,netR:0.75},
+  {outcome:"TIMEOUT",grossR:-0.2,netR:-0.25}
+ ]);
+ assert.equal(s.trades,5);
+ assert.equal(s.tp2Wins,1);
+ assert.equal(s.slLosses,1);
+ assert.equal(s.ambiguousStopFirst,1);
+ assert.equal(s.timeouts,2);
+ assert.equal(s.profitableTimeouts,1);
+ assert.equal(s.unprofitableTimeouts,1);
+ assert.equal(s.profitableTrades,2);
+ assert.equal(s.tp2HitRatePct,20);
+ assert.equal(s.profitableTradeRatePct,40);
+ assert.equal(s.netR,0.35);
+ assert.equal(s.expectancyR,0.07);
 });
 test("replay requires valid completed chronological OHLC history",()=>{
  const c=candles();c[20].epoch=c[19].epoch;
