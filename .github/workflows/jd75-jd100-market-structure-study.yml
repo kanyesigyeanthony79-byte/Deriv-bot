@@ -10,7 +10,7 @@ on:
         description: "Historical candle window (365 to 1460 days)"
         required: true
         type: number
-        default: 730
+        default: 365
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
           node-version: 22
       - name: Run historical market structure BUY study
         env:
-          BACKTEST_DAYS: ${{ inputs.days || 730 }}
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
           OUTPUT: artifacts/jd75_jd100_market_structure_report.json
         run: |
           mkdir -p artifacts
