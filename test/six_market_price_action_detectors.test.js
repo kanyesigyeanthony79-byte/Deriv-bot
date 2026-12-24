@@ -54,6 +54,6 @@ test("FVG retracement and order-block retest families are distinct from formatio
  assert.match(src,/bearish_fvg_first_retracement/);
  assert.match(src,/bullish_order_block_first_retest/);
  assert.match(src,/bearish_order_block_first_retest/);
- assert.match(src,/movedAway/);
+ assert.match(src,/untouchedBeforeRetest/);
  assert.match(src,/untouched/);
 });
