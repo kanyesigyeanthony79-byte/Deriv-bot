@@ -55,7 +55,7 @@ async function main() {
         const reply = await client.ask({
           ticks_history: symbol,
           start: probe.start,
-          end: String(probe.end),
+          end: probe.end,
           granularity: TF,
           style: "candles"
         });
