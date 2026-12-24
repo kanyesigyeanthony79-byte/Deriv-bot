@@ -1,0 +1,27 @@
+name: JD75 Delivery Reporting Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/multi_market_countertrend_forward.js"
+      - "test/four_market_countertrend_forward.test.js"
+      - ".github/workflows/jd75-delivery-reporting-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check syntax
+        run: node --check scripts/multi_market_countertrend_forward.js
+      - name: Run JD75/R100 forward research unit tests
+        run: node --test test/four_market_countertrend_forward.test.js
