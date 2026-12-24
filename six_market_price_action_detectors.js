@@ -69,9 +69,48 @@ function buildSignals(c) {
     if(bearFvg&&displacement&&bear)add("bearish_fvg_displacement","SELL",i);
     if(bullFvg)add("bullish_fvg_formed","BUY",i);
     if(bearFvg)add("bearish_fvg_formed","SELL",i);
-    // Last opposing candle before displacement + BOS: mechanical order-block proxy.
-    if(bosUp&&bull){let j=i-1;while(j>i-5&&c[j].close>=c[j].open)j--;if(c[j].close<c[j].open)add("bullish_order_block_bos_proxy","BUY",i,{zoneLow:c[j].low,zoneHigh:c[j].high});}
-    if(bosDn&&bear){let j=i-1;while(j>i-5&&c[j].close<=c[j].open)j--;if(c[j].close>c[j].open)add("bearish_order_block_bos_proxy","SELL",i,{zoneLow:c[j].low,zoneHigh:c[j].high});}
+    // First retracement into a previously formed FVG, with a directional close.
+    // The gap must have formed earlier and price must have moved away before this test.
+    for(let j=Math.max(2,i-20);j<i;j++){
+      const bullGap=c[j-2].high<c[j].low, bearGap=c[j-2].low>c[j].high;
+      if(bullGap){
+        const zLow=c[j-2].high,zHigh=c[j].low;
+        const movedAway=c.slice(j+1,i).some(v=>v.low>zHigh);
+        if(movedAway&&x.low<=zHigh&&x.high>=zLow&&bull&&x.close>zHigh)
+          add("bullish_fvg_first_retracement","BUY",i,{zoneLow:zLow,zoneHigh:zHigh,formationIndex:j});
+      }
+      if(bearGap){
+        const zLow=c[j].high,zHigh=c[j-2].low;
+        const movedAway=c.slice(j+1,i).some(v=>v.high<zLow);
+        if(movedAway&&x.high>=zLow&&x.low<=zHigh&&bear&&x.close<zLow)
+          add("bearish_fvg_first_retracement","SELL",i,{zoneLow:zLow,zoneHigh:zHigh,formationIndex:j});
+      }
+    }
+    // Order-block retest: prior confirmed BOS, last opposing candle before BOS,
+    // then a later touch and directional close back out of that candle's range.
+    for(let j=Math.max(61,i-20);j<i;j++){
+      const priorHi=lastBefore(piv.highs,j), priorLo=lastBefore(piv.lows,j);
+      const prev=c[j-1], brkUp=!!priorHi&&c[j].close>priorHi.level&&prev.close<=priorHi.level;
+      const brkDn=!!priorLo&&c[j].close<priorLo.level&&prev.close>=priorLo.level;
+      if(brkUp){
+        let k=j-1;while(k>Math.max(0,j-5)&&c[k].close>=c[k].open)k--;
+        if(c[k].close<c[k].open){
+          const zLow=c[k].low,zHigh=c[k].high;
+          const untouched=c.slice(j+1,i).every(v=>v.low>zHigh);
+          if(untouched&&x.low<=zHigh&&x.high>=zLow&&bull&&x.close>zHigh)
+            add("bullish_order_block_first_retest","BUY",i,{zoneLow:zLow,zoneHigh:zHigh,bosIndex:j});
+        }
+      }
+      if(brkDn){
+        let k=j-1;while(k>Math.max(0,j-5)&&c[k].close<=c[k].open)k--;
+        if(c[k].close>c[k].open){
+          const zLow=c[k].low,zHigh=c[k].high;
+          const untouched=c.slice(j+1,i).every(v=>v.high<zLow);
+          if(untouched&&x.high>=zLow&&x.low<=zHigh&&bear&&x.close<zLow)
+            add("bearish_order_block_first_retest","SELL",i,{zoneLow:zLow,zoneHigh:zHigh,bosIndex:j});
+        }
+      }
+    }
     // Breaker / mitigation candidates are flagged only after a zone failure and reclaim.
     if(hi&&p.close>hi.level&&x.close<hi.level&&bear)add("bearish_breaker_failure","SELL",i,{level:hi.level});
     if(lo&&p.close<lo.level&&x.close>lo.level&&bull)add("bullish_breaker_failure","BUY",i,{level:lo.level});
