@@ -4,10 +4,10 @@
 // Same-bar SL/TP ambiguity is conservatively scored as SL. Costs=0.05R per trade.
 const {buildSignals,validate}=require("./six_market_price_action_detectors");
 const STOP_ATR=1.5, TARGET_R=2, HORIZON=96, COST_R=0.05;
-function resolve(signal,candles){
+function resolve(signal,candles,partitionEnd=candles.length){
  const i=signal.index+1, entry=candles[i].open, risk=signal.atr*STOP_ATR;
  const buy=signal.side==="BUY", sl=buy?entry-risk:entry+risk, tp=buy?entry+risk*TARGET_R:entry-risk*TARGET_R;
- const end=Math.min(candles.length,i+HORIZON);
+ const end=Math.min(partitionEnd,i+HORIZON);
  for(let k=i;k<end;k++){
   const c=candles[k], stop=buy?c.low<=sl:c.high>=sl, target=buy?c.high>=tp:c.low<=tp;
   if(stop&&target)return {outcome:"AMBIGUOUS_SL_FIRST",grossR:-1,exitEpoch:c.epoch};
