@@ -1,0 +1,39 @@
+name: Agreed Markets Historical Baseline (R50 R10 VolSwitch)
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical window in days (90 to 730)"
+        required: true
+        type: number
+        default: 365
+permissions:
+  contents: read
+concurrency:
+  group: agreed-markets-historical-baseline
+  cancel-in-progress: false
+jobs:
+  historical-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/jd75-jd100-buy-strategy-study
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated historical replay
+        env:
+          BACKTEST_DAYS: ${{ inputs.days }}
+          OUTPUT: artifacts/agreed_markets_baseline_report.json
+        run: |
+          mkdir -p artifacts
+          node agreed_markets_baseline_research.js
+      - name: Archive research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: agreed-markets-baseline-${{ github.run_id }}
+          path: artifacts/agreed_markets_baseline_report.json
+          if-no-files-found: error
+          retention-days: 90
