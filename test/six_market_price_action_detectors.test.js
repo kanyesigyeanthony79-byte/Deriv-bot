@@ -47,3 +47,13 @@ test("candidate detector contains no next-candle close dependency",()=>{
  const src=fs.readFileSync(require.resolve("../six_market_price_action_detectors"),"utf8");
  assert.doesNotMatch(src,/c\[i\s*\+\s*1\]\.close/);
 });
+
+test("FVG retracement and order-block retest families are distinct from formation proxies",()=>{
+ const src=require("node:fs").readFileSync(require.resolve("../six_market_price_action_detectors"),"utf8");
+ assert.match(src,/bullish_fvg_first_retracement/);
+ assert.match(src,/bearish_fvg_first_retracement/);
+ assert.match(src,/bullish_order_block_first_retest/);
+ assert.match(src,/bearish_order_block_first_retest/);
+ assert.match(src,/movedAway/);
+ assert.match(src,/untouched/);
+});
