@@ -30,7 +30,7 @@ jobs:
           test -n "$TELEGRAM_WORKER_URL"
           test -n "$SIGNAL_API_KEY"
           node -e 'const u = new URL(process.env.TELEGRAM_WORKER_URL); if (u.protocol !== "https:") process.exit(1);'
-      - name: Collect JD75 forward research (shadow Telegram enabled; no execution)
+      - name: Collect promoted JD75 active signals and outcomes (manual only; no execution)
         run: node scripts/multi_market_countertrend_forward.js
         env:
           RESEARCH_MARKET: JD75
