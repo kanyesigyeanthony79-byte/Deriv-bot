@@ -74,8 +74,8 @@ function indicators(c){
 }
 function makeSignals(c,market){
  const z=indicators(c),families=market==="JD75"
- ?["reversal","pullback_recovery","breakout_retest"]
- :["momentum_continuation","ema_pullback","breakout_confirmation"];
+ ?["reversal","pullback_recovery","breakout_retest","failed_breakout_reclaim","deep_sweep_structure_reversal"]
+ :["momentum_continuation","ema_pullback","breakout_confirmation","trend_pullback_hold","shallow_pullback_continuation","momentum_expansion"];
  const all=[];
  for(const family of families){
   const out=[];let last=-Infinity;
@@ -83,13 +83,21 @@ function makeSignals(c,market){
    if(c[i].epoch-last<12*TF||!z.atr[i]||!z.e100[i])continue;
    const p=c[i-1],x=c[i],bull=x.close>x.open;
    const priorHigh=Math.max(...c.slice(i-20,i).map(v=>v.high));
+   const priorLow=Math.min(...c.slice(i-20,i).map(v=>v.low));
+   const recent3High=Math.max(...c.slice(i-3,i).map(v=>v.high));
+   const prior2High=Math.max(c[i-1].high,c[i-2].high);
    const up=z.e20[i]>z.e50[i]&&z.e50[i]>z.e100[i];
    const down=z.e20[i]<z.e50[i]&&z.e50[i]<z.e100[i];
+   const e20Rising=Number.isFinite(z.e20[i-5])&&z.e20[i]>z.e20[i-5];
    let hit=false;
    if(market==="JD75"){
     if(family==="reversal")hit=down&&x.low<Math.min(...c.slice(i-5,i).map(v=>v.low))&&x.close>p.high&&bull;
     if(family==="pullback_recovery")hit=up&&x.low<=z.e20[i]&&x.close>z.e20[i]&&x.close>p.high&&bull;
     if(family==="breakout_retest")hit=up&&p.low<=z.e20[i-1]&&p.close>z.e20[i-1]&&x.close>Math.max(...c.slice(i-10,i).map(v=>v.high))&&bull;
+    // A failed 20-bar downside break must reclaim the old range low and the prior candle high.
+    if(family==="failed_breakout_reclaim")hit=x.low<priorLow&&x.close>priorLow&&x.close>p.high&&bull&&z.atr[i]>0;
+    // Require a sweep of a deeper 10-bar low, then a decisive 3-bar structure reclaim.
+    if(family==="deep_sweep_structure_reversal")hit=down&&x.low<Math.min(...c.slice(i-10,i).map(v=>v.low))&&x.close>recent3High&&bull&&(x.close-x.open)>=0.35*z.atr[i];
    }else{
     if(family==="momentum_continuation")hit=up&&z.e9[i]>z.e20[i]&&z.e9[i]>z.e9[i-3]&&x.close>p.high&&bull;
     if(family==="ema_pullback")hit=up&&x.low<=z.e20[i]&&x.close>z.e20[i]&&x.close>p.high&&bull;
@@ -97,6 +105,19 @@ function makeSignals(c,market){
      const recent=z.atr.slice(Math.max(0,i-50),i).filter(Number.isFinite).sort((a,b)=>a-b);
      const median=recent.length?recent[Math.floor(recent.length/2)]:null;
      hit=up&&x.close>priorHigh&&bull&&median!==null&&z.atr[i]>=median;
+    }
+    // Trend must remain aligned; pullback may test EMA20 but cannot close below EMA50.
+    if(family==="trend_pullback_hold")hit=up&&e20Rising&&x.low<=z.e20[i]+0.25*z.atr[i]&&x.close>z.e20[i]&&x.close>p.high&&x.close>z.e50[i]&&bull;
+    // A shallow three-bar pause resolves with a close above the prior two-bar high.
+    if(family==="shallow_pullback_continuation"){
+     const pause=c.slice(i-3,i).filter(v=>v.close<v.open).length>=2;
+     hit=up&&e20Rising&&pause&&x.close>prior2High&&x.close>z.e20[i]&&bull;
+    }
+    // Fresh 20-bar range expansion with a large body and above-median ATR.
+    if(family==="momentum_expansion"){
+     const recent=z.atr.slice(Math.max(0,i-50),i).filter(Number.isFinite).sort((a,b)=>a-b);
+     const median=recent.length?recent[Math.floor(recent.length/2)]:null;
+     hit=up&&x.close>priorHigh&&bull&&(x.close-x.open)>=0.8*z.atr[i]&&median!==null&&z.atr[i]>=median;
     }
    }
    if(hit){out.push({family,epoch:x.epoch,entry:c[i+1].open,atr:z.atr[i],index:i+1,candles:c});last=x.epoch;}
@@ -139,7 +160,7 @@ async function main(){
    if(!found){report.markets[key]={status:"symbol_not_found"};continue;}
    const symbol=found.underlying_symbol||found.symbol,c=await history(client,symbol,start,end,clock),signals=makeSignals(c,key);
    const first=c[0]?.epoch??null,last=c.at(-1)?.epoch??null,span=last!==null&&first!==null?last-first:0;
-   const bounds=[first,first+span*.5,first+span*.75,last+TF],families=key==="JD75"?["reversal","pullback_recovery","breakout_retest"]:["momentum_continuation","ema_pullback","breakout_confirmation"];
+   const bounds=[first,first+span*.5,first+span*.75,last+TF],families=key==="JD75"?["reversal","pullback_recovery","breakout_retest","failed_breakout_reclaim","deep_sweep_structure_reversal"]:["momentum_continuation","ema_pullback","breakout_confirmation","trend_pullback_hold","shallow_pullback_continuation","momentum_expansion"];
    const results={};
    const exitSensitivity={};
    for(const f of families){
