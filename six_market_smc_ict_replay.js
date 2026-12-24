@@ -68,8 +68,8 @@ function replay(candles,{marketId="unknown",trainPct=.6,validationPct=.2}={}){
  const results=[...grouped.values()].map(g=>({marketId,family:g.family,side:g.side,
   train:stats(g.train),validation:stats(g.validation),holdout:stats(g.holdout),
   qualification:{trainMin50:g.train.length>=50,validationMin50:g.validation.length>=50,holdoutMin50:g.holdout.length>=50,
-   validationPass:g.validation.length>=50&&stats(g.validation).winRatePct>=50&&stats(g.validation).expectancyR>0,
-   holdoutPass:g.holdout.length>=50&&stats(g.holdout).winRatePct>=50&&stats(g.holdout).expectancyR>0}}));
+   validationPass:g.validation.length>=50&&stats(g.validation).profitableTradeRatePct>=50&&stats(g.validation).expectancyR>0,
+   holdoutPass:g.holdout.length>=50&&stats(g.holdout).profitableTradeRatePct>=50&&stats(g.holdout).expectancyR>0}}));
  return {marketId,timeframe:"M15",historicalOnly:true,forwardTesting:false,telegram:false,productionMutation:false,
   assumptions:{entry:"next candle open",stopLoss:"1.5 ATR",target:"2R",horizonCandles:HORIZON,costPerTradeR:COST_R,
    ambiguousBars:"conservative stop-first",timeout:"mark-to-market at horizon close",splits:"chronological 60/20/20; trades cannot cross split or data-gap boundaries"},
