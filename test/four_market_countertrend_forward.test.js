@@ -69,7 +69,7 @@ test("Telegram delivery counts include every journal record and separate stale, 
     { telegramDelivery: "not_configured" },
     { status: "FILTERED_OUT" }
   ]);
-  assert.deepEqual(result, { sent: 2, stale_skipped: 1, failed: 1, not_configured: 1, pending: 0, not_applicable: 1 });
+  assert.deepEqual(result, { sent: 2, stale_skipped: 1, failed: 1, not_configured: 1, pending: 0, not_applicable: 1, outcome_sent: 0, outcome_failed: 0, outcome_pending: 0 });
 });
 
 test("live entry handler evaluates the forming candle open and preserves the freshness gate", async () => {
@@ -89,4 +89,17 @@ test("live entry handler filters an entry that fails the frozen extension thresh
   assert.equal(t.status, "FILTERED_OUT");
   assert.equal(t.extensionAtr, 0.5);
   assert.equal(t.telegramDelivery, undefined);
+});
+
+test("outcome delivery reporting counts TP1, SL and timeout notifications independently", () => {
+  const { deliveryCounts } = require("../scripts/multi_market_countertrend_forward");
+  const result = deliveryCounts([
+    { status: "TP1", telegramOutcomeDelivery: "sent" },
+    { status: "SL", telegramOutcomeDelivery: "failed" },
+    { status: "TIMEOUT", telegramOutcomeDelivery: "pending" },
+    { status: "AMBIGUOUS_SL", telegramOutcomeDelivery: "not_configured" }
+  ]);
+  assert.equal(result.outcome_sent, 1);
+  assert.equal(result.outcome_failed, 1);
+  assert.equal(result.outcome_pending, 1);
 });
