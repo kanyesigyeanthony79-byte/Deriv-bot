@@ -19,10 +19,19 @@ function resolve(signal,candles,partitionEnd=candles.length){
  return {outcome:"TIMEOUT",grossR:signed,exitEpoch:last.epoch};
 }
 function stats(rows){
- const n=rows.length,w=rows.filter(x=>x.outcome==="TP2").length;
- const net=rows.reduce((s,x)=>s+x.netR,0), wins=rows.filter(x=>x.outcome==="TP2").length;
+ const n=rows.length;
+ const count=outcome=>rows.filter(x=>x.outcome===outcome).length;
+ const tp2Wins=count("TP2"), slLosses=count("SL"), ambiguousStopFirst=count("AMBIGUOUS_SL_FIRST");
+ const timeouts=count("TIMEOUT");
+ const profitableTimeouts=rows.filter(x=>x.outcome==="TIMEOUT"&&x.netR>0).length;
+ const unprofitableTimeouts=rows.filter(x=>x.outcome==="TIMEOUT"&&x.netR<=0).length;
+ const profitableTrades=rows.filter(x=>x.netR>0).length;
+ const net=rows.reduce((s,x)=>s+x.netR,0);
  let eq=0,peak=0,dd=0;for(const x of rows){eq+=x.netR;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq);}
- return {trades:n,wins,losses:n-w,winRatePct:n?+(w/n*100).toFixed(2):null,
+ return {trades:n,tp2Wins,slLosses,ambiguousStopFirst,timeouts,profitableTimeouts,unprofitableTimeouts,
+  profitableTrades,unprofitableTrades:n-profitableTrades,
+  tp2HitRatePct:n?+(tp2Wins/n*100).toFixed(2):null,
+  profitableTradeRatePct:n?+(profitableTrades/n*100).toFixed(2):null,
   netR:+net.toFixed(3),expectancyR:n?+(net/n).toFixed(4):null,maxDrawdownR:+dd.toFixed(3)};
 }
 function replay(candles,{marketId="unknown",trainPct=.6,validationPct=.2}={}){
