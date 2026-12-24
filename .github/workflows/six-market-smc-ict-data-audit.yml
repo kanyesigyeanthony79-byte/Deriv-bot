@@ -1,0 +1,48 @@
+name: Six Market SMC ICT Historical Data Audit
+
+on:
+  push:
+    branches:
+      - research/smc-ict-six-market-study
+    paths:
+      - "six_market_smc_ict_data_audit.js"
+      - ".github/workflows/six-market-smc-ict-data-audit.yml"
+      - "m15_expansion_backtest.js"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical M15 window (90 to 730 days)"
+        required: true
+        type: number
+        default: 365
+
+permissions:
+  contents: read
+
+concurrency:
+  group: six-market-smc-ict-historical-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit six markets using completed historical M15 candles
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
+          OUTPUT: artifacts/six_market_smc_ict_data_audit.json
+        run: |
+          mkdir -p artifacts
+          node six_market_smc_ict_data_audit.js
+      - name: Archive audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: six-market-smc-ict-data-audit-${{ github.run_id }}
+          path: artifacts/six_market_smc_ict_data_audit.json
+          if-no-files-found: error
+          retention-days: 90
