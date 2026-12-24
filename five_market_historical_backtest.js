@@ -161,7 +161,8 @@ async function main(){
     const split=all.length?all[Math.floor(all.length*.6)].epoch:0;
     const train=all.filter(s=>s.epoch<split),hold=all.filter(s=>s.epoch>=split);
     const actualStart=Math.max(d1[0]?.epoch??start,h4[0]?.epoch??start,h1[0]?.epoch??start);
-    const actualEnd=Math.min((d1.at(-1)?.epoch??end)+TF.D1,(h4.at(-1)?.epoch??end)+TF.H4,(h1.at(-1)?.epoch??end)+TF.H1);\n    const periodBounds=[actualStart,actualStart+(actualEnd-actualStart)/3,actualStart+2*(actualEnd-actualStart)/3,actualEnd];
+    const actualEnd=Math.min((d1.at(-1)?.epoch??end)+TF.D1,(h4.at(-1)?.epoch??end)+TF.H4,(h1.at(-1)?.epoch??end)+TF.H1);
+    const periodBounds=[actualStart,actualStart+(actualEnd-actualStart)/3,actualStart+2*(actualEnd-actualStart)/3,actualEnd];
     const periods=[0,1,2].map(n=>({
      label:`period_${n+1}`,
      startEpoch:Math.floor(periodBounds[n]),
@@ -176,6 +177,7 @@ async function main(){
     }
    }
    report.markets[key]={status:"complete",displayName:name,symbol,
+    actualWindow:{startEpoch:Math.max(d1[0]?.epoch??start,h4[0]?.epoch??start,h1[0]?.epoch??start),endEpoch:Math.min((d1.at(-1)?.epoch??end)+TF.D1,(h4.at(-1)?.epoch??end)+TF.H4,(h1.at(-1)?.epoch??end)+TF.H1),days:+((Math.min((d1.at(-1)?.epoch??end)+TF.D1,(h4.at(-1)?.epoch??end)+TF.H4,(h1.at(-1)?.epoch??end)+TF.H1)-Math.max(d1[0]?.epoch??start,h4[0]?.epoch??start,h1[0]?.epoch??start))/86400).toFixed(2)},
     candleCoverage:{D1:coverage(d1,start,end,TF.D1),H4:coverage(h4,start,end,TF.H4),H1:coverage(h1,start,end,TF.H1)},
     signalCount:signals.length,byDirection};
    console.log(JSON.stringify({event:"historical_market_complete",market:key,symbol,signals:signals.length}));
