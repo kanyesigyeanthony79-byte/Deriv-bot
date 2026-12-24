@@ -31,7 +31,7 @@ function candleDiagnostics(rows, start, end) {
     actualSpanDays:sorted.length>1?+((sorted.at(-1).epoch-sorted[0].epoch)/86400).toFixed(2):0 };
 }
 async function main() {
-  const days=Math.max(90,Math.min(730,Number(process.env.BACKTEST_DAYS||365)));
+  const days=Math.max(90,Math.min(730,Number(process.env.BACKTEST_DAYS||90)));
   const endEpoch=Math.floor(Date.now()/1000), startEpoch=endEpoch-days*86400;
   const report={generatedAt:new Date().toISOString(),mode:"six_market_historical_m15_data_audit",timeframe:"M15",
     requestedDays:days,window:{startEpoch,endEpoch},strategyBacktestStarted:false,
@@ -50,12 +50,14 @@ async function main() {
         continue;
       }
       const m=unique[0],symbol=m.underlying_symbol||m.symbol;
-      const candles=await fetchCandles(client,symbol,{startEpoch,endEpoch});
+      console.log(JSON.stringify({event:"market_fetch_started",market:t.id,symbol,days}));
+      const candles=await fetchCandles(client,symbol,{startEpoch,endEpoch,onProgress:progress=>console.log(JSON.stringify({event:"market_fetch_progress",market:t.id,...progress}))});
       const coverage=summarizeCoverage(candles,startEpoch,endEpoch,900);
       const quality=candleDiagnostics(candles,startEpoch,endEpoch);
       const candleDir=path.join(path.dirname(process.env.OUTPUT||path.join(getDataDir(),"six_market_smc_ict_data_audit.json")),"candles");
       fs.mkdirSync(candleDir,{recursive:true});
       fs.writeFileSync(path.join(candleDir,`${t.id}_M15.json`),JSON.stringify(candles));
+      console.log(JSON.stringify({event:"market_fetch_completed",market:t.id,candles:candles.length,coveragePct:coverage.coveragePct,actualSpanDays:quality.actualSpanDays}));
       report.markets[t.id]={status:coverage.coveragePct>=95&&quality.invalidOhlc===0&&quality.duplicateEpochs===0?"data_ready_for_strategy_tests":"coverage_or_quality_review",
         symbol,name:m.underlying_symbol_name||m.display_name||t.name,coverage,quality};
     }
