@@ -422,7 +422,7 @@ export default {
         return reply({ error: "Invalid signalId" }, 400);
       }
       if (!["BUY", "SELL"].includes(String(d.direction || ""))) return reply({ error: "Invalid direction" }, 400);
-      if (jd75Outcome) {
+      if (jd75Outcome || promotedJd75Outcome) {
         const validOutcomes = new Set(["TP1_HIT","SL_HIT","EXPIRED","AMBIGUOUS"]);
         if (!validOutcomes.has(String(d.outcome))) return reply({ error: "Invalid JD75 outcome" }, 400);
         if (!Number.isFinite(Number(d.entry)) || Number(d.entry) <= 0 ||
@@ -434,7 +434,7 @@ export default {
         const outcomeLabels = {TP1_HIT:"✅ TAKE PROFIT 1 HIT",SL_HIT:"❌ STOP LOSS HIT",EXPIRED:"⌛ SIGNAL TIMED OUT",AMBIGUOUS:"⚠️ OUTCOME AMBIGUOUS"};
         const message = [
           "📊 DERIV SIGNAL ASSISTANT — JUMP 75",
-          "M15 • COUNTERTREND EXPANSION • FORWARD RESEARCH",
+          "M15 • COUNTERTREND EXPANSION • PROMOTED ACTIVE SIGNAL",
           "━━━━━━━━━━━━━━━━",
           outcomeLabels[d.outcome],
           "Direction: " + d.direction,
@@ -444,7 +444,7 @@ export default {
           "Completed candles held: " + Number(d.barsHeld),
           "Signal ID: " + String(d.signalId).slice(0, 100),
           "━━━━━━━━━━━━━━━━",
-          "FORWARD RESEARCH / PAPER ONLY. No MT5, broker queue, or automatic execution."
+          "PROMOTED SIGNAL PERFORMANCE UPDATE. Manual confirmation only; no broker queue or automatic execution."
         ].join("\n");
         const telegramResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -453,7 +453,7 @@ export default {
         let telegramResult = {};
         try { telegramResult = await telegramResponse.json(); } catch {}
         if (!telegramResponse.ok || !telegramResult.ok) return reply({ error: "Telegram delivery failed" }, 502);
-        return reply({ success: true, message: "JD75 outcome Telegram notification delivered" });
+        return reply({ success: true, message: promotedJd75Outcome ? "Promoted JD75 outcome notification delivered" : "JD75 outcome Telegram notification delivered" });
       }
       if (r75CountertrendAlert) {
         if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return reply({ error: "Telegram secrets are not configured" }, 500);
