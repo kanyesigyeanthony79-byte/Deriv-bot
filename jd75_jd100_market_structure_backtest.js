@@ -8,7 +8,45 @@ const {getDataDir}=require("./scanner_data_dir");
 const TF=3600,PAGE=1000,GAP=5000,ATR_N=14,HORIZON=48,LEFT=3,RIGHT=3;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){const m=new Map();for(const x of rows||[]){const c={epoch:+x.epoch,open:+x.open,high:+x.high,low:+x.low,close:+x.close};if(Object.values(c).every(Number.isFinite)&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close))m.set(c.epoch,c);}return [...m.values()].sort((a,b)=>a.epoch-b.epoch);}
-async function history(client,symbol,start,end,clock){const all=[];let cursor=end;const diagnostics={requests:0,emptyResponses:0,oldestReturnedEpoch:null,firstEmptyCursor:null,stopReason:"requested_start_not_reached"};while(cursor>start){const wait=GAP-(Date.now()-clock.last);if(wait>0)await sleep(wait);let reply,err;for(let n=0;n<6;n++){try{clock.last=Date.now();diagnostics.requests++;reply=await client.ask({ticks_history:symbol,end:cursor,count:PAGE,adjust_start_time:1,granularity:TF,style:"candles"});if(!reply.error)break;err=new Error(reply.error.message||"history error");}catch(e){err=e;}if(!/rate limit|ticks_history_expensive/i.test(String(err?.message)))throw err;if(n===5)throw err;await sleep(12000*(n+1));}const batch=clean(reply.candles).filter(x=>x.epoch>=start&&x.epoch<=cursor);if(!batch.length){diagnostics.emptyResponses++;diagnostics.firstEmptyCursor=cursor;diagnostics.stopReason="empty_response_before_requested_start";break;}all.push(...batch);const first=batch[0].epoch;diagnostics.oldestReturnedEpoch=diagnostics.oldestReturnedEpoch===null?first:Math.min(diagnostics.oldestReturnedEpoch,first);if(first<=start){diagnostics.stopReason="requested_start_reached";break;}cursor=first-TF;}const result=clean(all).filter(x=>x.epoch+TF<=end);result.historyDiagnostics=diagnostics;return result;}
+async function history(client,symbol,start,end,clock){
+ const all=[];
+ const diagnostics={requests:0,emptyResponses:0,emptyWindows:[],outOfRangeCandles:0,oldestReturnedEpoch:null,stopReason:"requested_start_not_reached",pageDays:30};
+ let cursor=end;
+ while(cursor>start){
+  const chunkStart=Math.max(start,cursor-30*86400);
+  const wait=GAP-(Date.now()-clock.last);if(wait>0)await sleep(wait);
+  let reply,err;
+  for(let n=0;n<6;n++){
+   try{
+    clock.last=Date.now();diagnostics.requests++;
+    reply=await client.ask({ticks_history:symbol,start:chunkStart,end:String(cursor),granularity:TF,style:"candles"});
+    if(!reply.error)break;
+    err=new Error(reply.error.message||"history error");
+   }catch(e){err=e;}
+   if(!/rate limit|ticks_history_expensive/i.test(String(err?.message)))throw err;
+   if(n===5)throw err;
+   await sleep(12000*(n+1));
+  }
+  const raw=clean(reply.candles);
+  const inRange=raw.filter(c=>c.epoch>=chunkStart&&c.epoch<=cursor&&c.epoch+TF<=end);
+  diagnostics.outOfRangeCandles+=raw.length-inRange.length;
+  if(!inRange.length){
+   diagnostics.emptyResponses++;
+   diagnostics.emptyWindows.push({start:chunkStart,end:cursor});
+  }else{
+   all.push(...inRange);
+   const first=inRange[0].epoch;
+   diagnostics.oldestReturnedEpoch=diagnostics.oldestReturnedEpoch===null?first:Math.min(diagnostics.oldestReturnedEpoch,first);
+  }
+  cursor=chunkStart;
+ }
+ const result=clean(all).filter(c=>c.epoch>=start&&c.epoch+TF<=end);
+ diagnostics.stopReason="requested_window_scan_complete";
+ diagnostics.returnedCandles=result.length;
+ diagnostics.firstReturnedEpoch=result[0]?.epoch??null;
+ diagnostics.lastReturnedEpoch=result.at(-1)?.epoch??null;
+ return Object.assign(result,{historyDiagnostics:diagnostics});
+}
 function indicators(c){const atr=Array(c.length).fill(null),tr=[];for(let i=0;i<c.length;i++){tr[i]=i?Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)):c[i].high-c[i].low;if(i>=ATR_N)atr[i]=tr.slice(i-ATR_N+1,i+1).reduce((a,b)=>a+b,0)/ATR_N;}return {atr};}
 function regimeIndicators(c){
  const n=c.length,atr=Array(n).fill(null),adx=Array(n).fill(null),ema50=Array(n).fill(null),tr=Array(n).fill(0),pdm=Array(n).fill(0),mdm=Array(n).fill(0);
