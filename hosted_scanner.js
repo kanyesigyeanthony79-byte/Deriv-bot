@@ -41,6 +41,7 @@ let heartbeat;
 const WORKER_URL = process.env.TELEGRAM_WORKER_URL;
 const API_KEY = process.env.SIGNAL_API_KEY;
 const MAX_SIGNAL_AGE = 360;
+const SIGNALS_PAUSED = process.env.SIGNALS_PAUSED === "true";
 
 if (!WORKER_URL || !API_KEY) {
   console.error("Missing TELEGRAM_WORKER_URL or SIGNAL_API_KEY GitHub Actions secret.");
@@ -464,6 +465,11 @@ async function main() {
 
         await monitorSignals(id, candles, now);
 
+        if (SIGNALS_PAUSED) {
+          log("new_signal_generation_paused", { market: name, preservedOutcomeMonitoring: true });
+          continue;
+        }
+
         if (!hasSignal) {
           log("no_signal", { market: name, state: result.state || "unknown" });
           continue;
@@ -575,6 +581,10 @@ async function main() {
         if (pending) journalStatus(pending.signalId, "delivery_failed", message);
       }
     }
+    // Research signal delivery is paused with ordinary signal generation; retain existing journals.
+    if (SIGNALS_PAUSED) {
+      log("research_signal_cycle_paused", { preservedDailyReports: true });
+    } else {
     // Run the three approved non-R10 research strategies on this same Deriv WebSocket
     // and resolved-symbol map. Research has its own journals and shadow-only Worker route.
     try {
@@ -599,6 +609,7 @@ async function main() {
         log("research_shadow_failure_snapshot_write_failed", { message: String(snapshotError.message || snapshotError).slice(0, 200) });
       }
       log("research_shadow_cycle_failed", { message: researchError });
+    }
     }
     await maybeSendDailySummary(now);
     saveState();
