@@ -53,6 +53,9 @@ async function main() {
       const candles=await fetchCandles(client,symbol,{startEpoch,endEpoch});
       const coverage=summarizeCoverage(candles,startEpoch,endEpoch,900);
       const quality=candleDiagnostics(candles,startEpoch,endEpoch);
+      const candleDir=path.join(path.dirname(process.env.OUTPUT||path.join(getDataDir(),"six_market_smc_ict_data_audit.json")),"candles");
+      fs.mkdirSync(candleDir,{recursive:true});
+      fs.writeFileSync(path.join(candleDir,`${t.id}_M15.json`),JSON.stringify(candles));
       report.markets[t.id]={status:coverage.coveragePct>=95&&quality.invalidOhlc===0&&quality.duplicateEpochs===0?"data_ready_for_strategy_tests":"coverage_or_quality_review",
         symbol,name:m.underlying_symbol_name||m.display_name||t.name,coverage,quality};
     }
