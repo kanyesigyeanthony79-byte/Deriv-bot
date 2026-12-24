@@ -388,7 +388,7 @@ export default {
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
         d.timeframe === "M5" && d.entryTimeframe === "M5" &&
         d.forwardTest === true && d.brokerExecutionAllowed === false;
-      if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert) {
+      if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert && !jd75Outcome) {
         return reply({ error: "Research route accepts approved shadow alerts, Step Index 300 forward-test events, or RB100/BOOM100 live-alert pilot events" }, 403);
       }
       if (!allowedMarkets.has(String(d.marketId || "")) || isVolatility10Alert(d)) {
