@@ -1,0 +1,25 @@
+name: Six Market Price Action Detector Tests
+
+on:
+  push:
+    branches:
+      - research/smc-ict-six-market-study
+    paths:
+      - "six_market_price_action_detectors.js"
+      - "test/six_market_price_action_detectors.test.js"
+      - ".github/workflows/six-market-price-action-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run detector tests
+        run: node --test test/six_market_price_action_detectors.test.js
