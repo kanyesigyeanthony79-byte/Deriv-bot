@@ -32,26 +32,37 @@ function indicators(c){
  return {close,e9,e20,e50,e100,atr};
 }
 function makeSignals(c,market){
- const z=indicators(c),out=[],families=market==="JD75"
+ const z=indicators(c),families=market==="JD75"
  ?["reversal","pullback_recovery","breakout_retest"]
  :["momentum_continuation","ema_pullback","breakout_confirmation"];
- let last=-Infinity;
- for(let i=110;i<c.length-1;i++){
-  if(c[i].epoch-last<12*TF||!z.atr[i]||!z.e100[i])continue;
-  const p=c[i-1],q=c[i-2],x=c[i],bull=x.close>x.open,prevLow=Math.min(p.low,q.low),priorHigh=Math.max(...c.slice(i-20,i).map(v=>v.high));
-  const up=z.e20[i]>z.e50[i]&&z.e50[i]>z.e100[i],down=z.e20[i]<z.e50[i]&&z.e50[i]<z.e100[i];
-  const rules=market==="JD75"?{
-   reversal: down&&x.low<Math.min(...c.slice(i-5,i).map(v=>v.low))&&x.close>p.high&&bull,
-   pullback_recovery: up&&x.low<=z.e20[i]&&x.close>z.e20[i]&&x.close>p.high&&bull,
-   breakout_retest: up&&p.low<=z.e20[i-1]&&p.close>z.e20[i-1]&&x.close>Math.max(...c.slice(i-10,i).map(v=>v.high))&&bull
-  }:{
-   momentum_continuation: up&&z.e9[i]>z.e20[i]&&z.e9[i]>z.e9[i-3]&&x.close>p.high&&bull,
-   ema_pullback: up&&x.low<=z.e20[i]&&x.close>z.e20[i]&&x.close>p.high&&bull,
-   breakout_confirmation: up&&x.close>priorHigh&&bull&&z.atr[i]>=z.atr.slice(i-50,i).filter(Boolean).sort((a,b)=>a-b)[Math.floor(z.atr.slice(i-50,i).filter(Boolean).length*.5)]
-  };
-  for(const family of families){if(rules[family]){out.push({family,epoch:x.epoch,entry:c[i+1].open,atr:z.atr[i],index:i+1,candles:c});last=x.epoch;break;}}
+ const all=[];
+ for(const family of families){
+  const out=[];let last=-Infinity;
+  for(let i=110;i<c.length-1;i++){
+   if(c[i].epoch-last<12*TF||!z.atr[i]||!z.e100[i])continue;
+   const p=c[i-1],x=c[i],bull=x.close>x.open;
+   const priorHigh=Math.max(...c.slice(i-20,i).map(v=>v.high));
+   const up=z.e20[i]>z.e50[i]&&z.e50[i]>z.e100[i];
+   const down=z.e20[i]<z.e50[i]&&z.e50[i]<z.e100[i];
+   let hit=false;
+   if(market==="JD75"){
+    if(family==="reversal")hit=down&&x.low<Math.min(...c.slice(i-5,i).map(v=>v.low))&&x.close>p.high&&bull;
+    if(family==="pullback_recovery")hit=up&&x.low<=z.e20[i]&&x.close>z.e20[i]&&x.close>p.high&&bull;
+    if(family==="breakout_retest")hit=up&&p.low<=z.e20[i-1]&&p.close>z.e20[i-1]&&x.close>Math.max(...c.slice(i-10,i).map(v=>v.high))&&bull;
+   }else{
+    if(family==="momentum_continuation")hit=up&&z.e9[i]>z.e20[i]&&z.e9[i]>z.e9[i-3]&&x.close>p.high&&bull;
+    if(family==="ema_pullback")hit=up&&x.low<=z.e20[i]&&x.close>z.e20[i]&&x.close>p.high&&bull;
+    if(family==="breakout_confirmation"){
+     const recent=z.atr.slice(Math.max(0,i-50),i).filter(Number.isFinite).sort((a,b)=>a-b);
+     const median=recent.length?recent[Math.floor(recent.length/2)]:null;
+     hit=up&&x.close>priorHigh&&bull&&median!==null&&z.atr[i]>=median;
+    }
+   }
+   if(hit){out.push({family,epoch:x.epoch,entry:c[i+1].open,atr:z.atr[i],index:i+1,candles:c});last=x.epoch;}
+  }
+  all.push(...out);
  }
- return out;
+ return all.sort((a,b)=>a.epoch-b.epoch||a.family.localeCompare(b.family));
 }
 function outcome(s){
  const sl=s.entry-1.5*s.atr,tp=s.entry+3*s.atr;
@@ -63,7 +74,7 @@ function stats(rows){
  return {signals:rows.length,resolved:r.length,wins:w,losses:l,winRatePct:r.length?+(100*w/r.length).toFixed(2):null,expectancyR:r.length?+((w*2-l)/r.length).toFixed(3):null,ambiguous:o.filter(x=>x==="AMBIGUOUS").length,timeouts:o.filter(x=>x==="TIMEOUT").length};
 }
 async function main(){
- const days=Math.max(365,Math.min(1460,Number(process.env.BACKTEST_DAYS||730))),end=Math.floor(Date.now()/1000),start=end-days*86400,client=await connect(),clock={last:0};
+ const requestedDays=Number(process.env.BACKTEST_DAYS||730),days=Number.isFinite(requestedDays)?Math.max(365,Math.min(1460,requestedDays)):730,end=Math.floor(Date.now()/1000),start=end-days*86400,client=await connect(),clock={last:0};
  const report={generatedAt:new Date().toISOString(),mode:"historical_only_jd75_jd100_buy_strategy_comparison",requestedDays:days,ruleSet:{entry:"completed H1 candle; enter next H1 open",stop:"1.5 ATR",target:"2R",holdingLimitH1:48,cooldownH1:12,splits:"calendar-time 50% train / 25% validation / 25% final holdout",sameCandleConflict:"ambiguous, excluded",forwardTesting:false,telegram:false,execution:false,productionMutation:false},markets:{}};
  try{
   const a=await client.ask({active_symbols:"full"});if(a.error)throw new Error(a.error.message);
@@ -76,7 +87,7 @@ async function main(){
    const bounds=[first,first+span*.5,first+span*.75,last+TF],families=key==="JD75"?["reversal","pullback_recovery","breakout_retest"]:["momentum_continuation","ema_pullback","breakout_confirmation"];
    const results={};
    for(const f of families){const ss=signals.filter(s=>s.family===f);const parts={train:ss.filter(s=>s.epoch<bounds[1]),validation:ss.filter(s=>s.epoch>=bounds[1]&&s.epoch<bounds[2]),holdout:ss.filter(s=>s.epoch>=bounds[2])};results[f]={train:stats(parts.train),validation:stats(parts.validation),holdout:stats(parts.holdout)};}
-   report.markets[key]={status:"complete",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days,coveragePct:days?+(100*span/(days*86400)).toFixed(1):null},signalCount:signals.length,strategies:results};
+   report.markets[key]={status:c.length?"complete":"data_unavailable",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days,coveragePct:days?+(100*span/(days*86400)).toFixed(1):null},signalCount:signals.length,strategies:results};
   }
  }finally{client.close();}
  const out=process.env.OUTPUT||path.join(getDataDir(),"jd75_jd100_buy_strategy_report.json");fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"buy_strategy_study_complete",output:out,markets:report.markets}));
