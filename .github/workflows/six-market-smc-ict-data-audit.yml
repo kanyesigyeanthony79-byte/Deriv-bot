@@ -11,6 +11,8 @@ on:
       - "six_market_price_action_detectors.js"
       - "six_market_smc_ict_replay.js"
       - "six_market_smc_ict_replay_runner.js"
+      - "six_market_smc_ict_filter_research.js"
+      - "test/six_market_smc_ict_filter_research.test.js"
   workflow_dispatch:
     inputs:
       days:
@@ -35,6 +37,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test historical research modules
+        run: node --test test/six_market_price_action_detectors.test.js test/six_market_smc_ict_replay.test.js test/six_market_smc_ict_filter_research.test.js
       - name: Audit six markets using completed historical M15 candles
         env:
           BACKTEST_DAYS: ${{ inputs.days || 90 }}
