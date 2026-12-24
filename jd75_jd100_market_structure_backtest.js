@@ -10,8 +10,48 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){const m=new Map();for(const x of rows||[]){const c={epoch:+x.epoch,open:+x.open,high:+x.high,low:+x.low,close:+x.close};if(Object.values(c).every(Number.isFinite)&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close))m.set(c.epoch,c);}return [...m.values()].sort((a,b)=>a.epoch-b.epoch);}
 async function history(client,symbol,start,end,clock){const all=[];let cursor=end;while(cursor>start){const wait=GAP-(Date.now()-clock.last);if(wait>0)await sleep(wait);let reply,err;for(let n=0;n<6;n++){try{clock.last=Date.now();reply=await client.ask({ticks_history:symbol,end:cursor,count:PAGE,adjust_start_time:1,granularity:TF,style:"candles"});if(!reply.error)break;err=new Error(reply.error.message||"history error");}catch(e){err=e;}if(!/rate limit|ticks_history_expensive/i.test(String(err?.message)))throw err;if(n===5)throw err;await sleep(12000*(n+1));}const batch=clean(reply.candles).filter(x=>x.epoch>=start&&x.epoch<=cursor);if(!batch.length)break;all.push(...batch);const first=batch[0].epoch;if(first<=start)break;cursor=first-TF;}return clean(all).filter(x=>x.epoch+TF<=end);}
 function indicators(c){const atr=Array(c.length).fill(null),tr=[];for(let i=0;i<c.length;i++){tr[i]=i?Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)):c[i].high-c[i].low;if(i>=ATR_N)atr[i]=tr.slice(i-ATR_N+1,i+1).reduce((a,b)=>a+b,0)/ATR_N;}return {atr};}
+function regimeIndicators(c){
+ const n=c.length,atr=Array(n).fill(null),adx=Array(n).fill(null),ema50=Array(n).fill(null),tr=Array(n).fill(0),pdm=Array(n).fill(0),mdm=Array(n).fill(0);
+ const alpha=2/51;
+ for(let i=0;i<n;i++){
+  tr[i]=i?Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)):c[i].high-c[i].low;
+  if(i){const up=c[i].high-c[i-1].high,down=c[i-1].low-c[i].low;pdm[i]=up>down&&up>0?up:0;mdm[i]=down>up&&down>0?down:0;}
+  ema50[i]=i===0?c[i].close:c[i].close*alpha+ema50[i-1]*(1-alpha);
+ }
+ let str=0,sp=0,sm=0,dx=[];
+ for(let i=0;i<n;i++){
+  if(i===ATR_N-1){str=tr.slice(0,ATR_N).reduce((a,b)=>a+b,0);sp=pdm.slice(0,ATR_N).reduce((a,b)=>a+b,0);sm=mdm.slice(0,ATR_N).reduce((a,b)=>a+b,0);}
+  else if(i>=ATR_N){str=str-str/ATR_N+tr[i];sp=sp-sp/ATR_N+pdm[i];sm=sm-sm/ATR_N+mdm[i];}
+  if(i>=ATR_N-1&&str>0){atr[i]=str/ATR_N;const plus=100*sp/str,minus=100*sm/str,sum=plus+minus;dx[i]=sum?100*Math.abs(plus-minus)/sum:0;}
+  if(i>=2*ATR_N-2){const vals=dx.slice(i-ATR_N+1,i+1).filter(Number.isFinite);if(vals.length===ATR_N)adx[i]=vals.reduce((a,b)=>a+b,0)/ATR_N;}
+ }
+ const volExpansion=Array(n).fill(false);
+ for(let i=0;i<n;i++){const vals=atr.slice(Math.max(0,i-49),i+1).filter(Number.isFinite).sort((a,b)=>a-b);if(atr[i]&&vals.length>=25){const med=vals[Math.floor(vals.length/2)];volExpansion[i]=atr[i]>=med;}}
+ const trendUp=Array(n).fill(false);
+ for(let i=10;i<n;i++)trendUp[i]=ema50[i]>ema50[i-10];
+ const strongTrend=adx.map(v=>Number.isFinite(v)&&v>=20);
+ const strongTrend25=adx.map(v=>Number.isFinite(v)&&v>=25);
+ return {atr,adx,trendUp,strongTrend,strongTrend25,volExpansion};
+}
+function filteredStats(rows, splitFn){
+ const filters={
+  baseline:()=>true,
+  adx20:i=>i.strongTrend,
+  adx25:i=>i.strongTrend25,
+  ema50_rising:i=>i.trendUp,
+  volatility_expansion:i=>i.volExpansion,
+  adx20_and_ema50_rising:i=>i.strongTrend&&i.trendUp,
+  adx20_and_volatility_expansion:i=>i.strongTrend&&i.volExpansion
+ };
+ const out={};
+ for(const [name,keep] of Object.entries(filters)){
+  const selected=name==="baseline"?rows:rows.filter(s=>keep(splitFn(s.index-1)));
+  out[name]=stats(selected);
+ }
+ return out;
+}
 function structure(c){
- const n=c.length,z=indicators(c),ph=Array(n).fill(null),pl=Array(n).fill(null);
+ const n=c.length,z=indicators(c),reg=regimeIndicators(c),ph=Array(n).fill(null),pl=Array(n).fill(null);
  // A pivot at p is only published at p+RIGHT, so no future-bar leakage.
  for(let p=LEFT;p<n-RIGHT;p++){let hi=true,lo=true;for(let k=p-LEFT;k<=p+RIGHT;k++){if(k===p)continue;if(c[k].high>=c[p].high)hi=false;if(c[k].low<=c[p].low)lo=false;}if(hi)ph[p+RIGHT]={index:p,price:c[p].high};if(lo)pl[p+RIGHT]={index:p,price:c[p].low};}
  const signals={liquidity_sweep_reclaim:[],bullish_bos_retest:[],choch_displacement:[],sweep_bos_fvg_confluence:[]};
@@ -40,6 +80,6 @@ function structure(c){
 }
 function outcome(s){const sl=s.entry-s.stopDistance,tp=s.entry+2*s.stopDistance;for(let i=s.index;i<Math.min(s.candles.length,s.index+HORIZON);i++){const x=s.candles[i],a=x.low<=sl,b=x.high>=tp;if(a&&b)return "AMBIGUOUS";if(a)return "LOSS";if(b)return "WIN";}return "TIMEOUT";}
 function stats(rows){const out=rows.map(outcome),resolved=out.filter(x=>x==="WIN"||x==="LOSS"),wins=resolved.filter(x=>x==="WIN").length,losses=resolved.length-wins;return {signals:rows.length,resolved:resolved.length,wins,losses,winRatePct:resolved.length?+(100*wins/resolved.length).toFixed(2):null,expectancyR:resolved.length?+((wins*2-losses)/resolved.length).toFixed(3):null,ambiguous:out.filter(x=>x==="AMBIGUOUS").length,timeouts:out.filter(x=>x==="TIMEOUT").length};}
-async function main(){const raw=Number(process.env.BACKTEST_DAYS||730),days=Number.isFinite(raw)?Math.max(365,Math.min(1460,raw)):730,end=Math.floor(Date.now()/1000),start=end-days*86400,client=await connect(),clock={last:0};const report={generatedAt:new Date().toISOString(),mode:"historical_only_market_structure_buy_study",requestedDays:days,timeframe:"H1",method:"confirmed 3-left/3-right pivots; pivot only available after three right-hand candles close",entry:"next H1 open after completed signal candle",target:"2R",holdingLimitH1:HORIZON,cooldownH1:12,splits:"50% train / 25% validation / 25% final holdout by candle time",sameCandleConflict:"ambiguous, excluded",forwardTesting:false,telegram:false,execution:false,productionMutation:false,markets:{}};
- try{const activeReply=await client.ask({active_symbols:"full"});if(activeReply.error)throw new Error(activeReply.error.message);for(const key of ["JD75","JD100"]){const found=(activeReply.active_symbols||[]).find(s=>String(s.underlying_symbol_name||s.display_name||"").toLowerCase().replace(/[^a-z0-9]/g,"")===(key==="JD75"?"jump75index":"jump100index"));if(!found){report.markets[key]={status:"symbol_not_found"};continue;}const symbol=found.underlying_symbol||found.symbol,c=await history(client,symbol,start,end,clock),families=structure(c),first=c[0]?.epoch??null,last=c.at(-1)?.epoch??null,span=first!==null&&last!==null?last-first:0,b1=first+span*.5,b2=first+span*.75,strategies={};for(const [name,ss] of Object.entries(families)){strategies[name]={train:stats(ss.filter(s=>s.epoch<b1)),validation:stats(ss.filter(s=>s.epoch>=b1&&s.epoch<b2)),holdout:stats(ss.filter(s=>s.epoch>=b2))};}report.markets[key]={status:c.length?"complete":"data_unavailable",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days},strategies};}}finally{client.close();}const out=process.env.OUTPUT||path.join(getDataDir(),"jd75_jd100_market_structure_report.json");fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"market_structure_study_complete",output:out,markets:report.markets}));}
+async function main(){const raw=Number(process.env.BACKTEST_DAYS||730),days=Number.isFinite(raw)?Math.max(365,Math.min(1460,raw)):730,end=Math.floor(Date.now()/1000),start=end-days*86400,client=await connect(),clock={last:0};const report={generatedAt:new Date().toISOString(),mode:"historical_only_market_structure_buy_regime_filter_study",requestedDays:days,timeframe:"H1",method:"confirmed 3-left/3-right pivots; pivot only available after three right-hand candles close",entry:"next H1 open after completed signal candle",target:"2R",holdingLimitH1:HORIZON,cooldownH1:12,regimeFilters:"ADX14 >=20 or >=25; EMA50 rising over 10 H1 candles; ATR14 at/above rolling median of up to 50 ATR observations; combined filters tested independently",splits:"50% train / 25% validation / 25% final holdout by candle time",sameCandleConflict:"ambiguous, excluded",forwardTesting:false,telegram:false,execution:false,productionMutation:false,markets:{}};
+ try{const activeReply=await client.ask({active_symbols:"full"});if(activeReply.error)throw new Error(activeReply.error.message);for(const key of ["JD75","JD100"]){const found=(activeReply.active_symbols||[]).find(s=>String(s.underlying_symbol_name||s.display_name||"").toLowerCase().replace(/[^a-z0-9]/g,"")===(key==="JD75"?"jump75index":"jump100index"));if(!found){report.markets[key]={status:"symbol_not_found"};continue;}const symbol=found.underlying_symbol||found.symbol,c=await history(client,symbol,start,end,clock),regimeIndicatorsCache=regimeIndicators(c),families=structure(c),first=c[0]?.epoch??null,last=c.at(-1)?.epoch??null,span=first!==null&&last!==null?last-first:0,b1=first+span*.5,b2=first+span*.75,strategies={};for(const [name,ss] of Object.entries(families)){const parts={train:ss.filter(s=>s.epoch<b1),validation:ss.filter(s=>s.epoch>=b1&&s.epoch<b2),holdout:ss.filter(s=>s.epoch>=b2)};strategies[name]={};for(const [split,rows] of Object.entries(parts)){strategies[name][split]={};for(const [filter,keep] of Object.entries({baseline:()=>true,adx20:i=>regimeIndicatorsCache.strongTrend[i],adx25:i=>regimeIndicatorsCache.strongTrend25[i],ema50_rising:i=>regimeIndicatorsCache.trendUp[i],volatility_expansion:i=>regimeIndicatorsCache.volExpansion[i],adx20_and_ema50_rising:i=>regimeIndicatorsCache.strongTrend[i]&&regimeIndicatorsCache.trendUp[i],adx20_and_volatility_expansion:i=>regimeIndicatorsCache.strongTrend[i]&&regimeIndicatorsCache.volExpansion[i]})){const selected=filter==="baseline"?rows:rows.filter(s=>keep(s.index-1));strategies[name][split][filter]=stats(selected);}}}report.markets[key]={status:c.length?"complete":"data_unavailable",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days},strategies};}}finally{client.close();}const out=process.env.OUTPUT||path.join(getDataDir(),"jd75_jd100_market_structure_report.json");fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"market_structure_study_complete",output:out,markets:report.markets}));}
 if(require.main===module)main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
