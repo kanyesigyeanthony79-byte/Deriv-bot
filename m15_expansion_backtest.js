@@ -259,7 +259,7 @@ function backtestMarket({ marketId, marketName, candles, horizonCandles = DEFAUL
   return { marketId, marketName, segments: segments.length, candleCount: candles.length, trades, summary: summarizeTrades(trades) };
 }
 
-async function fetchCandles(client, symbol, { startEpoch, endEpoch, requestGapMs = REQUEST_GAP_MS }) {
+async function fetchCandles(client, symbol, { startEpoch, endEpoch, requestGapMs = REQUEST_GAP_MS, onProgress = null }) {
   const rows = [];
   let end = endEpoch;
   let lastRequestAt = 0;
@@ -295,6 +295,7 @@ async function fetchCandles(client, symbol, { startEpoch, endEpoch, requestGapMs
     if (!batch.length) break;
     rows.push(...batch);
     const earliest = batch[0].epoch;
+    if (typeof onProgress === "function") onProgress({ pages: Math.ceil(rows.length / PAGE_SIZE), candlesFetched: rows.length, earliestEpoch: earliest, targetStartEpoch: startEpoch });
     if (earliest <= startEpoch) break;
     end = earliest - TIMEFRAME_SECONDS;
   }
