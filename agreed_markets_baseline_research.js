@@ -4,7 +4,8 @@
 // No Telegram, orders, production journal writes, or forward testing.
 const fs=require("node:fs");
 const path=require("node:path");
-const {connect,fetchCandles,summarizeCoverage,backtestMarket,summarizeTradesByDirection}=require("./m15_expansion_backtest");
+const {connect,fetchCandles,summarizeCoverage,backtestMarket,summarizeTrades}=require("./m15_expansion_backtest");
+const summarizeByDirection=trades=>({BUY:summarizeTrades(trades.filter(t=>t.direction==="BUY")),SELL:summarizeTrades(trades.filter(t=>t.direction==="SELL"))});
 const {getDataDir}=require("./scanner_data_dir");
 const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const days=Math.max(90,Math.min(730,Number(process.env.BACKTEST_DAYS||365)));
@@ -32,7 +33,7 @@ async function main(){
    const candles=await fetchCandles(client,symbol,{startEpoch,endEpoch});
    const dataQuality=summarizeCoverage(candles,startEpoch,endEpoch);
    const replay=backtestMarket({marketId:t.id,marketName:name,candles});
-   report.markets[t.id]={status:dataQuality.coveragePct!==null&&dataQuality.coveragePct>=95?"replayed":"incomplete_history",symbol,name,dataQuality,tradeSummary:replay.summary,directionSummary:summarizeTradesByDirection(replay.trades),trades:replay.trades};
+   report.markets[t.id]={status:dataQuality.coveragePct!==null&&dataQuality.coveragePct>=95?"replayed":"incomplete_history",symbol,name,dataQuality,tradeSummary:replay.summary,directionSummary:summarizeByDirection(replay.trades),trades:replay.trades};
   }
  }finally{client.close();}
  const output=process.env.OUTPUT||path.join(getDataDir(),"agreed_markets_baseline_report.json");
