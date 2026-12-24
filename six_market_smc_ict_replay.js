@@ -31,15 +31,19 @@ function replay(candles,{marketId="unknown",trainPct=.6,validationPct=.2}={}){
  const cut1=Math.floor(candles.length*trainPct),cut2=Math.floor(candles.length*(trainPct+validationPct));
  for(const family of families)for(const side of ["BUY","SELL"]){
   const candidates=signals.filter(s=>s.family===family&&s.side===side).sort((a,b)=>a.index-b.index);
-  const rows=[];let busyUntil=-1;
+  const rowsBySplit={train:[],validation:[],holdout:[]};
+  const splitFor=i=>i<cut1?"train":i<cut2?"validation":"holdout";
+  const bounds={train:cut1,validation:cut2,holdout:candles.length};
+  const busy={train:-1,validation:-1,holdout:-1};
   for(const s of candidates){
-   const entryIndex=s.index+1;if(entryIndex<=busyUntil)continue;
-   const resolved=resolve(s,candles);busyUntil=candles.findIndex(c=>c.epoch===resolved.exitEpoch);
-   if(busyUntil<entryIndex)busyUntil=entryIndex;
-   rows.push({marketId,family,side,signalEpoch:s.epoch,entryEpoch:candles[entryIndex].epoch,...resolved,netR:resolved.grossR-COST_R});
+   const entryIndex=s.index+1,split=splitFor(s.index);
+   if(entryIndex<=busy[split]||entryIndex>=bounds[split])continue;
+   const resolved=resolve(s,candles,bounds[split]);
+   const exitIndex=candles.findIndex((x,k)=>k>=entryIndex&&x.epoch===resolved.exitEpoch);
+   busy[split]=Math.max(entryIndex,exitIndex);
+   rowsBySplit[split].push({marketId,family,side,signalEpoch:s.epoch,entryEpoch:candles[entryIndex].epoch,...resolved,netR:resolved.grossR-COST_R});
   }
-  const partition=name=>rows.filter(t=>name==="train"?candles.findIndex(c=>c.epoch===t.signalEpoch)<cut1:name==="validation"?candles.findIndex(c=>c.epoch===t.signalEpoch)>=cut1&&candles.findIndex(c=>c.epoch===t.signalEpoch)<cut2:candles.findIndex(c=>c.epoch===t.signalEpoch)>=cut2);
-  const train=partition("train"),validation=partition("validation"),holdout=partition("holdout");
+  const train=rowsBySplit.train,validation=rowsBySplit.validation,holdout=rowsBySplit.holdout;
   results.push({marketId,family,side,train:stats(train),validation:stats(validation),holdout:stats(holdout),
     qualification:{trainMin50:train.length>=50,validationMin50:validation.length>=50,holdoutMin50:holdout.length>=50,
       validationPass:validation.length>=50&&stats(validation).winRatePct>=50&&stats(validation).expectancyR>0,
