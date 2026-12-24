@@ -181,3 +181,6 @@ async function main(){
  const out=process.env.OUTPUT||path.join(getDataDir(),"jd75_jd100_sell_strategy_report.json");fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"sell_strategy_study_complete",output:out,markets:report.markets}));
 }
 if(require.main===module)main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
+
+// Shared research primitives for isolated historical-only follow-up studies.
+module.exports={connect,history,makeSignals,indicators,outcomeVariant,statsVariant,getDataDir};
