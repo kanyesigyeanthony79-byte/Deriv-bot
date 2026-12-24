@@ -54,7 +54,7 @@ async function main() {
       for (const probe of probes) {
         const reply = await client.ask({
           ticks_history: symbol,
-          start: String(probe.start),
+          start: probe.start,
           end: String(probe.end),
           granularity: TF,
           style: "candles"
