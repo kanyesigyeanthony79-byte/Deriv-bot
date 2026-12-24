@@ -81,7 +81,7 @@ function makeSignals(c,market){
   const out=[];let last=-Infinity;
   for(let i=110;i<c.length-1;i++){
    if(c[i].epoch-last<12*TF||!z.atr[i]||!z.e100[i])continue;
-   const p=c[i-1],x=c[i],bull=x.close>x.open;
+   const p=c[i-1],x=c[i],bull=x.close<x.open;
    const priorHigh=Math.min(...c.slice(i-20,i).map(v=>v.low));
    const priorLow=Math.max(...c.slice(i-20,i).map(v=>v.high));
    const recent3High=Math.min(...c.slice(i-3,i).map(v=>v.low));
@@ -99,7 +99,7 @@ function makeSignals(c,market){
     // Require a sweep of a deeper 10-bar low, then a decisive 3-bar structure reclaim.
     if(family==="deep_sweep_structure_reversal")hit=down&&x.high>Math.max(...c.slice(i-10,i).map(v=>v.high))&&x.close<recent3High&&bull&&(x.open-x.close)>=0.35*z.atr[i];
    }else{
-    if(family==="momentum_continuation")hit=up&&z.e9[i]>z.e20[i]&&z.e9[i]>z.e9[i-3]&&x.close<p.low&&bull;
+    if(family==="momentum_continuation")hit=up&&z.e9[i]>z.e20[i]&&z.e9[i]<z.e9[i-3]&&x.close<p.low&&bull;
     if(family==="ema_pullback")hit=up&&x.high>=z.e20[i]&&x.close<z.e20[i]&&x.close<p.low&&bull;
     if(family==="breakout_confirmation"){
      const recent=z.atr.slice(Math.max(0,i-50),i).filter(Number.isFinite).sort((a,b)=>a-b);
@@ -110,7 +110,7 @@ function makeSignals(c,market){
     if(family==="trend_pullback_hold")hit=up&&e20Rising&&x.low<=z.e20[i]+0.25*z.atr[i]&&x.close>z.e20[i]&&x.close<p.low&&x.close>z.e50[i]&&bull;
     // A shallow three-bar pause resolves with a close above the prior two-bar high.
     if(family==="shallow_pullback_continuation"){
-     const pause=c.slice(i-3,i).filter(v=>v.close<v.open).length>=2;
+     const pause=c.slice(i-3,i).filter(v=>v.close>v.open).length>=2;
      hit=up&&e20Rising&&pause&&x.close<prior2High&&x.close<z.e20[i]&&bull;
     }
     // Fresh 20-bar range expansion with a large body and above-median ATR.
