@@ -114,6 +114,20 @@ function stats(rows){
  const o=rows.map(s=>outcome(s)),r=o.filter(x=>x==="WIN"||x==="LOSS"),w=r.filter(x=>x==="WIN").length,l=r.length-w;
  return {signals:rows.length,resolved:r.length,wins:w,losses:l,winRatePct:r.length?+(100*w/r.length).toFixed(2):null,expectancyR:r.length?+((w*2-l)/r.length).toFixed(3):null,ambiguous:o.filter(x=>x==="AMBIGUOUS").length,timeouts:o.filter(x=>x==="TIMEOUT").length};
 }
+function outcomeVariant(s,stopAtr,targetR,horizon=HORIZON){
+ const sl=s.entry-stopAtr*s.atr,tp=s.entry+stopAtr*targetR*s.atr;
+ for(let i=s.index;i<Math.min(s.candles.length,s.index+horizon);i++){
+  const x=s.candles[i],a=x.low<=sl,b=x.high>=tp;
+  if(a&&b)return "AMBIGUOUS";
+  if(a)return "LOSS";
+  if(b)return "WIN";
+ }
+ return "TIMEOUT";
+}
+function statsVariant(rows,stopAtr,targetR){
+ const o=rows.map(s=>outcomeVariant(s,stopAtr,targetR)),r=o.filter(x=>x==="WIN"||x==="LOSS"),w=r.filter(x=>x==="WIN").length,l=r.length-w;
+ return {signals:rows.length,resolved:r.length,wins:w,losses:l,winRatePct:r.length?+(100*w/r.length).toFixed(2):null,expectancyR:r.length?+((w*targetR-l)/r.length).toFixed(3):null,ambiguous:o.filter(x=>x==="AMBIGUOUS").length,timeouts:o.filter(x=>x==="TIMEOUT").length};
+}
 async function main(){
  const requestedDays=Number(process.env.BACKTEST_DAYS||730),days=Number.isFinite(requestedDays)?Math.max(365,Math.min(1460,requestedDays)):730,end=Math.floor(Date.now()/1000/TF)*TF,start=end-days*86400,client=await connect(),clock={last:0};
  const report={generatedAt:new Date().toISOString(),mode:"historical_only_jd75_jd100_buy_strategy_comparison",requestedDays:days,ruleSet:{entry:"completed H1 candle; enter next H1 open",stop:"1.5 ATR",target:"2R",holdingLimitH1:48,cooldownH1:12,splits:"calendar-time 50% train / 25% validation / 25% final holdout",sameCandleConflict:"ambiguous, excluded",forwardTesting:false,telegram:false,execution:false,productionMutation:false},markets:{}};
@@ -127,8 +141,20 @@ async function main(){
    const first=c[0]?.epoch??null,last=c.at(-1)?.epoch??null,span=last!==null&&first!==null?last-first:0;
    const bounds=[first,first+span*.5,first+span*.75,last+TF],families=key==="JD75"?["reversal","pullback_recovery","breakout_retest"]:["momentum_continuation","ema_pullback","breakout_confirmation"];
    const results={};
-   for(const f of families){const ss=signals.filter(s=>s.family===f);const parts={train:ss.filter(s=>s.epoch<bounds[1]),validation:ss.filter(s=>s.epoch>=bounds[1]&&s.epoch<bounds[2]),holdout:ss.filter(s=>s.epoch>=bounds[2])};results[f]={train:stats(parts.train),validation:stats(parts.validation),holdout:stats(parts.holdout)};}
-   const coveragePct=days?+(100*span/(days*86400)).toFixed(1):null;const continuityComplete=Boolean(c.historyDiagnostics?.continuityComplete);const coverageComplete=coveragePct!==null&&coveragePct>=95&&continuityComplete;report.markets[key]={status:!c.length?"data_unavailable":coverageComplete?"complete":"incomplete_history",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days,coveragePct,coverageComplete,continuityComplete,expectedCandles:c.historyDiagnostics?.expectedCandles??null,missingH1Slots:c.historyDiagnostics?.missingH1Slots??null,shortIntervals:c.historyDiagnostics?.shortIntervals??null,excessCandles:c.historyDiagnostics?.excessCandles??null,shortfallDays:+Math.max(0,days-span/86400).toFixed(1)},historyDiagnostics:c.historyDiagnostics||null,signalCount:signals.length,strategies:results};
+   const exitSensitivity={};
+   for(const f of families){
+    const ss=signals.filter(s=>s.family===f);
+    const parts={train:ss.filter(s=>s.epoch<bounds[1]),validation:ss.filter(s=>s.epoch>=bounds[1]&&s.epoch<bounds[2]),holdout:ss.filter(s=>s.epoch>=bounds[2])};
+    results[f]={train:stats(parts.train),validation:stats(parts.validation),holdout:stats(parts.holdout)};
+    exitSensitivity[f]={};
+    for(const stopAtr of [1,1.5,2]){
+     for(const targetR of [1,1.5,2]){
+      const key=`SL${stopAtr}ATR_TP${targetR}R`;
+      exitSensitivity[f][key]={train:statsVariant(parts.train,stopAtr,targetR),validation:statsVariant(parts.validation,stopAtr,targetR),holdout:statsVariant(parts.holdout,stopAtr,targetR)};
+     }
+    }
+   }
+   const coveragePct=days?+(100*span/(days*86400)).toFixed(1):null;const continuityComplete=Boolean(c.historyDiagnostics?.continuityComplete);const coverageComplete=coveragePct!==null&&coveragePct>=95&&continuityComplete;report.markets[key]={status:!c.length?"data_unavailable":coverageComplete?"complete":"incomplete_history",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days,coveragePct,coverageComplete,continuityComplete,expectedCandles:c.historyDiagnostics?.expectedCandles??null,missingH1Slots:c.historyDiagnostics?.missingH1Slots??null,shortIntervals:c.historyDiagnostics?.shortIntervals??null,excessCandles:c.historyDiagnostics?.excessCandles??null,shortfallDays:+Math.max(0,days-span/86400).toFixed(1)},historyDiagnostics:c.historyDiagnostics||null,signalCount:signals.length,strategies:results,exitSensitivity};
   }
  }finally{client.close();}
  const out=process.env.OUTPUT||path.join(getDataDir(),"jd75_jd100_buy_strategy_report.json");fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"buy_strategy_study_complete",output:out,markets:report.markets}));
