@@ -1,0 +1,45 @@
+name: JD75 JD100 Two-Sided Market Angles Historical Study
+on:
+  push:
+    branches:
+      - research/jd75-jd100-buy-strategy-study
+    paths:
+      - "jd75_jd100_market_angles_study.js"
+      - ".github/workflows/jd75-jd100-market-angles-study.yml"
+      - "m15_expansion_backtest.js"
+      - "scanner_data_dir.js"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical candle window (365 to 1460 days)"
+        required: true
+        type: number
+        default: 730
+permissions:
+  contents: read
+concurrency:
+  group: jd75-jd100-market-angles-historical-only
+  cancel-in-progress: false
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run two-sided historical market-angle study
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 730 }}
+          OUTPUT: artifacts/jd75_jd100_market_angles_report.json
+        run: |
+          mkdir -p artifacts
+          node jd75_jd100_market_angles_study.js
+      - name: Archive report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jd75-jd100-market-angles-report-${{ github.run_id }}
+          path: artifacts/*.json
+          if-no-files-found: error
+          retention-days: 90
