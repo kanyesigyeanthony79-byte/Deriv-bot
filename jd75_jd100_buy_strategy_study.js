@@ -11,10 +11,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){const m=new Map();for(const x of rows||[]){const c={epoch:+x.epoch,open:+x.open,high:+x.high,low:+x.low,close:+x.close};if(Object.values(c).every(Number.isFinite)&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close))m.set(c.epoch,c);}return [...m.values()].sort((a,b)=>a.epoch-b.epoch);}
 async function history(client,symbol,start,end,clock){
  const all=[];
- const diagnostics={requests:0,emptyResponses:0,emptyWindows:[],outOfRangeCandles:0,oldestReturnedEpoch:null,stopReason:"requested_start_not_reached",pageDays:30};
+ const diagnostics={requests:0,emptyResponses:0,emptyWindows:[],outOfRangeCandles:0,oldestReturnedEpoch:null,stopReason:"requested_start_not_reached",pageDays:7};
  let cursor=end;
  while(cursor>start){
-  const chunkStart=Math.max(start,cursor-30*86400);
+  const chunkStart=Math.max(start,cursor-7*86400);
   const wait=GAP-(Date.now()-clock.last);if(wait>0)await sleep(wait);
   let reply,err;
   for(let n=0;n<6;n++){
