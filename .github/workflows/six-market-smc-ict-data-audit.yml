@@ -44,6 +44,8 @@ jobs:
           node six_market_smc_ict_data_audit.js
       - name: Replay strategy families on archived historical candles
         run: node six_market_smc_ict_replay_runner.js
+      - name: Run market-specific filter and risk parameter research
+        run: node six_market_smc_ict_filter_research.js
       - name: Archive audit and strategy reports
         if: always()
         uses: actions/upload-artifact@v4
