@@ -82,12 +82,15 @@ async function main() {
       console.log(JSON.stringify({event:"market_fetch_completed",market:t.id,candles:candles.length,coveragePct:coverage.coveragePct,actualSpanDays:quality.actualSpanDays}));
       report.markets[t.id]={status:coverage.coveragePct>=95&&quality.invalidOhlc===0&&quality.duplicateEpochs===0?"data_ready_for_strategy_tests":"coverage_or_quality_review",
         symbol,name:m.underlying_symbol_name||m.display_name||t.name,coverage,quality};
+      report.lastCompletedMarket=t.id;
+      persistReport(report,output);
+      console.log(JSON.stringify({event:"market_audit_checkpoint_saved",market:t.id,output}));
     }
   } finally { client.close(); }
   const output=process.env.OUTPUT||path.join(getDataDir(),"six_market_smc_ict_data_audit.json");
-  fs.mkdirSync(path.dirname(output),{recursive:true});
-  fs.writeFileSync(output,JSON.stringify(report,null,2)+"\n");
+  persistReport(report,output);
   console.log(JSON.stringify({event:report.collectionStopped?"six_market_m15_data_audit_partial":"six_market_m15_data_audit_complete",output,markets:Object.fromEntries(
     Object.entries(report.markets).map(([k,v])=>[k,{status:v.status,symbol:v.symbol||null,coveragePct:v.coverage?.coveragePct??null,actualSpanDays:v.quality?.actualSpanDays??null,missingM15Slots:v.quality?.missingM15Slots??null}]))},null,2));
+  if(report.collectionStopped) process.exitCode=2;
 }
 main().catch(e=>{console.error(JSON.stringify({event:"six_market_m15_data_audit_failed",error:e.message}));process.exitCode=1;});
