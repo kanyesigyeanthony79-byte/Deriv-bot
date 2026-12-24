@@ -143,7 +143,7 @@ async function main(){
   const symbols=active.active_symbols||[];
   const normalizeName=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const symbolAudit=symbols.map(x=>({symbol:x.underlying_symbol||x.symbol||null,name:x.underlying_symbol_name||x.display_name||null}));
-  report.symbolDiscovery={responseCount:symbols.length,fieldExamples:symbols.slice(0,3).map(x=>Object.keys(x)),volSwitchCandidates:symbolAudit.filter(x=>/volswitch|switch.*vol/i.test(x.name||""))};
+  report.symbolDiscovery={responseCount:symbols.length,fieldExamples:symbols.slice(0,3).map(x=>Object.keys(x)),volSwitchCandidates:symbolAudit.filter(x=>/switch|vol\s*switch/i.test(x.name||"")),availableSymbolNames:symbolAudit.map(x=>x.name).filter(Boolean).sort()};
   for(const [key,name] of TARGETS){
    const wanted=normalizeName(name);
    const sym=symbols.find(x=>normalizeName(x.underlying_symbol_name||x.display_name)===wanted);
@@ -160,7 +160,7 @@ async function main(){
     // cannot leave a direction with zero holdout observations.
     const split=all.length?all[Math.floor(all.length*.6)].epoch:0;
     const train=all.filter(s=>s.epoch<split),hold=all.filter(s=>s.epoch>=split);
-    const periodBounds=[start,start+(end-start)/3,start+2*(end-start)/3,end];
+    const actualStart=Math.max(d1[0]?.epoch??start,h4[0]?.epoch??start,h1[0]?.epoch??start);\n    const actualEnd=Math.min((d1.at(-1)?.epoch??end)+TF.D1,(h4.at(-1)?.epoch??end)+TF.H4,(h1.at(-1)?.epoch??end)+TF.H1);\n    const periodBounds=[actualStart,actualStart+(actualEnd-actualStart)/3,actualStart+2*(actualEnd-actualStart)/3,actualEnd];
     const periods=[0,1,2].map(n=>({
      label:`period_${n+1}`,
      startEpoch:Math.floor(periodBounds[n]),
