@@ -16,7 +16,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     mode: "historical_data_boundary_probe_only",
     timeframe: "H1",
-    requestMethod: "explicit start + end + granularity; no count; no adjust_start_time",
+    requestMethod: "schema-conformant explicit start + string end + granularity; no count; no adjust_start_time",
     safety: {
       historicalOnly: true,
       strategyEvaluation: false,
@@ -45,17 +45,21 @@ async function main() {
 
       const symbol = symbolRow.underlying_symbol || symbolRow.symbol;
       const probes = [
-        { id: "older_than_2y", start: now - 730 * DAY, end: now - 723 * DAY },
-        { id: "older_than_1y", start: now - 400 * DAY, end: now - 393 * DAY },
+        // Probe immediately around the oldest boundary found by the collector.
+        { id: "before_boundary", start: Date.UTC(2025, 11, 17) / 1000, end: Date.UTC(2025, 11, 24) / 1000 },
+        { id: "boundary_week", start: Date.UTC(2025, 11, 24) / 1000, end: Date.UTC(2025, 11, 31) / 1000 },
+        { id: "after_boundary", start: Date.UTC(2026, 0, 1) / 1000, end: Date.UTC(2026, 0, 8) / 1000 },
+        { id: "mid_2026_control", start: Date.UTC(2026, 5, 1) / 1000, end: Date.UTC(2026, 5, 8) / 1000 },
         { id: "recent_control", start: now - 7 * DAY, end: now }
       ];
       const results = [];
 
       for (const probe of probes) {
+        await sleep(5000);
         const reply = await client.ask({
           ticks_history: symbol,
           start: probe.start,
-          end: probe.end,
+          end: String(probe.end),
           granularity: TF,
           style: "candles"
         });
