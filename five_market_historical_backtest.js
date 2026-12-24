@@ -160,7 +160,8 @@ async function main(){
     // cannot leave a direction with zero holdout observations.
     const split=all.length?all[Math.floor(all.length*.6)].epoch:0;
     const train=all.filter(s=>s.epoch<split),hold=all.filter(s=>s.epoch>=split);
-    const actualStart=Math.max(d1[0]?.epoch??start,h4[0]?.epoch??start,h1[0]?.epoch??start);\n    const actualEnd=Math.min((d1.at(-1)?.epoch??end)+TF.D1,(h4.at(-1)?.epoch??end)+TF.H4,(h1.at(-1)?.epoch??end)+TF.H1);\n    const periodBounds=[actualStart,actualStart+(actualEnd-actualStart)/3,actualStart+2*(actualEnd-actualStart)/3,actualEnd];
+    const actualStart=Math.max(d1[0]?.epoch??start,h4[0]?.epoch??start,h1[0]?.epoch??start);
+    const actualEnd=Math.min((d1.at(-1)?.epoch??end)+TF.D1,(h4.at(-1)?.epoch??end)+TF.H4,(h1.at(-1)?.epoch??end)+TF.H1);\n    const periodBounds=[actualStart,actualStart+(actualEnd-actualStart)/3,actualStart+2*(actualEnd-actualStart)/3,actualEnd];
     const periods=[0,1,2].map(n=>({
      label:`period_${n+1}`,
      startEpoch:Math.floor(periodBounds[n]),
