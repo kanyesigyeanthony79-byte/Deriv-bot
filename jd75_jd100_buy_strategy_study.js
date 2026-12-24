@@ -42,10 +42,21 @@ async function history(client,symbol,start,end,clock){
   cursor=chunkStart;
  }
  const result=clean(all).filter(c=>c.epoch>=start&&c.epoch+TF<=end);
+ const deltas=[];
+ for(let i=1;i<result.length;i++)deltas.push(result[i].epoch-result[i-1].epoch);
  diagnostics.stopReason="requested_window_scan_complete";
  diagnostics.returnedCandles=result.length;
  diagnostics.firstReturnedEpoch=result[0]?.epoch??null;
  diagnostics.lastReturnedEpoch=result.at(-1)?.epoch??null;
+ diagnostics.expectedCandles= result.length&&result.length>1 ? Math.floor((result.at(-1).epoch-result[0].epoch)/TF)+1 : result.length;
+ diagnostics.missingH1Slots=deltas.reduce((n,d)=>n+Math.max(0,Math.round(d/TF)-1),0);
+ diagnostics.longIntervals=deltas.filter(d=>d>TF).length;
+ diagnostics.shortIntervals=deltas.filter(d=>d<TF).length;
+ diagnostics.nonHourlyIntervals=deltas.filter(d=>d!==TF).length;
+ diagnostics.continuityComplete=diagnostics.missingH1Slots===0&&diagnostics.shortIntervals===0;
+ diagnostics.excessCandles=result.length-diagnostics.expectedCandles;
+ const histogram={};for(const d of deltas)histogram[d]=(histogram[d]||0)+1;
+ diagnostics.intervalHistogram=Object.fromEntries(Object.entries(histogram).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,8));
  return Object.assign(result,{historyDiagnostics:diagnostics});
 }
 function ema(v,p,end){if(end+1<p)return null;const k=2/(p+1);let x=v.slice(end+1-p,end+1).reduce((a,b)=>a+b,0)/p;return x;}
@@ -112,7 +123,7 @@ async function main(){
    const bounds=[first,first+span*.5,first+span*.75,last+TF],families=key==="JD75"?["reversal","pullback_recovery","breakout_retest"]:["momentum_continuation","ema_pullback","breakout_confirmation"];
    const results={};
    for(const f of families){const ss=signals.filter(s=>s.family===f);const parts={train:ss.filter(s=>s.epoch<bounds[1]),validation:ss.filter(s=>s.epoch>=bounds[1]&&s.epoch<bounds[2]),holdout:ss.filter(s=>s.epoch>=bounds[2])};results[f]={train:stats(parts.train),validation:stats(parts.validation),holdout:stats(parts.holdout)};}
-   const coveragePct=days?+(100*span/(days*86400)).toFixed(1):null;const coverageComplete=coveragePct!==null&&coveragePct>=95;report.markets[key]={status:!c.length?"data_unavailable":coverageComplete?"complete":"incomplete_history",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days,coveragePct,coverageComplete,shortfallDays:+Math.max(0,days-span/86400).toFixed(1)},historyDiagnostics:c.historyDiagnostics||null,signalCount:signals.length,strategies:results};
+   const coveragePct=days?+(100*span/(days*86400)).toFixed(1):null;const continuityComplete=Boolean(c.historyDiagnostics?.continuityComplete);const coverageComplete=coveragePct!==null&&coveragePct>=95&&continuityComplete;report.markets[key]={status:!c.length?"data_unavailable":coverageComplete?"complete":"incomplete_history",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:first,lastEpoch:last,actualDays:+(span/86400).toFixed(1),requestedDays:days,coveragePct,coverageComplete,continuityComplete,expectedCandles:c.historyDiagnostics?.expectedCandles??null,missingH1Slots:c.historyDiagnostics?.missingH1Slots??null,shortIntervals:c.historyDiagnostics?.shortIntervals??null,excessCandles:c.historyDiagnostics?.excessCandles??null,shortfallDays:+Math.max(0,days-span/86400).toFixed(1)},historyDiagnostics:c.historyDiagnostics||null,signalCount:signals.length,strategies:results};
   }
  }finally{client.close();}
  const out=process.env.OUTPUT||path.join(getDataDir(),"jd75_jd100_buy_strategy_report.json");fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"buy_strategy_study_complete",output:out,markets:report.markets}));
