@@ -368,6 +368,12 @@ export default {
         d.event === "new_signal" && d.pilot === true && d.alertMode === "LIVE_MARKET_PILOT" &&
         d.paper === false && d.live === false && d.status === "PILOT" &&
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" && pilotMarket;
+      const promotedJd75Alert = d.source === "RESEARCH_PROMOTED" &&
+        d.event === "new_signal" && d.strategyId === "JD75_M15_COUNTERTREND_EXPANSION_V1" &&
+        d.marketId === "JD75" && d.timeframe === "M15" && d.paper === false &&
+        d.live === false && d.status === "ACTIVE" && d.marketMode === "LIVE_MARKET" &&
+        d.executionMode === "DEMO_MANUAL" && d.forwardTest === true &&
+        d.brokerExecutionAllowed === false;
       const shadowAlert = d.source === "RESEARCH_SHADOW" && d.event === "new_signal" &&
         d.paper === true && d.live === false && d.status === "SHADOW" &&
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
@@ -394,8 +400,14 @@ export default {
         d.status === "SHADOW" && d.marketMode === "LIVE_MARKET" &&
         d.executionMode === "DEMO_MANUAL" && d.forwardTest === true &&
         d.brokerExecutionAllowed === false;
-      if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert && !jd75Outcome) {
-        return reply({ error: "Research route accepts approved shadow alerts, Step Index 300 forward-test events, or RB100/BOOM100 live-alert pilot events" }, 403);
+      const promotedJd75Outcome = d.source === "RESEARCH_PROMOTED" && d.event === "outcome" &&
+        d.strategyId === "JD75_M15_COUNTERTREND_EXPANSION_V1" && d.marketId === "JD75" &&
+        d.timeframe === "M15" && d.paper === false && d.live === false &&
+        d.status === "ACTIVE" && d.marketMode === "LIVE_MARKET" &&
+        d.executionMode === "DEMO_MANUAL" && d.forwardTest === true &&
+        d.brokerExecutionAllowed === false;
+      if (!liveAlertPilot && !promotedJd75Alert && !promotedJd75Outcome && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert && !jd75Outcome) {
+        return reply({ error: "Research route accepts approved active JD75 alerts, approved shadow alerts, Step Index 300 forward-test events, or RB100/BOOM100 live-alert pilot events" }, 403);
       }
       if (!allowedMarkets.has(String(d.marketId || "")) || isVolatility10Alert(d)) {
         return reply({ error: "Market is not allowed on the research route" }, 403);
@@ -410,7 +422,7 @@ export default {
         return reply({ error: "Invalid signalId" }, 400);
       }
       if (!["BUY", "SELL"].includes(String(d.direction || ""))) return reply({ error: "Invalid direction" }, 400);
-      if (jd75Outcome) {
+      if (jd75Outcome || promotedJd75Outcome) {
         const validOutcomes = new Set(["TP1_HIT","SL_HIT","EXPIRED","AMBIGUOUS"]);
         if (!validOutcomes.has(String(d.outcome))) return reply({ error: "Invalid JD75 outcome" }, 400);
         if (!Number.isFinite(Number(d.entry)) || Number(d.entry) <= 0 ||
@@ -422,7 +434,7 @@ export default {
         const outcomeLabels = {TP1_HIT:"✅ TAKE PROFIT 1 HIT",SL_HIT:"❌ STOP LOSS HIT",EXPIRED:"⌛ SIGNAL TIMED OUT",AMBIGUOUS:"⚠️ OUTCOME AMBIGUOUS"};
         const message = [
           "📊 DERIV SIGNAL ASSISTANT — JUMP 75",
-          "M15 • COUNTERTREND EXPANSION • FORWARD RESEARCH",
+          "M15 • COUNTERTREND EXPANSION • PROMOTED ACTIVE SIGNAL",
           "━━━━━━━━━━━━━━━━",
           outcomeLabels[d.outcome],
           "Direction: " + d.direction,
@@ -432,7 +444,7 @@ export default {
           "Completed candles held: " + Number(d.barsHeld),
           "Signal ID: " + String(d.signalId).slice(0, 100),
           "━━━━━━━━━━━━━━━━",
-          "FORWARD RESEARCH / PAPER ONLY. No MT5, broker queue, or automatic execution."
+          "PROMOTED SIGNAL PERFORMANCE UPDATE. Manual confirmation only; no broker queue or automatic execution."
         ].join("\n");
         const telegramResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -441,7 +453,7 @@ export default {
         let telegramResult = {};
         try { telegramResult = await telegramResponse.json(); } catch {}
         if (!telegramResponse.ok || !telegramResult.ok) return reply({ error: "Telegram delivery failed" }, 502);
-        return reply({ success: true, message: "JD75 outcome Telegram notification delivered" });
+        return reply({ success: true, message: promotedJd75Outcome ? "Promoted JD75 outcome notification delivered" : "JD75 outcome Telegram notification delivered" });
       }
       if (r75CountertrendAlert) {
         if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return reply({ error: "Telegram secrets are not configured" }, 500);
@@ -523,9 +535,10 @@ export default {
       if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
         return reply({ error: "Telegram secrets are not configured" }, 500);
       }
+      const promotedJd75 = promotedJd75Alert || promotedJd75Outcome;
       const message = [
-        (liveAlertPilot ? "📡 DERIV SIGNAL ASSISTANT — LIVE ALERT PILOT" : "📡 DERIV SIGNAL ASSISTANT — SHADOW MARKET ALERT"),
-        (liveAlertPilot ? "RB100 / BOOM100 • LIVE MARKET DATA • PILOT UNDER VALIDATION" : "LIVE MARKET DATA • SHADOW / DEMO OBSERVATION"),
+        (promotedJd75 ? "🚀 DERIV SIGNAL ASSISTANT — ACTIVE SIGNAL" : liveAlertPilot ? "📡 DERIV SIGNAL ASSISTANT — LIVE ALERT PILOT" : "📡 DERIV SIGNAL ASSISTANT — SHADOW MARKET ALERT"),
+        (promotedJd75 ? "JUMP 75 • LIVE MARKET DATA • PROMOTED STRATEGY" : liveAlertPilot ? "RB100 / BOOM100 • LIVE MARKET DATA • PILOT UNDER VALIDATION" : "LIVE MARKET DATA • SHADOW / DEMO OBSERVATION"),
         "━━━━━━━━━━━━━━━━",
         "Strategy: " + String(d.strategyLabel || d.strategyId).slice(0, 100),
         "Market: " + String(d.market).slice(0, 80),
@@ -538,7 +551,7 @@ export default {
           String(d.setupTimeframe || "?") + " setup / " + String(d.confirmationTimeframe || "?") + " confirmation",
         "Signal: " + String(d.signalId).slice(0, 100),
         "━━━━━━━━━━━━━━━━",
-        (liveAlertPilot ? "PILOT ALERT ONLY. Verify independently; demo/manual use only. No automatic or real-money order has been placed." : "Shadow observation only. No real-money order or automatic trade has been placed.")
+        (promotedJd75 ? "PROMOTED SIGNAL. Verify independently; manual confirmation only. No automatic or real-money order has been placed." : liveAlertPilot ? "PILOT ALERT ONLY. Verify independently; demo/manual use only. No automatic or real-money order has been placed." : "Shadow observation only. No real-money order or automatic trade has been placed.")
       ].join("\n");
       const telegramResponse = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -547,7 +560,7 @@ export default {
       let telegramResult = {};
       try { telegramResult = await telegramResponse.json(); } catch {}
       if (!telegramResponse.ok || !telegramResult.ok) return reply({ error: "Telegram delivery failed" }, 502);
-      return reply({ success: true, message: "Research shadow alert delivered" });
+      return reply({ success: true, message: promotedJd75 ? "Promoted JD75 alert delivered" : "Research shadow alert delivered" });
     }
     if (url.pathname.startsWith("/mt5/")) {
       if (["/mt5/ingest", "/mt5/next", "/mt5/ack"].includes(url.pathname) &&
