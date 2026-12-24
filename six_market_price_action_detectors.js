@@ -75,14 +75,14 @@ function buildSignals(c) {
       const bullGap=c[j-2].high<c[j].low, bearGap=c[j-2].low>c[j].high;
       if(bullGap){
         const zLow=c[j-2].high,zHigh=c[j].low;
-        const movedAway=c.slice(j+1,i).some(v=>v.low>zHigh);
-        if(movedAway&&x.low<=zHigh&&x.high>=zLow&&bull&&x.close>zHigh)
+        const untouchedBeforeRetest=c.slice(j+1,i).every(v=>v.low>zHigh);
+        if(untouchedBeforeRetest&&x.low<=zHigh&&x.high>=zLow&&bull&&x.close>zHigh)
           add("bullish_fvg_first_retracement","BUY",i,{zoneLow:zLow,zoneHigh:zHigh,formationIndex:j});
       }
       if(bearGap){
         const zLow=c[j].high,zHigh=c[j-2].low;
-        const movedAway=c.slice(j+1,i).some(v=>v.high<zLow);
-        if(movedAway&&x.high>=zLow&&x.low<=zHigh&&bear&&x.close<zLow)
+        const untouchedBeforeRetest=c.slice(j+1,i).every(v=>v.high<zLow);
+        if(untouchedBeforeRetest&&x.high>=zLow&&x.low<=zHigh&&bear&&x.close<zLow)
           add("bearish_fvg_first_retracement","SELL",i,{zoneLow:zLow,zoneHigh:zHigh,formationIndex:j});
       }
     }
