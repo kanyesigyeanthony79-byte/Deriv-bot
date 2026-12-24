@@ -30,7 +30,7 @@ test("replay requires valid completed chronological OHLC history",()=>{
 });
 
 test("replay isolates discontinuous candle segments",()=>{
- const c=candles(500);c[250].epoch+=900;
+ const c=candles(500);for(let i=250;i<c.length;i++)c[i].epoch+=900;
  const r=replay(c,{marketId:"GAP_TEST"});
  assert.equal(r.continuousSegments,2);
 });
