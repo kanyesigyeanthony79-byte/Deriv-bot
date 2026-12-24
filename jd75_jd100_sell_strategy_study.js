@@ -117,7 +117,7 @@ function makeSignals(c,market){
     if(family==="momentum_expansion"){
      const recent=z.atr.slice(Math.max(0,i-50),i).filter(Number.isFinite).sort((a,b)=>a-b);
      const median=recent.length?recent[Math.floor(recent.length/2)]:null;
-     hit=up&&x.close<priorHigh&&bull&&(x.open-x.close)>=0.8*z.atr[i]&&median!==null&&z.atr[i]>=median;
+     hit=up&&x.close<priorSupport&&bull&&(x.open-x.close)>=0.8*z.atr[i]&&median!==null&&z.atr[i]>=median;
     }
    }
    if(hit){out.push({family,epoch:x.epoch,entry:c[i+1].open,atr:z.atr[i],index:i+1,candles:c});last=x.epoch;}
