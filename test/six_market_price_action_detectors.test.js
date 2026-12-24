@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {validate,confirmedPivots,buildSignals}=require("./six_market_price_action_detectors");
+const {validate,confirmedPivots,buildSignals}=require("../six_market_price_action_detectors");
 function candles(n=120){
  const out=[];let price=100;
  for(let i=0;i<n;i++){
@@ -44,6 +44,6 @@ test("signals use next candle open as entry and valid direction",()=>{
 });
 test("candidate detector contains no next-candle close dependency",()=>{
  const fs=require("node:fs");
- const src=fs.readFileSync(require.resolve("./six_market_price_action_detectors"),"utf8");
+ const src=fs.readFileSync(require.resolve("../six_market_price_action_detectors"),"utf8");
  assert.doesNotMatch(src,/c\[i\s*\+\s*1\]\.close/);
 });
