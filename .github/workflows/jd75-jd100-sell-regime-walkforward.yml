@@ -1,0 +1,40 @@
+name: JD75 JD100 SELL Regime Walk Forward (Historical Only)
+on:
+  push:
+    branches:
+      - research/jd75-jd100-buy-strategy-study
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical H1 window (365 to 1460 days)"
+        required: true
+        type: number
+        default: 730
+permissions:
+  contents: read
+concurrency:
+  group: jd75-jd100-sell-regime-walkforward
+  cancel-in-progress: false
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run historical regime walk-forward study
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 730 }}
+          OUTPUT: artifacts/jd75_jd100_sell_regime_walkforward.json
+        run: |
+          mkdir -p artifacts
+          node jd75_jd100_sell_regime_walkforward.js
+      - name: Archive report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jd75-jd100-sell-regime-walkforward-${{ github.run_id }}
+          path: artifacts/*.json
+          if-no-files-found: error
+          retention-days: 90
