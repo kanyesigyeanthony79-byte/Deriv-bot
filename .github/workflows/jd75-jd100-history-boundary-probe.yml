@@ -1,0 +1,39 @@
+name: JD75 JD100 Historical Data Boundary Probe
+on:
+  push:
+    branches:
+      - research/jd75-jd100-buy-strategy-study
+    paths:
+      - "jd75_jd100_history_boundary_probe.js"
+      - ".github/workflows/jd75-jd100-history-boundary-probe.yml"
+      - "m15_expansion_backtest.js"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jd75-jd100-history-boundary-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/jd75-jd100-buy-strategy-study
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe historical candle availability
+        env:
+          OUTPUT: artifacts/jd75_jd100_history_boundary_probe.json
+        run: |
+          mkdir -p artifacts
+          node jd75_jd100_history_boundary_probe.js
+      - name: Archive diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jd75-jd100-history-boundary-probe-${{ github.run_id }}
+          path: artifacts/jd75_jd100_history_boundary_probe.json
+          if-no-files-found: error
+          retention-days: 90
