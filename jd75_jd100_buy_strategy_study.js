@@ -11,44 +11,47 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){const m=new Map();for(const x of rows||[]){const c={epoch:+x.epoch,open:+x.open,high:+x.high,low:+x.low,close:+x.close};if(Object.values(c).every(Number.isFinite)&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close))m.set(c.epoch,c);}return [...m.values()].sort((a,b)=>a.epoch-b.epoch);}
 async function history(client,symbol,start,end,clock){
  const all=[];
- const diagnostics={requests:0,emptyResponses:0,emptyWindows:[],outOfRangeCandles:0,oldestReturnedEpoch:null,stopReason:"requested_start_not_reached",pageDays:7};
+ const diagnostics={requests:0,emptyResponses:0,oldestReturnedEpoch:null,firstEmptyCursor:null,outOfRangeCandles:0,stopReason:"requested_start_not_reached",pageSize:PAGE};
  let cursor=end;
  while(cursor>start){
-  const chunkStart=Math.max(start,cursor-7*86400);
   const wait=GAP-(Date.now()-clock.last);if(wait>0)await sleep(wait);
   let reply,err;
+  const payload={ticks_history:symbol,end:String(cursor),count:PAGE,granularity:TF,style:"candles"};
   for(let n=0;n<6;n++){
    try{
     clock.last=Date.now();diagnostics.requests++;
-    reply=await client.ask({ticks_history:symbol,start:chunkStart,end:String(cursor),granularity:TF,style:"candles"});
+    reply=await client.ask(payload);
     if(!reply.error)break;
     err=new Error(reply.error.message||"history error");
    }catch(e){err=e;}
-   if(!/rate limit|ticks_history_expensive/i.test(String(err?.message)))throw err;
-   if(n===5)throw err;
+   if(!/rate limit|ticks_history_expensive/i.test(String(err?.message))){
+    throw new Error(`${err?.message||"history request failed"}; payload=${JSON.stringify(payload)}`);
+   }
+   if(n===5)throw new Error(`${err?.message||"history rate limit"}; payload=${JSON.stringify(payload)}`);
    await sleep(12000*(n+1));
   }
   const raw=clean(reply.candles);
-  const inRange=raw.filter(c=>c.epoch>=chunkStart&&c.epoch<=cursor&&c.epoch+TF<=end);
-  diagnostics.outOfRangeCandles+=raw.length-inRange.length;
-  if(!inRange.length){
+  const batch=raw.filter(c=>c.epoch>=start&&c.epoch<=cursor&&c.epoch+TF<=end);
+  diagnostics.outOfRangeCandles+=raw.length-batch.length;
+  if(!batch.length){
    diagnostics.emptyResponses++;
-   diagnostics.emptyWindows.push({start:chunkStart,end:cursor});
-  }else{
-   all.push(...inRange);
-   const first=inRange[0].epoch;
-   diagnostics.oldestReturnedEpoch=diagnostics.oldestReturnedEpoch===null?first:Math.min(diagnostics.oldestReturnedEpoch,first);
+   diagnostics.firstEmptyCursor=cursor;
+   diagnostics.stopReason="no_in_range_candles_before_requested_start";
+   break;
   }
-  cursor=chunkStart;
+  all.push(...batch);
+  const first=batch[0].epoch;
+  diagnostics.oldestReturnedEpoch=diagnostics.oldestReturnedEpoch===null?first:Math.min(diagnostics.oldestReturnedEpoch,first);
+  if(first<=start){diagnostics.stopReason="requested_start_reached";break;}
+  cursor=first-1;
  }
  const result=clean(all).filter(c=>c.epoch>=start&&c.epoch+TF<=end);
  const deltas=[];
  for(let i=1;i<result.length;i++)deltas.push(result[i].epoch-result[i-1].epoch);
- diagnostics.stopReason="requested_window_scan_complete";
  diagnostics.returnedCandles=result.length;
  diagnostics.firstReturnedEpoch=result[0]?.epoch??null;
  diagnostics.lastReturnedEpoch=result.at(-1)?.epoch??null;
- diagnostics.expectedCandles= result.length&&result.length>1 ? Math.floor((result.at(-1).epoch-result[0].epoch)/TF)+1 : result.length;
+ diagnostics.expectedCandles=result.length&&result.length>1?Math.floor((result.at(-1).epoch-result[0].epoch)/TF)+1:result.length;
  diagnostics.missingH1Slots=deltas.reduce((n,d)=>n+Math.max(0,Math.round(d/TF)-1),0);
  diagnostics.longIntervals=deltas.filter(d=>d>TF).length;
  diagnostics.shortIntervals=deltas.filter(d=>d<TF).length;
