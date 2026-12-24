@@ -58,3 +58,16 @@ test("Telegram delivery skips stale research signals and accepts only fresh entr
   assert.equal(isFreshForTelegram(now + 1, now), false);
   assert.equal(isFreshForTelegram(null, now), false);
 });
+
+test("Telegram delivery counts include every journal record and separate stale, failed, and sent outcomes", () => {
+  const { deliveryCounts } = require("../scripts/multi_market_countertrend_forward");
+  const result = deliveryCounts([
+    { telegramDelivery: "sent" },
+    { telegramDelivery: "sent" },
+    { telegramDelivery: "stale_skipped" },
+    { telegramDelivery: "failed" },
+    { telegramDelivery: "not_configured" },
+    { status: "FILTERED_OUT" }
+  ]);
+  assert.deepEqual(result, { sent: 2, stale_skipped: 1, failed: 1, not_configured: 1, pending: 0, not_applicable: 1 });
+});
