@@ -15,10 +15,25 @@ function regimeAt(c,z,index){
  return {valid:true,bearTrend:bear,range,volatility,atrPercentile:+rank.toFixed(3)};
 }
 function summarize(rows){
- let wins=0,losses=0,ambiguous=0,timeouts=0,folds={};
- for(const r of rows){const o=outcomeVariant(r.signal,1.5,2);if(o==="WIN")wins++;else if(o==="LOSS")losses++;else if(o==="AMBIGUOUS")ambiguous++;else timeouts++;folds[r.fold]=(folds[r.fold]||0)+1;}
+ const byFold={};let wins=0,losses=0,ambiguous=0,timeouts=0;
+ for(const r of rows){
+  const o=outcomeVariant(r.signal,1.5,2);
+  if(o==="WIN")wins++;else if(o==="LOSS")losses++;else if(o==="AMBIGUOUS")ambiguous++;else timeouts++;
+  const k=r.fold;if(!byFold[k])byFold[k]={signals:0,wins:0,losses:0,ambiguous:0,timeouts:0};
+  byFold[k].signals++;
+  if(o==="WIN")byFold[k].wins++;else if(o==="LOSS")byFold[k].losses++;else if(o==="AMBIGUOUS")byFold[k].ambiguous++;else byFold[k].timeouts++;
+ }
  const resolved=wins+losses,wr=resolved?100*wins/resolved:null,exp=resolved?(wins*2-losses)/resolved:null;
- return {signals:rows.length,resolved,wins,losses,winRatePct:wr===null?null:+wr.toFixed(2),expectancyR:exp===null?null:+exp.toFixed(3),expectancyAfterCostR:exp===null?null:+(exp-COST_R).toFixed(3),ambiguous,timeouts,signalsByFold:folds,qualification:resolved<50?"INCONCLUSIVE_LT_50_RESOLVED":wr>=50&&exp-COST_R>0?"CANDIDATE_REQUIRES_REPLICATION":"NOT_QUALIFIED"};
+ let positiveFoldR=0,maxPositiveFoldR=0;
+ for(const v of Object.values(byFold)){
+  const n=v.wins+v.losses;v.resolved=n;v.winRatePct=n?+(100*v.wins/n).toFixed(2):null;
+  v.grossNetR=v.wins*2-v.losses;v.netAfterCostR=+(v.grossNetR-v.signals*COST_R).toFixed(3);
+  positiveFoldR+=Math.max(0,v.grossNetR);maxPositiveFoldR=Math.max(maxPositiveFoldR,Math.max(0,v.grossNetR));
+ }
+ const concentration=positiveFoldR?maxPositiveFoldR/positiveFoldR:null;
+ const stable=concentration===null||concentration<=0.5;
+ const qualified=resolved>=50&&wr>=50&&exp-COST_R>0&&stable;
+ return {signals:rows.length,resolved,wins,losses,winRatePct:wr===null?null:+wr.toFixed(2),expectancyR:exp===null?null:+exp.toFixed(3),expectancyAfterCostR:exp===null?null:+(exp-COST_R).toFixed(3),ambiguous,timeouts,foldPerformance:byFold,largestPositiveFoldShare:concentration===null?null:+concentration.toFixed(3),qualification:resolved<50?"INCONCLUSIVE_LT_50_RESOLVED":qualified?"CANDIDATE_REQUIRES_INDEPENDENT_REPLICATION":"NOT_QUALIFIED"};
 }
 async function main(){
  const requested=Number(process.env.BACKTEST_DAYS||730),days=Math.max(365,Math.min(1460,Number.isFinite(requested)?requested:730));
