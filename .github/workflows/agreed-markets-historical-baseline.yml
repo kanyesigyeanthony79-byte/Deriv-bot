@@ -1,5 +1,13 @@
 name: Agreed Markets Historical Baseline (R50 R10 VolSwitch)
 on:
+  push:
+    branches:
+      - research/jd75-jd100-buy-strategy-study
+    paths:
+      - "agreed_markets_baseline_research.js"
+      - ".github/workflows/agreed-markets-historical-baseline.yml"
+      - "m15_expansion_backtest.js"
+      - "engine.js"
   workflow_dispatch:
     inputs:
       days:
@@ -25,7 +33,7 @@ jobs:
           node-version: 22
       - name: Run isolated historical replay
         env:
-          BACKTEST_DAYS: ${{ inputs.days }}
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
           OUTPUT: artifacts/agreed_markets_baseline_report.json
         run: |
           mkdir -p artifacts
