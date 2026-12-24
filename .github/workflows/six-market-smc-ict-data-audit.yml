@@ -45,6 +45,7 @@ jobs:
       - name: Replay strategy families on archived historical candles
         run: node six_market_smc_ict_replay_runner.js
       - name: Archive audit and strategy reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: six-market-smc-ict-data-audit-${{ github.run_id }}
