@@ -113,7 +113,7 @@ function stats(rows){
  return {signals:rows.length,resolved:r.length,wins:w,losses:l,winRatePct:r.length?+(100*w/r.length).toFixed(2):null,expectancyR:r.length?+((w*2-l)/r.length).toFixed(3):null,ambiguous:o.filter(x=>x==="AMBIGUOUS").length,timeouts:o.filter(x=>x==="TIMEOUT").length};
 }
 async function main(){
- const requestedDays=Number(process.env.BACKTEST_DAYS||730),days=Number.isFinite(requestedDays)?Math.max(365,Math.min(1460,requestedDays)):730,end=Math.floor(Date.now()/TF)*TF,start=end-days*86400,client=await connect(),clock={last:0};
+ const requestedDays=Number(process.env.BACKTEST_DAYS||730),days=Number.isFinite(requestedDays)?Math.max(365,Math.min(1460,requestedDays)):730,end=Math.floor(Date.now()/1000/TF)*TF,start=end-days*86400,client=await connect(),clock={last:0};
  const report={generatedAt:new Date().toISOString(),mode:"historical_only_jd75_jd100_buy_strategy_comparison",requestedDays:days,ruleSet:{entry:"completed H1 candle; enter next H1 open",stop:"1.5 ATR",target:"2R",holdingLimitH1:48,cooldownH1:12,splits:"calendar-time 50% train / 25% validation / 25% final holdout",sameCandleConflict:"ambiguous, excluded",forwardTesting:false,telegram:false,execution:false,productionMutation:false},markets:{}};
  try{
   const a=await client.ask({active_symbols:"full"});if(a.error)throw new Error(a.error.message);
