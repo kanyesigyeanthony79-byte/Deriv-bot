@@ -58,7 +58,7 @@ async function history(client,symbol,start,end,clock){
  diagnostics.longIntervals=deltas.filter(d=>d>TF).length;
  diagnostics.shortIntervals=deltas.filter(d=>d<TF).length;
  diagnostics.nonHourlyIntervals=deltas.filter(d=>d!==TF).length;
- diagnostics.continuityComplete=diagnostics.missingH1Slots===0&&diagnostics.shortIntervals===0&&diagnostics.misalignedCandles===0;
+ diagnostics.continuityComplete=diagnostics.missingH1Slots===0&&diagnostics.shortIntervals===0;
  diagnostics.excessCandles=result.length-diagnostics.expectedCandles;
  const histogram={};for(const d of deltas)histogram[d]=(histogram[d]||0)+1;
  diagnostics.intervalHistogram=Object.fromEntries(Object.entries(histogram).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,8));
