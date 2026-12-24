@@ -15,7 +15,7 @@ const targets = [
   { id: "JD50", name: "Jump 50 Index", match: s => s === "JD50" || norm(s) === "jump50index" }
 ];
 function norm(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
-function candleDiagnostics(rows, start, end) {
+function persistReport(report, output) {\n  fs.mkdirSync(path.dirname(output), { recursive: true });\n  fs.writeFileSync(output, JSON.stringify(report, null, 2) + "\\n");\n}\nfunction withTimeout(promise, ms, label) {\n  let timer;\n  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms); })])\n    .finally(() => clearTimeout(timer));\n}\nfunction candleDiagnostics(rows, start, end) {
   const sorted = [...rows].sort((a,b) => a.epoch-b.epoch);
   const seen = new Set();
   let invalid = 0, duplicates = 0, gaps = 0, largestGap = 0;
@@ -51,7 +51,7 @@ async function main() {
       }
       const m=unique[0],symbol=m.underlying_symbol||m.symbol;
       console.log(JSON.stringify({event:"market_fetch_started",market:t.id,symbol,days}));
-      const candles=await fetchCandles(client,symbol,{startEpoch,endEpoch,onProgress:progress=>console.log(JSON.stringify({event:"market_fetch_progress",market:t.id,...progress}))});
+      let candles;\n      try {\n        candles=await withTimeout(fetchCandles(client,symbol,{startEpoch,endEpoch,onProgress:progress=>console.log(JSON.stringify({event:"market_fetch_progress",market:t.id,...progress}))}),180000,`${t.id} candle collection`);\n      } catch (error) {\n        report.markets[t.id]={status:"collection_failed",symbol,error:error.message};\n        report.lastCompletedMarket=Object.keys(report.markets).filter(k=>report.markets[k].status==="data_ready_for_strategy_tests"||report.markets[k].status==="coverage_or_quality_review").at(-1)||null;\n        report.collectionStopped=true;\n        report.stopReason=error.message;\n        persistReport(report,output);\n        console.error(JSON.stringify({event:"market_fetch_failed",market:t.id,error:error.message}));\n        timedOut=true;\n        client.close();\n        break;\n      }
       const coverage=summarizeCoverage(candles,startEpoch,endEpoch,900);
       const quality=candleDiagnostics(candles,startEpoch,endEpoch);
       const candleDir=path.join(path.dirname(process.env.OUTPUT||path.join(getDataDir(),"six_market_smc_ict_data_audit.json")),"candles");
@@ -65,7 +65,7 @@ async function main() {
   const output=process.env.OUTPUT||path.join(getDataDir(),"six_market_smc_ict_data_audit.json");
   fs.mkdirSync(path.dirname(output),{recursive:true});
   fs.writeFileSync(output,JSON.stringify(report,null,2)+"\n");
-  console.log(JSON.stringify({event:"six_market_m15_data_audit_complete",output,markets:Object.fromEntries(
+  console.log(JSON.stringify({event:report.collectionStopped?"six_market_m15_data_audit_partial":"six_market_m15_data_audit_complete",output,markets:Object.fromEntries(
     Object.entries(report.markets).map(([k,v])=>[k,{status:v.status,symbol:v.symbol||null,coveragePct:v.coverage?.coveragePct??null,actualSpanDays:v.quality?.actualSpanDays??null,missingM15Slots:v.quality?.missingM15Slots??null}]))},null,2));
 }
 main().catch(e=>{console.error(JSON.stringify({event:"six_market_m15_data_audit_failed",error:e.message}));process.exitCode=1;});
