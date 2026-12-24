@@ -86,7 +86,7 @@ function main(){
     const cfg={filter,stopAtr,targetR,horizon},m=evaluateConfig(c,all,feat,cfg);
     grid.push({config:cfg,...m});
    }
-   const eligible=grid.filter(x=>x.validation.trades>=15&&x.validation.expectancyR>0);
+   const eligible=grid.filter(x=>x.validation.trades>=15&&x.validation.profitableTradeRatePct>=50&&x.validation.expectancyR>0);
    eligible.sort((a,b)=>b.validation.expectancyR-a.validation.expectancyR||b.validation.profitableTradeRatePct-a.validation.profitableTradeRatePct);
    const selected=eligible[0]||grid.filter(x=>x.validation.trades>=10).sort((a,b)=>(b.validation.expectancyR??-Infinity)-(a.validation.expectancyR??-Infinity))[0]||null;
    const baseline=grid.find(x=>x.config.filter==="none"&&x.config.stopAtr===1.5&&x.config.targetR===2&&x.config.horizon===96);
@@ -94,7 +94,7 @@ function main(){
     baseline:baseline?{config:baseline.config,train:baseline.train,validation:baseline.validation,holdout:baseline.holdout}:null,
     configurationsTested:grid.length,eligibleValidationConfigurations:eligible.length,
     selected:selected?{config:selected.config,train:selected.train,validation:selected.validation,holdout:selected.holdout,
-      selectionBasis:"validation only; holdout not used for ranking"}:null,
+      validationGatePass:eligible.includes(selected),selectionBasis:"validation only; holdout not used for ranking"}:null,
     topValidation:grid.filter(x=>x.validation.trades>=15).sort((a,b)=>(b.validation.expectancyR??-Infinity)-(a.validation.expectancyR??-Infinity)).slice(0,5)
      .map(x=>({config:x.config,validation:x.validation}))};
   }catch(e){report.markets[id]={status:"research_error",error:e.message};}
