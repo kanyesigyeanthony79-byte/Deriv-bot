@@ -42,3 +42,15 @@ jobs:
           path: artifacts/jd75_jd100_market_structure_report.json
           if-no-files-found: error
           retention-days: 90
+      - name: Probe explicit historical date windows
+        env:
+          OUTPUT: artifacts/jd75_jd100_history_boundary_probe.json
+        run: |
+          node jd75_jd100_history_boundary_probe.js
+      - name: Archive history boundary diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: jd75-jd100-history-boundary-probe-${{ github.run_id }}
+          path: artifacts/jd75_jd100_history_boundary_probe.json
+          if-no-files-found: error
+          retention-days: 90
