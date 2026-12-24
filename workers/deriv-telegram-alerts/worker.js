@@ -388,6 +388,12 @@ export default {
         d.marketMode === "LIVE_MARKET" && d.executionMode === "DEMO_MANUAL" &&
         d.timeframe === "M5" && d.entryTimeframe === "M5" &&
         d.forwardTest === true && d.brokerExecutionAllowed === false;
+      const jd75Outcome = d.source === "RESEARCH_SHADOW" && d.event === "outcome" &&
+        d.strategyId === "JD75_M15_COUNTERTREND_EXPANSION_V1" && d.marketId === "JD75" &&
+        d.timeframe === "M15" && d.paper === true && d.live === false &&
+        d.status === "SHADOW" && d.marketMode === "LIVE_MARKET" &&
+        d.executionMode === "DEMO_MANUAL" && d.forwardTest === true &&
+        d.brokerExecutionAllowed === false;
       if (!liveAlertPilot && !shadowAlert && !step300ForwardAlert && !r75CountertrendAlert && !jd75Outcome) {
         return reply({ error: "Research route accepts approved shadow alerts, Step Index 300 forward-test events, or RB100/BOOM100 live-alert pilot events" }, 403);
       }
@@ -404,12 +410,6 @@ export default {
         return reply({ error: "Invalid signalId" }, 400);
       }
       if (!["BUY", "SELL"].includes(String(d.direction || ""))) return reply({ error: "Invalid direction" }, 400);
-      const jd75Outcome = d.source === "RESEARCH_SHADOW" && d.event === "outcome" &&
-        d.strategyId === "JD75_M15_COUNTERTREND_EXPANSION_V1" && d.marketId === "JD75" &&
-        d.timeframe === "M15" && d.paper === true && d.live === false &&
-        d.status === "SHADOW" && d.marketMode === "LIVE_MARKET" &&
-        d.executionMode === "DEMO_MANUAL" && d.forwardTest === true &&
-        d.brokerExecutionAllowed === false;
       if (jd75Outcome) {
         const validOutcomes = new Set(["TP1_HIT","SL_HIT","EXPIRED","AMBIGUOUS"]);
         if (!validOutcomes.has(String(d.outcome))) return reply({ error: "Invalid JD75 outcome" }, 400);
