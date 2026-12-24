@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){const m=new Map();for(const x of rows||[]){const c={epoch:+x.epoch,open:+x.open,high:+x.high,low:+x.low,close:+x.close};if(Object.values(c).every(Number.isFinite)&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close))m.set(c.epoch,c);}return [...m.values()].sort((a,b)=>a.epoch-b.epoch);}
 async function history(client,symbol,start,end,clock){
  const all=[];
- const diagnostics={requests:0,emptyResponses:0,oldestReturnedEpoch:null,firstEmptyCursor:null,outOfRangeCandles:0,stopReason:"requested_start_not_reached",pageSize:PAGE};
+ const diagnostics={requests:0,emptyResponses:0,oldestReturnedEpoch:null,firstEmptyCursor:null,outOfRangeCandles:0,misalignedCandles:0,stopReason:"requested_start_not_reached",pageSize:PAGE};
  let cursor=end;
  while(cursor>start){
   const wait=GAP-(Date.now()-clock.last);if(wait>0)await sleep(wait);
@@ -31,12 +31,14 @@ async function history(client,symbol,start,end,clock){
    await sleep(12000*(n+1));
   }
   const raw=clean(reply.candles);
-  const batch=raw.filter(c=>c.epoch>=start&&c.epoch<=cursor&&c.epoch+TF<=end);
-  diagnostics.outOfRangeCandles+=raw.length-batch.length;
+  const inRange=raw.filter(c=>c.epoch>=start&&c.epoch<=cursor&&c.epoch+TF<=end);
+  diagnostics.outOfRangeCandles+=raw.length-inRange.length;
+  diagnostics.misalignedCandles+=inRange.filter(c=>c.epoch%TF!==0).length;
+  const batch=inRange.filter(c=>c.epoch%TF===0);
   if(!batch.length){
    diagnostics.emptyResponses++;
    diagnostics.firstEmptyCursor=cursor;
-   diagnostics.stopReason="no_in_range_candles_before_requested_start";
+   diagnostics.stopReason="no_aligned_in_range_candles_before_requested_start";
    break;
   }
   all.push(...batch);
@@ -45,7 +47,7 @@ async function history(client,symbol,start,end,clock){
   if(first<=start){diagnostics.stopReason="requested_start_reached";break;}
   cursor=first-1;
  }
- const result=clean(all).filter(c=>c.epoch>=start&&c.epoch+TF<=end);
+ const result=clean(all).filter(c=>c.epoch>=start&&c.epoch%TF===0&&c.epoch+TF<=end);
  const deltas=[];
  for(let i=1;i<result.length;i++)deltas.push(result[i].epoch-result[i-1].epoch);
  diagnostics.returnedCandles=result.length;
@@ -56,7 +58,7 @@ async function history(client,symbol,start,end,clock){
  diagnostics.longIntervals=deltas.filter(d=>d>TF).length;
  diagnostics.shortIntervals=deltas.filter(d=>d<TF).length;
  diagnostics.nonHourlyIntervals=deltas.filter(d=>d!==TF).length;
- diagnostics.continuityComplete=diagnostics.missingH1Slots===0&&diagnostics.shortIntervals===0;
+ diagnostics.continuityComplete=diagnostics.missingH1Slots===0&&diagnostics.shortIntervals===0&&diagnostics.misalignedCandles===0;
  diagnostics.excessCandles=result.length-diagnostics.expectedCandles;
  const histogram={};for(const d of deltas)histogram[d]=(histogram[d]||0)+1;
  diagnostics.intervalHistogram=Object.fromEntries(Object.entries(histogram).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,8));
