@@ -17,12 +17,14 @@ const targets = [
 function norm(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 function persistReport(report, output) {
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  fs.writeFileSync(output, JSON.stringify(report, null, 2) + "\\n");
-}\nfunction withTimeout(promise, ms, label) {
+  fs.writeFileSync(output, JSON.stringify(report, null, 2) + "\n");
+}
+function withTimeout(promise, ms, label) {
   let timer;
   return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms); })])
     .finally(() => clearTimeout(timer));
-}\nfunction candleDiagnostics(rows, start, end) {
+}
+function candleDiagnostics(rows, start, end) {
   const sorted = [...rows].sort((a,b) => a.epoch-b.epoch);
   const seen = new Set();
   let invalid = 0, duplicates = 0, gaps = 0, largestGap = 0;
