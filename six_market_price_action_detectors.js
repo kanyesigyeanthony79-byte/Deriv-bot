@@ -54,8 +54,8 @@ function buildSignals(c) {
     const upStruct=h2.length===2&&l2.length===2&&h2[1].level>h2[0].level&&l2[1].level>l2[0].level;
     const dnStruct=h2.length===2&&l2.length===2&&h2[1].level<h2[0].level&&l2[1].level<l2[0].level;
     // Market structure: BOS continuation and first opposing structure break (CHoCH/MSS proxy).
-    if(bosUp)add("bos_retest_break", "BUY",i,{level:hi.level});
-    if(bosDn)add("bos_retest_break","SELL",i,{level:lo.level});
+    if(bosUp)add("bos_close_break", "BUY",i,{level:hi.level});
+    if(bosDn)add("bos_close_break","SELL",i,{level:lo.level});
     if(sweepLo&&displacement&&bull)add("choch_mss_displacement","BUY",i,{level:lo.level});
     if(sweepHi&&displacement&&bear)add("choch_mss_displacement","SELL",i,{level:hi.level});
     if(upStruct&&x.low<=e20[i]&&x.close>e20[i]&&bull)add("swing_hh_hl_pullback","BUY",i);
@@ -67,8 +67,8 @@ function buildSignals(c) {
     if(equalHighs&&x.high>Math.max(...h2.map(z=>z.level))&&bear)add("equal_highs_liquidity_sweep","SELL",i);
     if(bullFvg&&displacement&&bull)add("bullish_fvg_displacement","BUY",i);
     if(bearFvg&&displacement&&bear)add("bearish_fvg_displacement","SELL",i);
-    if(bullFvg&&x.low<=c[i-2].high&&x.close>c[i-2].high&&bull)add("fvg_first_retrace_proxy","BUY",i);
-    if(bearFvg&&x.high>=c[i-2].low&&x.close<c[i-2].low&&bear)add("fvg_first_retrace_proxy","SELL",i);
+    if(bullFvg)add("bullish_fvg_formed","BUY",i);
+    if(bearFvg)add("bearish_fvg_formed","SELL",i);
     // Last opposing candle before displacement + BOS: mechanical order-block proxy.
     if(bosUp&&bull){let j=i-1;while(j>i-5&&c[j].close>=c[j].open)j--;if(c[j].close<c[j].open)add("bullish_order_block_bos_proxy","BUY",i,{zoneLow:c[j].low,zoneHigh:c[j].high});}
     if(bosDn&&bear){let j=i-1;while(j>i-5&&c[j].close<=c[j].open)j--;if(c[j].close>c[j].open)add("bearish_order_block_bos_proxy","SELL",i,{zoneLow:c[j].low,zoneHigh:c[j].high});}
@@ -82,8 +82,8 @@ function buildSignals(c) {
     if(hi&&upper/rng>=0.55&&bear&&x.close<hi.level)add("pinbar_resistance_rejection","SELL",i,{level:hi.level});
     if(bull&&p.close<p.open&&x.close>p.open&&x.open<p.close&&lo&&x.low<=lo.level+0.15*a)add("bullish_engulfing_at_support","BUY",i);
     if(bear&&p.close>p.open&&x.close<p.open&&x.open>p.close&&hi&&x.high>=hi.level-0.15*a)add("bearish_engulfing_at_resistance","SELL",i);
-    if(x.high<c[i-1].high&&x.low>c[i-1].low&&c[i+1].close>x.high)add("inside_bar_breakout","BUY",i);
-    if(x.high<c[i-1].high&&x.low>c[i-1].low&&c[i+1].close<x.low)add("inside_bar_breakout","SELL",i);
+    if(p.high<c[i-2].high&&p.low>c[i-2].low&&x.close>p.high&&bull)add("inside_bar_breakout","BUY",i);
+    if(p.high<c[i-2].high&&p.low>c[i-2].low&&x.close<p.low&&bear)add("inside_bar_breakout","SELL",i);
     if(upStruct&&e20[i]>e50[i]&&x.low<=e20[i]&&bull)add("two_leg_pullback_trend_proxy","BUY",i);
     if(dnStruct&&e20[i]<e50[i]&&x.high>=e20[i]&&bear)add("two_leg_pullback_trend_proxy","SELL",i);
     if(x.close>rangeHi&&bull)add("rolling_range_breakout","BUY",i,{level:rangeHi});
