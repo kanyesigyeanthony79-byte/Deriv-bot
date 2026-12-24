@@ -27,31 +27,43 @@ function stats(rows){
 }
 function replay(candles,{marketId="unknown",trainPct=.6,validationPct=.2}={}){
  validate(candles);
- const signals=buildSignals(candles), families=[...new Set(signals.map(s=>s.family))], results=[];
- const cut1=Math.floor(candles.length*trainPct),cut2=Math.floor(candles.length*(trainPct+validationPct));
- for(const family of families)for(const side of ["BUY","SELL"]){
-  const candidates=signals.filter(s=>s.family===family&&s.side===side).sort((a,b)=>a.index-b.index);
-  const rowsBySplit={train:[],validation:[],holdout:[]};
-  const splitFor=i=>i<cut1?"train":i<cut2?"validation":"holdout";
-  const bounds={train:cut1,validation:cut2,holdout:candles.length};
-  const busy={train:-1,validation:-1,holdout:-1};
-  for(const s of candidates){
-   const entryIndex=s.index+1,split=splitFor(s.index);
-   if(entryIndex<=busy[split]||entryIndex>=bounds[split])continue;
-   const resolved=resolve(s,candles,bounds[split]);
-   const exitIndex=candles.findIndex((x,k)=>k>=entryIndex&&x.epoch===resolved.exitEpoch);
-   busy[split]=Math.max(entryIndex,exitIndex);
-   rowsBySplit[split].push({marketId,family,side,signalEpoch:s.epoch,entryEpoch:candles[entryIndex].epoch,...resolved,netR:resolved.grossR-COST_R});
-  }
-  const train=rowsBySplit.train,validation=rowsBySplit.validation,holdout=rowsBySplit.holdout;
-  results.push({marketId,family,side,train:stats(train),validation:stats(validation),holdout:stats(holdout),
-    qualification:{trainMin50:train.length>=50,validationMin50:validation.length>=50,holdoutMin50:holdout.length>=50,
-      validationPass:validation.length>=50&&stats(validation).winRatePct>=50&&stats(validation).expectancyR>0,
-      holdoutPass:holdout.length>=50&&stats(holdout).winRatePct>=50&&stats(holdout).expectancyR>0}});
+ const segments=[];let seg=[],offset=0;
+ for(let i=0;i<candles.length;i++){
+  if(seg.length&&candles[i].epoch!==seg.at(-1).epoch+900){segments.push({candles:seg,offset});offset=i;seg=[];}
+  seg.push(candles[i]);
  }
+ if(seg.length)segments.push({candles:seg,offset});
+ const cut1=Math.floor(candles.length*trainPct),cut2=Math.floor(candles.length*(trainPct+validationPct));
+ const grouped=new Map();
+ for(const part of segments){
+  if(part.candles.length<80)continue;
+  const local=part.candles,signals=buildSignals(local);
+  const localCut1=Math.max(0,Math.min(local.length,cut1-part.offset));
+  const localCut2=Math.max(localCut1,Math.min(local.length,cut2-part.offset));
+  for(const family of new Set(signals.map(s=>s.family)))for(const side of ["BUY","SELL"]){
+   const key=family+"|"+side;
+   if(!grouped.has(key))grouped.set(key,{family,side,train:[],validation:[],holdout:[]});
+   const bucket=grouped.get(key),candidates=signals.filter(s=>s.family===family&&s.side===side).sort((a,b)=>a.index-b.index);
+   const busy={train:-1,validation:-1,holdout:-1};
+   for(const s of candidates){
+    const split=s.index<localCut1?"train":s.index<localCut2?"validation":"holdout";
+    const entryIndex=s.index+1,boundary=split==="train"?localCut1:split==="validation"?localCut2:local.length;
+    if(entryIndex<=busy[split]||entryIndex>=boundary)continue;
+    const resolved=resolve(s,local,boundary);
+    const exitIndex=local.findIndex((x,k)=>k>=entryIndex&&x.epoch===resolved.exitEpoch);
+    busy[split]=Math.max(entryIndex,exitIndex);
+    bucket[split].push({marketId,family,side,signalEpoch:s.epoch,entryEpoch:local[entryIndex].epoch,...resolved,netR:resolved.grossR-COST_R});
+   }
+  }
+ }
+ const results=[...grouped.values()].map(g=>({marketId,family:g.family,side:g.side,
+  train:stats(g.train),validation:stats(g.validation),holdout:stats(g.holdout),
+  qualification:{trainMin50:g.train.length>=50,validationMin50:g.validation.length>=50,holdoutMin50:g.holdout.length>=50,
+   validationPass:g.validation.length>=50&&stats(g.validation).winRatePct>=50&&stats(g.validation).expectancyR>0,
+   holdoutPass:g.holdout.length>=50&&stats(g.holdout).winRatePct>=50&&stats(g.holdout).expectancyR>0}}));
  return {marketId,timeframe:"M15",historicalOnly:true,forwardTesting:false,telegram:false,productionMutation:false,
   assumptions:{entry:"next candle open",stopLoss:"1.5 ATR",target:"2R",horizonCandles:HORIZON,costPerTradeR:COST_R,
-   ambiguousBars:"conservative stop-first",timeout:"mark-to-market at horizon close",splits:"chronological 60/20/20"},
-  candleCount:candles.length,signalCount:signals.length,results};
+   ambiguousBars:"conservative stop-first",timeout:"mark-to-market at horizon close",splits:"chronological 60/20/20; trades cannot cross split or data-gap boundaries"},
+  candleCount:candles.length,continuousSegments:segments.length,signalCount:results.reduce((n,r)=>n+r.train.trades+r.validation.trades+r.holdout.trades,0),results};
 }
 module.exports={replay,stats,resolve};
