@@ -1,0 +1,58 @@
+"use strict";
+// Regime-aware expanding walk-forward study. Historical H1 candles only.
+const {connect,history,makeSignals,indicators,outcomeVariant,getDataDir}=require("./jd75_jd100_sell_strategy_study");
+const fs=require("node:fs"),path=require("node:path");
+const TF=3600, COST_R=0.05;
+const MARKETS=[["JD75","jump75index",["failed_breakout_reclaim","breakout_retest"]],["JD100","jump100index",["ema_pullback","breakout_confirmation"]]];
+function percentileRank(values,x){const a=values.filter(Number.isFinite).sort((p,q)=>p-q);if(!a.length)return null;let n=0;for(const v of a)if(v<=x)n++;return n/a.length;}
+function regimeAt(c,z,index){
+ const i=index-1,atr=z.atr[i];if(i<205||!Number.isFinite(atr)||!Number.isFinite(z.e100[i]))return {valid:false};
+ const bear= z.e20[i]<z.e50[i]&&z.e50[i]<z.e100[i]&&z.e20[i]<z.e20[i-5]&&z.e50[i]<z.e50[i-5];
+ const separation=Math.abs(z.e20[i]-z.e50[i])/atr;
+ const range=separation<0.25;
+ const rank=percentileRank(z.atr.slice(i-199,i+1),atr);
+ const volatility=rank===null?"unknown":rank<.33?"low":rank>.67?"high":"mid";
+ return {valid:true,bearTrend:bear,range,volatility,atrPercentile:+rank.toFixed(3)};
+}
+function summarize(rows){
+ let wins=0,losses=0,ambiguous=0,timeouts=0,folds={};
+ for(const r of rows){const o=outcomeVariant(r.signal,1.5,2);if(o==="WIN")wins++;else if(o==="LOSS")losses++;else if(o==="AMBIGUOUS")ambiguous++;else timeouts++;folds[r.fold]=(folds[r.fold]||0)+1;}
+ const resolved=wins+losses,wr=resolved?100*wins/resolved:null,exp=resolved?(wins*2-losses)/resolved:null;
+ return {signals:rows.length,resolved,wins,losses,winRatePct:wr===null?null:+wr.toFixed(2),expectancyR:exp===null?null:+exp.toFixed(3),expectancyAfterCostR:exp===null?null:+(exp-COST_R).toFixed(3),ambiguous,timeouts,signalsByFold:folds,qualification:resolved<50?"INCONCLUSIVE_LT_50_RESOLVED":wr>=50&&exp-COST_R>0?"CANDIDATE_REQUIRES_REPLICATION":"NOT_QUALIFIED"};
+}
+async function main(){
+ const requested=Number(process.env.BACKTEST_DAYS||730),days=Math.max(365,Math.min(1460,Number.isFinite(requested)?requested:730));
+ const end=Math.floor(Date.now()/1000/TF)*TF,start=end-days*86400,client=await connect(),clock={last:0};
+ const report={generatedAt:new Date().toISOString(),mode:"historical_regime_expanding_walk_forward",requestedDays:days,method:{timeframe:"H1 completed candles",entry:"next H1 open",stop:"1.5 ATR",target:"2R",holdingLimitH1:48,cooldownH1:12,folds:"first 40% warm-up; four consecutive 15% out-of-sample blocks",regimes:"bear trend = EMA20 < EMA50 < EMA100 and EMA20/EMA50 falling over five bars; range = EMA20/EMA50 separation < 0.25 ATR; volatility = trailing 200-bar ATR percentile thirds",costAllowanceR:COST_R,selection:"No parameter fitting or threshold optimization; all reported folds are out-of-sample after warm-up",forwardTesting:false,telegram:false,execution:false,productionMutation:false},markets:{}};
+ try{
+  const activeReply=await client.ask({active_symbols:"full"});if(activeReply.error)throw new Error(activeReply.error.message);
+  const active=activeReply.active_symbols||[];
+  for(const [market,needle,families] of MARKETS){
+   const found=active.find(s=>String(s.underlying_symbol_name||s.display_name||"").toLowerCase().replace(/[^a-z0-9]/g,"")===needle);
+   if(!found){report.markets[market]={status:"symbol_not_found"};continue;}
+   const symbol=found.underlying_symbol||found.symbol,c=await history(client,symbol,start,end,clock);
+   const span=c.length>1?c.at(-1).epoch-c[0].epoch:0,bounds=[0.40,0.55,0.70,0.85,1.000001].map(p=>c[0]?.epoch+span*p);
+   const z=indicators(c),signals=makeSignals(c,market).filter(s=>families.includes(s.family));
+   const buckets={raw:[],bearTrend:[],bearTrendMidHighVol:[],bearTrendLowVol:[],range:[]},byFamily={};
+   for(const family of families)byFamily[family]={raw:[],bearTrend:[],bearTrendMidHighVol:[],bearTrendLowVol:[],range:[]};
+   for(const signal of signals){
+    const fold=bounds.findIndex((b,i)=>i>0&&signal.epoch>=bounds[i-1]&&signal.epoch<bounds[i]);
+    if(fold<1)continue;
+    const rg=regimeAt(c,z,signal.index);if(!rg.valid)continue;
+    const row={signal,fold:"fold_"+fold};
+    buckets.raw.push(row);byFamily[signal.family].raw.push(row);
+    if(rg.bearTrend){buckets.bearTrend.push(row);byFamily[signal.family].bearTrend.push(row);
+     if(rg.volatility==="low"){buckets.bearTrendLowVol.push(row);byFamily[signal.family].bearTrendLowVol.push(row);}
+     else {buckets.bearTrendMidHighVol.push(row);byFamily[signal.family].bearTrendMidHighVol.push(row);}
+    }
+    if(rg.range){buckets.range.push(row);byFamily[signal.family].range.push(row);}
+   }
+   const results={};for(const [k,v] of Object.entries(buckets))results[k]=summarize(v);
+   const familyResults={};for(const [f,groups] of Object.entries(byFamily)){familyResults[f]={};for(const [k,v] of Object.entries(groups))familyResults[f][k]=summarize(v);}
+   const spanDays=span/86400,coveragePct=days?100*span/(days*86400):0,diag=c.historyDiagnostics||{};
+   report.markets[market]={status:c.length?"completed":"data_unavailable",displayName:found.underlying_symbol_name||found.display_name,symbol,candles:c.length,coverage:{firstEpoch:c[0]?.epoch??null,lastEpoch:c.at(-1)?.epoch??null,actualDays:+spanDays.toFixed(1),requestedDays:days,coveragePct:+coveragePct.toFixed(1),continuityComplete:!!diag.continuityComplete,missingH1Slots:diag.missingH1Slots??null,coverageComplete:coveragePct>=95&&!!diag.continuityComplete},candidateFamilies:families,aggregateOutOfSample:results,byFamily:familyResults,foldBoundariesEpoch:bounds.slice(1).map(x=>Math.floor(x)),signalCountBeforeWarmup:signals.length};
+  }
+ }finally{client.close();}
+ const output=process.env.OUTPUT||path.join(getDataDir(),"jd75_jd100_sell_regime_walkforward.json");fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"regime_walkforward_complete",output,markets:report.markets}));
+}
+if(require.main===module)main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
