@@ -27,8 +27,9 @@ function structure(c){
   const fvg=i>=2&&x.low>c[i-2].high;
   const emit=(name,stopLevel)=>{if(x.epoch-cooldown[name]>=12*TF){const entry=c[i+1].open,stop=Math.min(stopLevel,x.low)-0.1*a,risk=entry-stop;if(risk>0&&risk<=3*a){signals[name].push({family:name,epoch:x.epoch,entry,stopDistance:risk,atr:a,index:i+1,candles:c});cooldown[name]=x.epoch;}}};
   if(swept)emit("liquidity_sweep_reclaim",lastLow.price);
+  const priorTrend=trend;
   if(bos){brokenLevel=lastHigh.price;bosAt=i;trend="bullish";}
-  if(bos&&trend!=="bullish"&&displacement)emit("choch_displacement",lastLow.price);
+  if(bos&&priorTrend!=="bullish"&&displacement)emit("choch_displacement",lastLow.price);
   // Retest of a confirmed bullish BOS level within 0.25 ATR, within 12 bars.
   if(brokenLevel!==null&&i>bosAt&&i-bosAt<=12&&x.low<=brokenLevel+0.25*a&&x.close>brokenLevel&&bullish)emit("bullish_bos_retest",Math.min(lastLow.price,x.low));
   if(swept&&bos&&fvg&&displacement)emit("sweep_bos_fvg_confluence",lastLow.price);
