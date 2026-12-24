@@ -32,7 +32,7 @@ async function deliverOutcome(t){
   else{t.telegramOutcomeDelivery="failed";t.telegramOutcomeError=String(result.error||"worker_rejected").slice(0,160);}
  }catch(error){t.telegramOutcomeDelivery="failed";t.telegramOutcomeError=String(error.message||"delivery_error").slice(0,160);}
 }
-async function retryPendingOutcomeDeliveries(rows){for(const t of rows){if(["TP1","SL","TIMEOUT","AMBIGUOUS_SL"].includes(t.status)&&t.telegramOutcomeDelivery!=="sent")await deliverOutcome(t);}}
+async function retryPendingOutcomeDeliveries(rows){for(const t of rows){if(["TP1","SL","TIMEOUT","AMBIGUOUS_SL"].includes(t.status)&&["failed","pending"].includes(t.telegramOutcomeDelivery))await deliverOutcome(t);}}
 async function enterAndDeliver(t,b,nowEpoch){
  const ext=Math.abs(b.open-t.ema20AtConfirmation)/t.atr;
  t.extensionAtr=+ext.toFixed(4);
