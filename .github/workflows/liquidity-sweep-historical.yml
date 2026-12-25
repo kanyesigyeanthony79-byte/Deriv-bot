@@ -6,7 +6,6 @@ on:
       - research/five-pair-historical-only
     paths:
       - "liquidity_sweep_historical_comparison.js"
-      - ".github/workflows/liquidity-sweep-historical.yml"
   workflow_dispatch:
     inputs:
       days:
@@ -19,14 +18,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: liquidity-sweep-historical-only
+  group: deriv-historical-api-research-five-pair-historical-only
   cancel-in-progress: false
 
 jobs:
   compare:
     name: Historical-only liquidity sweep versus EMA
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
