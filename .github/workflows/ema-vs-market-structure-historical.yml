@@ -1,0 +1,47 @@
+name: EMA vs Market Structure Historical Comparison
+
+on:
+  push:
+    branches:
+      - research/five-pair-historical-only
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical window (minimum 365 days)"
+        required: true
+        type: number
+        default: 365
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ema-market-structure-historical-only
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: Historical-only EMA versus M15 structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run historical comparison
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
+          OUTPUT: artifacts/ema_vs_market_structure_report.json
+        run: |
+          mkdir -p artifacts
+          node market_structure_historical_comparison.js
+      - name: Archive comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ema-vs-market-structure-${{ github.run_id }}
+          path: artifacts/ema_vs_market_structure_report.json
+          if-no-files-found: error
+          retention-days: 90
+
+# Research only: no Telegram, trading, forward testing, or production mutation.
