@@ -1,17 +1,18 @@
 "use strict";
 
-// Five-market historical-only D1/H4/H1 swing replay. Historical candles only; never forward test.
+// Six-market historical-only D1/H4/H1 swing replay. Historical candles only; never forward test.
 // Symbol IDs are resolved from Deriv active_symbols by exact display name.
 // No subscriptions, forward testing, Telegram, orders, or production writes.
 const fs=require("node:fs"),path=require("node:path");
 const {getDataDir}=require("./scanner_data_dir");
 const {connect}=require("./m15_expansion_backtest");
 const TARGETS=[
- ["JD75","Jump 75 Index"],
- ["JD100","Jump 100 Index"],
+ ["R_10","Volatility 10 Index"],
+ ["R_25","Volatility 25 Index"],
  ["R_50","Volatility 50 Index"],
- ["VOLSWITCH_HIGH","VolSwitch High Vol Index"],
- ["R_10","Volatility 10 Index"]
+ ["R_75","Volatility 75 Index"],
+ ["JD100","Jump 100 Index"],
+ ["JD50","Jump 50 Index"]
 ];
 const TF={D1:86400,H4:14400,H1:3600},PAGE=1000,GAP=5000,RETRIES=5;
 const WARMUP=55,HORIZON=96,COOLDOWN=4;
@@ -132,7 +133,7 @@ function coverage(rows,start,end,tf){
 async function main(){
  const days=Math.max(365,Number(process.env.BACKTEST_DAYS||365)),end=Math.floor(Date.now()/1000),start=end-days*86400;
  const client=await connect(),clock={last:0};
- const report={generatedAt:new Date().toISOString(),mode:"historical_only_five_market_d1_h4_h1_swing",
+ const report={generatedAt:new Date().toISOString(),mode:"historical_only_six_market_d1_h4_h1_swing",
   window:{startEpoch:start,endEpoch:end,days},rules:{D1:"EMA20/EMA50 trend and EMA50 five-candle slope",H4:"EMA20/50 pullback touch, EMA20 reclaim and prior-candle breakout",H1:"completed directional confirmation; entry next H1 open",holdingH1Candles:HORIZON,
   stopsATR:[1,1.5,2],targetsR:[2,2.5,3],split:"first 60% of signals for research; final 40% chronological holdout",
   regimeSlices:"three equal chronological calendar-time periods; each slice reports all fixed stop/target combinations",
