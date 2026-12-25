@@ -1,0 +1,43 @@
+name: Historical Data Availability Probe
+
+on:
+  push:
+    branches:
+      - research/five-pair-historical-only
+    paths:
+      - research/historical-data-availability-probe.js
+      - .github/workflows/historical-data-availability-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: historical-data-availability-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe historical candle availability
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run historical-only availability probe
+        env:
+          OUTPUT: artifacts/historical_data_availability_probe.json
+        run: |
+          mkdir -p artifacts
+          node research/historical-data-availability-probe.js
+      - name: Archive diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-data-availability-probe-${{ github.run_id }}
+          path: artifacts/historical_data_availability_probe.json
+          if-no-files-found: error
+          retention-days: 90
