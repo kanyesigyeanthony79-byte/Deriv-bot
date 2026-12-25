@@ -9,7 +9,7 @@ on:
         description: "Historical H1 window (365 to 1460 days)"
         required: true
         type: number
-        default: 730
+        default: 365
 permissions:
   contents: read
 concurrency:
@@ -26,7 +26,7 @@ jobs:
           node-version: 22
       - name: Run historical regime walk-forward study
         env:
-          BACKTEST_DAYS: ${{ inputs.days || 730 }}
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
           OUTPUT: artifacts/jd75_jd100_sell_regime_walkforward.json
         run: |
           mkdir -p artifacts
