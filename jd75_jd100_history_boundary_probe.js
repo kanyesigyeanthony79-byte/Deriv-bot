@@ -16,7 +16,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     mode: "historical_data_boundary_probe_only",
     timeframe: "H1",
-    requestMethod: "schema-conformant explicit start + string end + granularity; no count; no adjust_start_time",
+    requestMethod: "Compare explicit start/end with count=1000 against the same request with adjust_start_time=1 across five dated windows.",
     safety: {
       historicalOnly: true,
       strategyEvaluation: false,
@@ -46,55 +46,62 @@ async function main() {
       const symbol = symbolRow.underlying_symbol || symbolRow.symbol;
       const probes = [
         // Probe immediately around the oldest boundary found by the collector.
-        { id: "before_boundary", start: Date.UTC(2025, 11, 17) / 1000, end: Date.UTC(2025, 11, 24) / 1000 },
-        { id: "boundary_week", start: Date.UTC(2025, 11, 24) / 1000, end: Date.UTC(2025, 11, 31) / 1000 },
-        { id: "after_boundary", start: Date.UTC(2026, 0, 1) / 1000, end: Date.UTC(2026, 0, 8) / 1000 },
-        { id: "mid_2026_control", start: Date.UTC(2026, 5, 1) / 1000, end: Date.UTC(2026, 5, 8) / 1000 },
+        { id: "two_year_boundary_2024", start: Date.UTC(2024, 11, 24) / 1000, end: Date.UTC(2024, 11, 31) / 1000 },
+        { id: "mid_2025", start: Date.UTC(2025, 5, 1) / 1000, end: Date.UTC(2025, 5, 8) / 1000 },
+        { id: "late_2025", start: Date.UTC(2025, 11, 24) / 1000, end: Date.UTC(2025, 11, 31) / 1000 },
+        { id: "mid_2026", start: Date.UTC(2026, 5, 1) / 1000, end: Date.UTC(2026, 5, 8) / 1000 },
         { id: "recent_control", start: now - 7 * DAY, end: now }
       ];
       const results = [];
 
       for (const probe of probes) {
-        await sleep(5000);
-        const reply = await client.ask({
-          ticks_history: symbol,
-          start: probe.start,
-          end: String(probe.end),
-          granularity: TF,
-          style: "candles"
-        });
-        const candles = (reply.candles || []).map(c => ({
-          epoch: Number(c.epoch),
-          open: Number(c.open),
-          high: Number(c.high),
-          low: Number(c.low),
-          close: Number(c.close)
-        })).filter(c =>
-          Number.isFinite(c.epoch) &&
-          Number.isFinite(c.open) &&
-          Number.isFinite(c.high) &&
-          Number.isFinite(c.low) &&
-          Number.isFinite(c.close)
-        ).sort((a, b) => a.epoch - b.epoch);
-
-        results.push({
-          id: probe.id,
-          requestedStartEpoch: probe.start,
-          requestedEndEpoch: probe.end,
-          requestedStart: new Date(probe.start * 1000).toISOString(),
-          requestedEnd: new Date(probe.end * 1000).toISOString(),
-          error: reply.error ? {
-            code: reply.error.code || null,
-            message: reply.error.message || "Unknown Deriv error"
-          } : null,
-          returnedCandles: candles.length,
-          firstReturnedEpoch: candles[0]?.epoch ?? null,
-          lastReturnedEpoch: candles.at(-1)?.epoch ?? null,
-          firstReturnedAt: candles[0] ? new Date(candles[0].epoch * 1000).toISOString() : null,
-          lastReturnedAt: candles.at(-1) ? new Date(candles.at(-1).epoch * 1000).toISOString() : null,
-          echoRequest: reply.echo_req || null
-        });
-        await sleep(5000);
+        for (const mode of ["strict_window", "adjust_start_time"]) {
+          await sleep(5000);
+          const payload = {
+            ticks_history: symbol,
+            start: probe.start,
+            end: String(probe.end),
+            count: 1000,
+            granularity: TF,
+            style: "candles"
+          };
+          if (mode === "adjust_start_time") payload.adjust_start_time = 1;
+          const reply = await client.ask(payload);
+          const candles = (reply.candles || []).map(c => ({
+            epoch: Number(c.epoch),
+            open: Number(c.open),
+            high: Number(c.high),
+            low: Number(c.low),
+            close: Number(c.close)
+          })).filter(c =>
+            Number.isFinite(c.epoch) &&
+            Number.isFinite(c.open) &&
+            Number.isFinite(c.high) &&
+            Number.isFinite(c.low) &&
+            Number.isFinite(c.close)
+          ).sort((a, b) => a.epoch - b.epoch);
+          const inWindow = candles.filter(c => c.epoch >= probe.start && c.epoch < probe.end);
+          results.push({
+            id: probe.id,
+            mode,
+            requestedStartEpoch: probe.start,
+            requestedEndEpoch: probe.end,
+            requestedStart: new Date(probe.start * 1000).toISOString(),
+            requestedEnd: new Date(probe.end * 1000).toISOString(),
+            error: reply.error ? {
+              code: reply.error.code || null,
+              message: reply.error.message || "Unknown Deriv error"
+            } : null,
+            returnedCandles: candles.length,
+            inWindowCandles: inWindow.length,
+            outOfWindowCandles: candles.length - inWindow.length,
+            firstReturnedEpoch: candles[0]?.epoch ?? null,
+            lastReturnedEpoch: candles.at(-1)?.epoch ?? null,
+            firstReturnedAt: candles[0] ? new Date(candles[0].epoch * 1000).toISOString() : null,
+            lastReturnedAt: candles.at(-1) ? new Date(candles.at(-1).epoch * 1000).toISOString() : null,
+            echoRequest: reply.echo_req || null
+          });
+        }
       }
 
       report.markets[key] = {
