@@ -22,7 +22,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     mode: "historical_data_availability_probe_only",
     safety: { historicalRequestsOnly: true, subscriptions: false, telegram: false, execution: false, productionMutation: false },
-    method: "Five-candle point probes at 180 and 400 days before run time for each selected market and timeframe.",
+    method: "Five-candle point probes at 180 and 400 days before run time; responses are accepted only when candle epochs match the requested historical point. No adjust_start_time is used; requests are paced and rate-limit retries are bounded.",
     results: []
   };
   try {
@@ -43,17 +43,28 @@ async function main() {
       }
       for (const [granularity, timeframe] of TIMEFRAMES) {
         for (const [ageDays, windowLabel] of WINDOWS) {
-          const wait = 5000 - (Date.now() - lastRequestAt);
+          const wait = 10000 - (Date.now() - lastRequestAt);
           if (wait > 0) await sleep(wait);
           const requestedEnd = now - ageDays * 86400;
           const item = { marketId, marketName, symbol, timeframe, granularity, ageDays, windowLabel, requestedEnd };
           try {
-            lastRequestAt = Date.now();
-            const reply = await client.ask({
-              ticks_history: symbol, end: String(requestedEnd), count: 5,
-              adjust_start_time: 1, granularity, style: "candles"
-            });
-            if (reply.error) {
+            let reply;
+            for (let attempt = 0; attempt <= 3; attempt++) {
+              const gap = 10000 - (Date.now() - lastRequestAt);
+              if (gap > 0) await sleep(gap);
+              lastRequestAt = Date.now();
+              reply = await client.ask({
+                ticks_history: symbol, end: String(requestedEnd), count: 5,
+                granularity, style: "candles"
+              });
+              const message = reply.error?.message || "";
+              if (!reply.error || !/rate limit|ticks_history_expensive/i.test(message)) break;
+              if (attempt === 3) break;
+              const backoffMs = 30000 * (attempt + 1);
+              console.log(JSON.stringify({ event: "history_probe_rate_limit_retry", marketId, timeframe, windowLabel, attempt: attempt + 1, backoffMs }));
+              await sleep(backoffMs);
+            }
+            if (reply?.error) {
               item.status = "api_error";
               item.error = reply.error.message || String(reply.error.code || "unknown API error");
             } else {
@@ -61,12 +72,20 @@ async function main() {
                 epoch: Number(c.epoch), open: Number(c.open), high: Number(c.high),
                 low: Number(c.low), close: Number(c.close)
               })).filter(c => Object.values(c).every(Number.isFinite)).sort((a, b) => a.epoch - b.epoch);
-              item.status = candles.length ? "candles_returned" : "empty_response";
               item.candleCount = candles.length;
               item.firstEpoch = candles[0]?.epoch ?? null;
               item.lastEpoch = candles.at(-1)?.epoch ?? null;
               item.lastCandleLagSeconds = item.lastEpoch == null ? null : requestedEnd - item.lastEpoch;
               item.echoRequest = reply.echo_req || null;
+              if (!candles.length) {
+                item.status = "empty_response";
+              } else if (item.lastEpoch > requestedEnd) {
+                item.status = "wrong_period_future_response";
+              } else if (item.lastCandleLagSeconds > granularity * 3) {
+                item.status = "no_candles_near_requested_end";
+              } else {
+                item.status = "historical_point_confirmed";
+              }
             }
           } catch (error) {
             item.status = "request_failed";
