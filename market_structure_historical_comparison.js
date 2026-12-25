@@ -14,7 +14,7 @@ const TARGETS=[
  ["R_50","Volatility 50 Index"],["R_75","Volatility 75 Index"],
  ["JD100","Jump 100 Index"],["JD50","Jump 50 Index"]
 ];
-const TF={M15:900,H1:3600},PAGE=1000,GAP=5000,RETRIES=5;
+const TF={M15:900,H1:3600},PAGE=1000,GAP=12000,RETRIES=5;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){
  const map=new Map();
