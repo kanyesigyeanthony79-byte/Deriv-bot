@@ -22,7 +22,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     mode: "historical_data_availability_probe_only",
     safety: { historicalRequestsOnly: true, subscriptions: false, telegram: false, execution: false, productionMutation: false },
-    method: "Five-candle point probes at 180 and 400 days before run time; responses are accepted only when candle epochs match the requested historical point. No adjust_start_time is used; requests are paced and rate-limit retries are bounded.",
+    method: "Bounded historical interval probes at 180 and 400 days before run time, using explicit start and end epochs; responses are accepted only when candle epochs fall inside the requested interval. No adjust_start_time is used; requests are paced and rate-limit retries are bounded.",
     results: []
   };
   try {
@@ -46,7 +46,7 @@ async function main() {
           const wait = 10000 - (Date.now() - lastRequestAt);
           if (wait > 0) await sleep(wait);
           const requestedEnd = now - ageDays * 86400;
-          const item = { marketId, marketName, symbol, timeframe, granularity, ageDays, windowLabel, requestedEnd };
+          const requestedStart = requestedEnd - granularity * 10;\n          const item = { marketId, marketName, symbol, timeframe, granularity, ageDays, windowLabel, requestedStart, requestedEnd };
           try {
             let reply;
             for (let attempt = 0; attempt <= 3; attempt++) {
