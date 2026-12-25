@@ -65,11 +65,11 @@ function structureFilter(signals,m15){
  }
  return {selected,audit};
 }
-function evaluate(signals){
+function evaluate(signals,splitEpochs={}){
  const out={};
  for(const direction of ["BUY","SELL"]){
   const all=signals.filter(s=>s.direction===direction);
-  const split=all.length?all[Math.floor(all.length*.6)].epoch:0;
+  const split=splitEpochs[direction]??(all.length?all[Math.floor(all.length*.6)].epoch:0);
   const train=all.filter(s=>s.epoch<split),hold=all.filter(s=>s.epoch>=split);
   out[direction]={signals:all.length,trainingSignals:train.length,holdoutSignals:hold.length,splitEpoch:split,grid:[]};
   for(const stop of [1,1.5,2])for(const target of [2,2.5,3]){
@@ -86,7 +86,7 @@ async function main(){
  const report={generatedAt:new Date().toISOString(),mode:"historical_only_ema_vs_m15_structure_confirmation",
   window:{startEpoch:start,endEpoch:end,requestedDays:days},
   safeguards:{completedCandlesOnly:true,noLookahead:true,forwardTesting:false,telegram:false,execution:false,productionMutation:false},
-  method:{baseline:"Existing D1/H4/H1 EMA swing rules, unchanged",structure:"M15 confirmed 3-left/3-right pivots; HH+HL/LH+LL bias; keep only signals aligned with structure bias or direction-matched BOS/CHoCH",entryAndExit:"Identical baseline entry, ATR stop/target grid and H1 resolution for both variants",split:"Chronological 60/40 per market and direction; split fixed from baseline signal chronology"},
+  method:{baseline:"Existing D1/H4/H1 EMA swing rules, unchanged",structure:"M15 confirmed 3-left/3-right pivots; HH+HL/LH+LL bias; keep only signals aligned with structure bias or direction-matched BOS/CHoCH",entryAndExit:"Identical baseline entry, ATR stop/target grid and H1 resolution for both variants",split:"Chronological 60/40 per market and direction; identical baseline-derived split timestamp applied to both variants"},
   markets:{}};
  try{
   const active=await client.ask({active_symbols:"full"});
@@ -97,21 +97,20 @@ async function main(){
    const found=symbols.find(x=>norm(x.underlying_symbol_name||x.display_name)===norm(name));
    if(!found){report.markets[key]={status:"symbol_not_found"};continue;}
    const symbol=found.underlying_symbol||found.symbol;
-   const [d1,h4,h1,m15]=await Promise.all([
-    // Keep the shared API pacing conservative: execute requests sequentially below instead.
-    Promise.resolve(null),Promise.resolve(null),Promise.resolve(null),Promise.resolve(null)
-   ]);
-   const D1=await baselineHistory(client,symbol,86400,start,end,clock);
+    const D1=await baselineHistory(client,symbol,86400,start,end,clock);
    const H4=await baselineHistory(client,symbol,14400,start,end,clock);
    const H1=await baselineHistory(client,symbol,3600,start,end,clock);
    const M15=await history(client,symbol,TF.M15,start,end,clock);
    const signals=baseline.buildSignals(D1,H4,H1);
    const filtered=structureFilter(signals,M15);
+   const baselineEvaluation=evaluate(signals);
+   const fixedSplits=Object.fromEntries(["BUY","SELL"].map(dir=>[dir,baselineEvaluation[dir].splitEpoch]));
+   const structureEvaluation=evaluate(filtered.selected,fixedSplits);
    report.markets[key]={status:"complete",symbol,displayName:name,
     coverage:{D1:D1.length,H4:H4.length,H1:H1.length,M15:M15.length,
      m15FirstEpoch:M15[0]?.epoch??null,m15LastEpoch:M15.at(-1)?.epoch??null},
-    baseline:{signalCount:signals.length,byDirection:evaluate(signals)},
-    structureConfirmed:{signalCount:filtered.selected.length,audit:filtered.audit,byDirection:evaluate(filtered.selected)}};
+    baseline:{signalCount:signals.length,byDirection:baselineEvaluation},
+    structureConfirmed:{signalCount:filtered.selected.length,audit:filtered.audit,byDirection:structureEvaluation}};
    console.log(JSON.stringify({event:"structure_comparison_market_complete",market:key,baseline:signals.length,confirmed:filtered.selected.length}));
   }
  }finally{client.close();}
