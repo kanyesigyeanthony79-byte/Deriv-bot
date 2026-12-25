@@ -1,0 +1,48 @@
+name: Liquidity Sweep Historical Comparison
+
+on:
+  push:
+    branches:
+      - research/five-pair-historical-only
+    paths:
+      - "liquidity_sweep_historical_comparison.js"
+      - ".github/workflows/liquidity-sweep-historical.yml"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Historical window (minimum 365 days)"
+        required: true
+        type: number
+        default: 365
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liquidity-sweep-historical-only
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: Historical-only liquidity sweep versus EMA
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run historical comparison
+        env:
+          BACKTEST_DAYS: ${{ inputs.days || 365 }}
+          OUTPUT: artifacts/liquidity_sweep_historical_report.json
+        run: |
+          mkdir -p artifacts
+          node liquidity_sweep_historical_comparison.js
+      - name: Archive comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquidity-sweep-historical-${{ github.run_id }}
+          path: artifacts/liquidity_sweep_historical_report.json
+          if-no-files-found: error
+          retention-days: 90
