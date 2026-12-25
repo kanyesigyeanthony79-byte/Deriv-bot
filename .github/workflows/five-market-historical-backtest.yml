@@ -16,14 +16,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: five-market-historical-only
+  group: deriv-historical-api-research-five-pair-historical-only
   cancel-in-progress: false
 
 jobs:
   backtest:
     name: Historical-only five-market replay
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - name: Check out research branch
         uses: actions/checkout@v4
