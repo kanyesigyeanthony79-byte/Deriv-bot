@@ -46,7 +46,8 @@ async function main() {
           const wait = 10000 - (Date.now() - lastRequestAt);
           if (wait > 0) await sleep(wait);
           const requestedEnd = now - ageDays * 86400;
-          const requestedStart = requestedEnd - granularity * 10;\n          const item = { marketId, marketName, symbol, timeframe, granularity, ageDays, windowLabel, requestedStart, requestedEnd };
+          const requestedStart = requestedEnd - granularity * 10;
+          const item = { marketId, marketName, symbol, timeframe, granularity, ageDays, windowLabel, requestedStart, requestedEnd };
           try {
             let reply;
             for (let attempt = 0; attempt <= 3; attempt++) {
@@ -54,7 +55,7 @@ async function main() {
               if (gap > 0) await sleep(gap);
               lastRequestAt = Date.now();
               reply = await client.ask({
-                ticks_history: symbol, end: String(requestedEnd), count: 5,
+                ticks_history: symbol, start: requestedStart, end: String(requestedEnd),
                 granularity, style: "candles"
               });
               const message = reply.error?.message || "";
