@@ -14,7 +14,7 @@ const TARGETS=[
  ["JD100","Jump 100 Index"],
  ["JD50","Jump 50 Index"]
 ];
-const TF={D1:86400,H4:14400,H1:3600},PAGE=1000,GAP=5000,RETRIES=5;
+const TF={D1:86400,H4:14400,H1:3600},PAGE=1000,GAP=12000,RETRIES=5;
 const WARMUP=55,HORIZON=96,COOLDOWN=4;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){
