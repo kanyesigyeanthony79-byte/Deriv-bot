@@ -11,12 +11,12 @@ test("retired 1HZ10V and 1HZ75V are absent from the shared research collector", 
   assert.equal(ids.has("1HZ75V"), false);
 });
 
-test("New Markets dashboard no longer lists retired 1HZ10V", () => {
+test("main dashboard shows only commissioned JD75 while other markets remain separate", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const section = html.slice(html.indexOf('id="new-markets-system"'));
-  assert.doesNotMatch(section, /\["1HZ10V","Volatility 10 \(1s\) Index"\]/);
-  assert.match(section, /\["1HZ75V","Volatility 75 \(1s\) Index"\]/);
-  assert.match(section, /\["MARKETS IN THIS TAB",String\(ids\.length\)\]/);
+  assert.match(html, /Jump 75 Index · JD75/);
+  assert.match(html, /JD75 · ACTIVE MANUAL SIGNALS/);
+  assert.match(html, /latest-report\.json/);
+  assert.doesNotMatch(html, /new-markets-system|1HZ10V|1HZ75V|Volatility 10|Volatility 75 \(1s\)/);
 });
 
 test("100-signal collection includes the current 13 eligible markets", () => {
