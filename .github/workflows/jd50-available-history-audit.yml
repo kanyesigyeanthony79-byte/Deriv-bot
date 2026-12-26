@@ -1,0 +1,34 @@
+name: JD50 Available Historical Data Audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/jd50-sell-2r-combined
+    paths:
+      - "jd50_available_history_audit.js"
+      - ".github/workflows/jd50-available-history-audit.yml"
+permissions:
+  contents: read
+concurrency:
+  group: jd50-available-history-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/jd50-sell-2r-combined
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Collect and audit available JD50 history
+        run: node jd50_available_history_audit.js
+      - name: Archive audited historical candles
+        uses: actions/upload-artifact@v4
+        with:
+          name: jd50-available-history-audit
+          path: "**/jd50_available_history_audit.json"
+          if-no-files-found: error
+          retention-days: 30
