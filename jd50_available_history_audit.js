@@ -6,7 +6,7 @@ const {getDataDir}=require("./scanner_data_dir");
 const {connect}=require("./m15_expansion_backtest");
 const TF={D1:86400,H4:14400,H1:3600};
 const FIRST=Date.UTC(2025,11,26)/1000;
-const CHUNK_DAYS=30,WAIT_MS=2200;
+const CHUNK_DAYS=30,WAIT_MS=12000;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function clean(rows){
  const m=new Map();
@@ -25,22 +25,30 @@ async function main(){
  if(!found)throw new Error("JD50 symbol not found");
  const symbol=found.underlying_symbol||found.symbol;
  const report={generatedAt:new Date().toISOString(),symbol,firstRequestedEpoch:FIRST,firstRequestedISO:new Date(FIRST*1000).toISOString(),lastRequestedEpoch:now,lastRequestedISO:new Date(now*1000).toISOString(),chunkDays:CHUNK_DAYS,waitMs:WAIT_MS,timeframes:{}};
+ let lastRequest=0;
+ async function history(args){
+  const wait=WAIT_MS-(Date.now()-lastRequest);if(wait>0)await sleep(wait);
+  lastRequest=Date.now();
+  let r=await client.ask({ticks_history:symbol,...args});
+  if(r.error&&/rate limit/i.test(r.error.message)){
+   await sleep(60000);lastRequest=Date.now();
+   r=await client.ask({ticks_history:symbol,...args});
+  }
+  if(r.error)throw new Error(r.error.message);
+  return r;
+ }
  try{
   for(const [tf,g] of Object.entries(TF)){
    const merged=new Map(),windows=[];
    for(let a=FIRST;a<now;a+=CHUNK_DAYS*86400){
     const b=Math.min(now,a+CHUNK_DAYS*86400);
-    await sleep(WAIT_MS);
     const args={start:a,end:String(b),count:1000,granularity:g,style:"candles"};
-    const r=await client.ask({ticks_history:symbol,...args});
-    if(r.error)throw new Error(tf+" "+new Date(a*1000).toISOString()+": "+r.error.message);
-    const rows=clean(r.candles),outside=rows.filter(x=>x.epoch<a||x.epoch>b);
+    const r=await history(args),rows=clean(r.candles),outside=rows.filter(x=>x.epoch<a||x.epoch>b);
     windows.push({start:a,end:b,count:rows.length,first:rows[0]?.epoch??null,last:rows.at(-1)?.epoch??null,outsideCount:outside.length});
     if(outside.length)throw new Error(tf+" returned "+outside.length+" candles outside requested window "+a+".."+b);
     for(const x of rows)merged.set(x.epoch,x);
    }
-   const rows=[...merged.values()].sort((a,b)=>a.epoch-b.epoch);
-   const gaps=[];
+   const rows=[...merged.values()].sort((a,b)=>a.epoch-b.epoch),gaps=[];
    for(let i=1;i<rows.length;i++){
     const delta=rows[i].epoch-rows[i-1].epoch;
     if(delta>g*1.5)gaps.push({from:rows[i-1].epoch,to:rows[i].epoch,seconds:delta});
