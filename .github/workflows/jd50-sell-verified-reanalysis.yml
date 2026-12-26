@@ -1,18 +1,16 @@
 name: JD50 SELL Reanalysis on Verified Historical Candles
 on:
-  workflow_run:
-    workflows:
-      - JD50 Available Historical Data Audit
-    types:
-      - completed
+  push:
     branches:
       - research/jd50-sell-2r-combined
+    paths:
+      - "jd50_sell_reanalysis_verified_history.js"
+      - ".github/workflows/jd50-sell-verified-reanalysis.yml"
 permissions:
   contents: read
   actions: read
 jobs:
   reanalyse:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,7 +27,7 @@ jobs:
           path: data
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: 51924194523
       - name: Re-run historical SELL analysis
         run: node jd50_sell_reanalysis_verified_history.js
       - name: Archive reanalysis report
