@@ -6,6 +6,7 @@ on:
       - research/jd50-sell-2r-combined
     paths:
       - "jd50_history_range_probe.js"
+      - "jd50_history_range_probe_v4.js"
       - ".github/workflows/jd50-history-range-probe.yml"
 permissions:
   contents: read
@@ -23,12 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Probe historical data availability
-        run: node jd50_history_range_probe.js
+      - name: Probe exact historical windows
+        run: node jd50_history_range_probe_v4.js
       - name: Archive probe report
         uses: actions/upload-artifact@v4
         with:
-          name: jd50-history-range-probe
-          path: "**/jd50_history_range_probe.json"
+          name: jd50-history-range-probe-v4
+          path: "**/jd50_history_range_probe_v4.json"
           if-no-files-found: error
           retention-days: 30
