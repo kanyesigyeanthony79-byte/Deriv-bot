@@ -26,14 +26,14 @@ jobs:
           node-version: "22"
       - name: Run diagnostic unit tests
         run: node jd50_sell_regime_entry_exit_research.test.js
-      - name: Run historical regime, entry and exit diagnostic
+      - name: Run two-year historical regime, entry and exit diagnostic
         env:
-          BACKTEST_DAYS: "365"
+          BACKTEST_DAYS: "730"
         run: node jd50_sell_regime_entry_exit_research.js
       - name: Archive diagnostic report
         uses: actions/upload-artifact@v4
         with:
-          name: jd50-sell-regime-entry-exit-report
+          name: jd50-sell-regime-entry-exit-2y-report
           path: "**/jd50_sell_regime_entry_exit_report.json"
           if-no-files-found: error
           retention-days: 30
