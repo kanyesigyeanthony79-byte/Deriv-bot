@@ -29,3 +29,5 @@ try{const a=await client.ask({active_symbols:"full"});if(a.error)throw new Error
 const output=process.env.OUTPUT||path.join(getDataDir(),"liquidity_sweep_historical_report.json");fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify({event:"sweep_comparison_complete",output}));}
 if(require.main===module)run().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
 module.exports={clean,latestClosed,sweepAt,atrAt,displacementAfterSweep,mainEval};
+
+// 2026-12-26 historical replay trigger: rerun the six-market liquidity-sweep and displacement filter comparison; no strategy logic changed.
