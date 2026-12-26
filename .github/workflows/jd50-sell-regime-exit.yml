@@ -1,0 +1,39 @@
+name: JD50 SELL Regime and Exit Historical Diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/jd50-sell-2r-combined
+    paths:
+      - "jd50_sell_regime_entry_exit_research.js"
+      - "jd50_sell_regime_entry_exit_research.test.js"
+      - ".github/workflows/jd50-sell-regime-exit.yml"
+permissions:
+  contents: read
+concurrency:
+  group: jd50-sell-regime-exit-historical
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/jd50-sell-2r-combined
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run diagnostic unit tests
+        run: node jd50_sell_regime_entry_exit_research.test.js
+      - name: Run historical regime, entry and exit diagnostic
+        env:
+          BACKTEST_DAYS: "365"
+        run: node jd50_sell_regime_entry_exit_research.js
+      - name: Archive diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jd50-sell-regime-entry-exit-report
+          path: "**/jd50_sell_regime_entry_exit_report.json"
+          if-no-files-found: error
+          retention-days: 30
